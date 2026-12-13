@@ -3244,7 +3244,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612132255'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612132305'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4269,49 +4269,53 @@ const r1=v=>Math.round(v*10)/10;
 
 const TGN={foe:'敵1体',foes:'敵全体',rand:'敵ランダム',self:'自分',ally:'味方1体',allies:'味方全体',fallen:'倒れた味方'};
 function skDesc(s){
-  const p=[s.pow?`${TGN[s.tg]}を攻撃`:`対象：${TGN[s.tg]}`];
+  const target=TGN[s.tg]||s.tg;
+  const p=[];
+  let current=target;
+  const add=(t,desc)=>{if(t!==current){p.push(`対象：${t} | ${desc}`);current=t;}else p.push(desc);};
+  if(s.pow)p.push('攻撃する');
   if(s.protect)p.push(s.invul?'次の自分の番まで無敵（ダメージ・状態異常無効）':'次の自分の番まで敵の攻撃を完全に防ぐ');
   if(s.charge)p.push('1回溜めて、次の行動で放つ');
   if(s.hits>1)p.push(`${s.hits}回連続攻撃`);
   if(s.pri>0&&!s.protect)p.push('素早い技（使った後、次の番が早く来る）');
   if(s.cb)p.push(`会心率+${s.cb}%`);
   if(s.sp==='lowhp')p.push('自分のHPが少ないほど威力上昇（60〜180）');
-  if(s.sp==='exec')p.push('相手のHPが40%未満なら威力2倍');
-  if(s.sp==='vsStatus')p.push('状態異常の相手に威力1.5倍');
+  if(s.sp==='exec')p.push('敵のHPが40%未満なら威力2倍');
+  if(s.sp==='vsStatus')p.push('状態異常の敵に威力1.5倍');
   for(const x of s.fx){
     const ch=x.ch<100?x.ch+'%で':'';
-    if(x.k==='st')p.push(`${ch}相手を${STN[x.s].n}${x.s==='stun'?'（1ターン行動できない）':''}にする${x.fixed?'（命中補正なし）':''}`);
-    if(x.k==='abyssKO')p.push('敵1体を深淵に吸い込み、残りHP・シールド・防御・即死耐性に関係なく戦闘不能にする');
-    if(x.k==='stg')p.push(`${ch}${x.to==='self'?'自分':'相手'}の${STGN[x.s]}を${Math.abs(x.n)}段階${x.n>0?'上げる':'下げる'}`);
-    if(x.k==='heal')p.push(`最大HPの${x.p}%回復`);
-    if(x.k==='drain')p.push(`与ダメージの${x.p}%を吸収`);
-    if(x.k==='recoil')p.push(`与ダメージの${x.p}%の反動を受ける`);
-    if(x.k==='shield')p.push(`最大HPの${x.p}%のシールド`);
-    if(x.k==='cleanse')p.push(s.tg==='allies'?'味方の状態異常を治す':s.tg==='ally'?'対象の状態異常を治す':'自分の状態異常を治す');
-    if(x.k==='enemyVenom')p.push(`敵の場に深海毒域（${x.t}ラウンド）：${FXD.enemyVenom}`);
-    if(x.k==='side')p.push(`味方の場に${FXN[x.f]}（${x.t}ラウンド）：${FXD[x.f]}`);
-    if(x.k==='enemyWind')p.push(`敵の場に白嵐領域（${x.t}ラウンド）：${FXD.enemyWind}`);
-    if(x.k==='pivot')p.push('攻撃後、控えと交代する');
-    if(x.k==='focus')p.push('次の攻撃が必ず会心になる');
-    if(x.k==='taunt')p.push(`${x.t}ラウンドの間、敵の単体攻撃を自分に引きつける（挑発）`);
-    if(x.k==='revive')p.push(`倒れた味方1体をHP${x.p}%で復活させる`);
-    if(x.k==='adv')p.push(x.p>=100?'対象の番をすぐに回す':`対象の次の番を${x.p}%早める`);
-    if(x.k==='dly')p.push(`対象の次の番を${x.p}%遅らせる`);
-    if(x.k==='elc')p.push(`対象を${x.t}ラウンドの間「${EL[x.el].n}」属性に変える`);
-    if(x.k==='healA')p.push(`味方前衛全員の最大HPの${x.p}%回復`);
-    if(x.k==='healS')p.push(`自分の最大HPの${x.p}%回復`);
-    if(x.k==='shieldA')p.push(`味方前衛全員に最大HPの${x.p}%のシールド`);
-    if(x.k==='shieldS')p.push(`自分に最大HPの${x.p}%のシールド`);
-    if(x.k==='stgA')p.push(`味方前衛全員の${STGN[x.s]}を${x.n}段階上げる`);
-    if(x.k==='stgF')p.push(`${x.ch<100?x.ch+'%で':''}敵前衛全員の${STGN[x.s]}を${Math.abs(x.n)}段階下げる`);
-    if(x.k==='stF')p.push(`${x.ch<100?x.ch+'%で':''}敵前衛全員を${STN[x.s].n}${x.s==='stun'?'（1ターン行動できない）':''}にする`);
-    if(x.k==='dlyF')p.push(`敵前衛全員の次の番を${x.p}%遅らせる`);
-    if(x.k==='elcF')p.push(`敵前衛全員を${x.t}ラウンドの間「${EL[x.el].n}」属性に変える`);
-    if(x.k==='reviveAll')p.push(`倒れた味方を全員HP${x.p}%で復活させる`);
-    if(x.k==='cdr')p.push('味方前衛全員の技のクールタイムを0にする');
-    if(x.k==='ugain')p.push(`ほかの味方前衛の必殺ゲージを${x.p}%増やす`);
+    if(x.k==='st')add(target,`${ch}${STN[x.s].n}${x.s==='stun'?'（1ターン行動できない）':''}にする${x.fixed?'（命中補正なし）':''}`);
+    if(x.k==='abyssKO')add('敵1体','深淵に吸い込み、残りHP・シールド・防御・即死耐性に関係なく戦闘不能にする');
+    if(x.k==='stg')add(x.to==='self'?'自分':target,`${ch}${STGN[x.s]}を${Math.abs(x.n)}段階${x.n>0?'上げる':'下げる'}`);
+    if(x.k==='heal')add(target,`最大HPの${x.p}%回復`);
+    if(x.k==='drain')add('自分',`与えたダメージの${x.p}%を吸収`);
+    if(x.k==='recoil')add('自分',`与えたダメージの${x.p}%の反動を受ける`);
+    if(x.k==='shield')add(target,`最大HPの${x.p}%のシールド`);
+    if(x.k==='cleanse')add(target,'状態異常を解除する');
+    if(x.k==='enemyVenom')add('敵の場',`深海毒域（${x.t}ラウンド）：${FXD.enemyVenom}`);
+    if(x.k==='side')add('味方の場',`${FXN[x.f]}（${x.t}ラウンド）：${FXD[x.f]}`);
+    if(x.k==='enemyWind')add('敵の場',`白嵐領域（${x.t}ラウンド）：${FXD.enemyWind}`);
+    if(x.k==='pivot')add('自分','攻撃後、控えと交代する');
+    if(x.k==='focus')add('自分','次の攻撃が必ず会心になる');
+    if(x.k==='taunt')add('自分',`${x.t}ラウンドの間、敵の単体攻撃を自分に引きつける（挑発）`);
+    if(x.k==='revive')add('倒れた味方1体',`HP${x.p}%で復活させる`);
+    if(x.k==='adv')add(target,x.p>=100?'すぐに行動できる':`次の行動を${x.p}%早める`);
+    if(x.k==='dly')add(target,`次の行動を${x.p}%遅らせる`);
+    if(x.k==='elc')add(target,`${x.t}ラウンドの間「${EL[x.el].n}」属性に変える`);
+    if(x.k==='healA')add('味方全体',`最大HPの${x.p}%回復`);
+    if(x.k==='healS')add('自分',`最大HPの${x.p}%回復`);
+    if(x.k==='shieldA')add('味方全体',`最大HPの${x.p}%のシールド`);
+    if(x.k==='shieldS')add('自分',`最大HPの${x.p}%のシールド`);
+    if(x.k==='stgA')add('味方全体',`${STGN[x.s]}を${x.n}段階上げる`);
+    if(x.k==='stgF')add('敵全体',`${x.ch<100?x.ch+'%で':''}${STGN[x.s]}を${Math.abs(x.n)}段階下げる`);
+    if(x.k==='stF')add('敵全体',`${x.ch<100?x.ch+'%で':''}${STN[x.s].n}${x.s==='stun'?'（1ターン行動できない）':''}にする`);
+    if(x.k==='dlyF')add('敵全体',`次の番を${x.p}%遅らせる`);
+    if(x.k==='elcF')add('敵全体',`${x.t}ラウンドの間「${EL[x.el].n}」属性に変える`);
+    if(x.k==='reviveAll')add('倒れた味方全員',`HP${x.p}%で復活させる`);
+    if(x.k==='cdr')add('味方全体','技のクールタイムを0にする');
+    if(x.k==='ugain')add('自分以外の味方前衛',`必殺ゲージを${x.p}%増やす`);
   }
-  return p.join('。')||'追加効果なし';
+  return `対象：${target} | ${p.join('。')||'追加効果なし'}。`;
 }
 const bonusTxt=b=>Object.entries(b).map(([k,v])=>statTxt(k,v)).join('・');
 // 装備カード：左にアイコン、右に名前バーと効果（o.act があればタップで反応するボタンになる）
