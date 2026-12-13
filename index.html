@@ -3210,7 +3210,7 @@ const DG={
     tiers:[{n:'浅層',lv:40,mul:1.85,cnt:4,gem:20},{n:'中層',lv:60,mul:2.52,cnt:5,gem:25},{n:'深層',lv:80,mul:2.39,cnt:5,gem:30,king:1},{n:'最深部',lv:100,mul:2.21,cnt:6,gem:35,king:1}],open:()=>cleared('2-6'),lock:'2-6をクリアで解放'},
 };
 const GEM_GR_W=[[70,25,5,0],[40,45,15,0],[0,45,45,10],[0,20,55,25]]; // 階層ごとの宝石グレード（小・中・大・極 %）
-const dgOpen=(k,t)=>DG[k].open()&&(t===0||(S.prog.dg?.[k+t]||0)>0); // 前の階層をクリアすると次が開く
+const dgOpen=(k,t)=>DG[k].open()&&(t===0||(S.prog.dg?.[k+(t-1)]||0)>0); // 前の階層をクリアすると次が開く
 function dungeonCfg(k,t){
   const D=DG[k],T=D.tiers[t],R=mulberry(hash('dg'+k+t)),enemies=[];
   if(k==='X')for(let i=0;i<T.cnt;i++)enemies.push({id:'g_gold',lv:T.lv});
@@ -3274,7 +3274,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612140135'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612140145'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
