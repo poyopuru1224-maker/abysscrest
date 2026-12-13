@@ -2493,8 +2493,8 @@ const ELT={fire:{n:'烈火',d:'与えるダメージ+10%'},water:{n:'清流',d:'
 const ELROLE={fire:'アタッカー',water:'タンク・サポート',wind:'スピード',earth:'タンク・属性を操る',light:'万能（特化型には劣るが何でもこなす）',dark:'デバフ・バフを扱うサポート'};
 const STN={burn:{n:'火傷',m:'火傷を負った',c:'#ff8a55',t:3},poison:{n:'毒',m:'毒に侵された',c:'#c58cff',t:4},para:{n:'麻痺',m:'麻痺した',c:'#ffd23f',t:3},stun:{n:'気絶',m:'気絶した',c:'#a9c8dc',t:1}};
 const STGN={atk:'攻撃',def:'防御',spd:'素早さ'};
-const FXN={regen:'陽光陣',guard:'守護結界',might:'鬨の声',ward:'属性結界'};
-const FXD={regen:'前衛が自分の番に最大HPの8%回復',guard:'受けるダメージ30%減',might:'与えるダメージ20%増',ward:'効果抜群で受けるダメージ40%減'};
+const FXN={enemyVenom:'深海毒域',regen:'陽光陣',guard:'守護結界',might:'鬨の声',ward:'属性結界'};
+const FXD={enemyVenom:'状態異常の前衛が自分の番に最大HPの5%追加ダメージ',regen:'前衛が自分の番に最大HPの8%回復',guard:'受けるダメージ30%減',might:'与えるダメージ20%増',ward:'効果抜群で受けるダメージ40%減'};
 
 // ---- 技 ---- sk(id, 名前, 属性, 威力, クールタイム, {tg:対象, pri:素早い技, hits:回数, cb:会心+, sp:特殊威力, charge:溜め, protect:防御, fx:[効果]})
 // tg（対象）: foe=敵1体 / foes=敵全体 / rand=敵ランダム / self=自分 / ally=味方1体 / allies=味方全体（省略時は攻撃技=foe、補助技=self）
@@ -2733,12 +2733,12 @@ const GEM_GOLEMS=['ruby','sapphire','emerald','topaz','diamond','amethyst'];
 // ---- ★6「封じられし原初の六柱」：図鑑の属性ボーナス（その属性の★5を3体そろえる）で1体ずつ仲間になる。ガチャ・敵・競馬には出ない ----
 // 絵はユーザー提供のドット絵（js8c_sprites6.js）。強さ（技の性能・パッシブ・役割）は以前の★6と同じで、名前と見た目を一新
 const U6_RAW=[
- ['o_fire','封焔獄ゲヘナ','fire',6,'ATK','封印を破る業火（全体攻撃）',[['f_basic','鎖焔の鞭'],['f_inferno','獄炎の吐息'],['f_meteor','解錠・焔の雨'],['f_flare','灼き切る鎖']],['p_adapt','封じられた業火'],{},'封じられし原初の六柱・火',['#2e2836','#e8483a','#e8b830']],
- ['o_water','溟海神ネレグロス','water',6,'TNK','深海に眠る神（挑発・守り）',[['w_basic','触腕の一撃'],['n_taunt','深淵の呼び声'],['w_mirror','粘膜の障壁'],['w_tidal','溟海の大渦潮']],['p_filter','神性の粘膜'],{},'封じられし原初の六柱・水',['#2e2836','#3a8aa0','#e8b830']],
+ ['o_fire','封焔獄ゲヘナ','fire',6,'ATK','封印を破る業火（全体攻撃）',[['f_basic','鎖焔の鞭'],['f_inferno','獄炎の吐息',{pow:300,tg:'foe',charge:1,fx:[]}],['f_meteor','解錠・焔の雨',{fx:[ST('burn',40)]}],['f_flare','灼き切る鎖']],['p_adapt','封じられた業火'],{},'封じられし原初の六柱・火',['#2e2836','#e8483a','#e8b830']],
+ ['o_water','溟海神ネレグロス','water',6,'TNK','深海に眠る神（挑発・守り）',[['w_basic','触腕の一撃',{pow:50,fx:[ST('poison',50)]}],['n_taunt','深淵の呼び声',{cd:4,fx:[{k:'taunt',t:3},{k:'shieldS',p:25}]}],['w_mirror','粘膜の障壁',{cd:4,fx:[{k:'side',f:'guard',t:3}]}],['w_tidal','溟海の大渦潮',{pow:0,cd:5,fx:[ST('poison',80),DN('atk',-1),{k:'enemyVenom',t:3}]}]],['p_filter','神性の粘膜'],{},'封じられし原初の六柱・水',['#2e2836','#3a8aa0','#e8b830']],
  ['o_wind','白嵐龍テンペスタ','wind',6,'ATK','白き嵐の龍（連撃）',[['tmp_tail','白鱗の旋風'],['tmp_wing','白翼の風渡り'],['tmp_dance','白嵐の乱舞'],['tmp_cyclone','天昇の大竜巻']],['p_tempesta','白嵐の加護'],{},'封じられし原初の六柱・風',['#2e2836','#8ae0d0','#e8b830']],
- ['o_earth','天衝巨神モノリス','earth',6,'TNK','雲を貫く岩の拳（守り）',[['e_basic','岩拳'],['n_taunt','巨神の威圧'],['e_bulwark','岩殻の構え'],['e_titan','天衝の鉄拳']],['p_aegis','岩殻の守り'],{},'封じられし原初の六柱・土',['#2e2836','#c8a070','#e8b830']],
- ['o_light','千眼熾天セラフィエル','light',6,'SUP','千の眼の熾天使（回復・蘇生）',[['l_basic','聖眼の光'],['l_revive','熾天の呼び声'],['l_radiance','六翼の輝き'],['l_nova','千眼の審光']],['p_healer','千の眼の慈悲'],{},'封じられし原初の六柱・光',['#2e2836','#f4f0e0','#e8b830']],
- ['o_dark','虚空渦ヴォイダリス','dark',6,'SUP','すべてを縛る虚無（拘束・弱体）',[['d_basic','虚無のかけら',{pow:60,fx:[DN('spd',-1,30)]}],['d_nightmare','事象の地平',{pow:0,cd:4,tg:'foe',fx:[ST('stun',70),DN('def',-1)]}],['d_doom','重力崩壊',{fx:[DN('atk',-1),DN('def',-1),DN('spd',-1)]}],['d_hexmist','光を呑む影',{fx:[{k:'dly',p:35},DN('atk',-1,50)]}]],['p_void','虚無の引力'],{},'封じられし原初の六柱・闇',['#2e2836','#8a6ad8','#e8b830']],
+ ['o_earth','天衝巨神モノリス','earth',6,'TNK','雲を貫く岩の拳（守り）',[['e_basic','岩拳'],['n_taunt','巨神の威圧'],['e_bulwark','岩殻の構え',{tg:'self',cd:8,protect:1,invul:true,fx:[]}],['e_titan','天衝の鉄拳']],['p_aegis','岩殻の守り'],{},'封じられし原初の六柱・土',['#2e2836','#c8a070','#e8b830']],
+ ['o_light','千眼熾天セラフィエル','light',6,'SUP','千の眼の熾天使（回復・蘇生）',[['l_basic','聖眼の光',{pow:0,tg:'ally',fx:[{k:'heal',p:15}]}],['l_revive','熾天の呼び声',{cd:6,fx:[{k:'revive',p:50}]}],['l_radiance','六翼の輝き',{cd:4,fx:[TUP('atk',1),TUP('def',1),TUP('spd',1),{k:'cleanse'}]}],['l_nova','千眼の審光',{pow:0,tg:'allies',cd:5,fx:[{k:'heal',p:25},{k:'side',f:'regen',t:4}]}]],['p_healer','千の眼の慈悲'],{},'封じられし原初の六柱・光',['#2e2836','#f4f0e0','#e8b830']],
+ ['o_dark','虚空渦ヴォイダリス','dark',6,'SUP','すべてを縛る虚無（拘束・弱体）',[['d_basic','虚無のかけら',{pow:50,fx:[DN('spd',-1)]}],['d_nightmare','事象の地平',{pow:0,cd:6,tg:'foe',fx:[{...ST('stun',70),fixed:true}]}],['d_doom','重力崩壊',{fx:[DN('atk',-1),DN('def',-1),DN('spd',-1)]}],['d_hexmist','光を呑む影',{fx:[DN('atk',-1),DN('def',-1)]}]],['p_void','虚無の引力'],{},'封じられし原初の六柱・闇',['#2e2836','#8a6ad8','#e8b830']],
 ];
 const DEFS={},POOL=[],POOL6=[];
 const OLD2NEW={}; // 旧キャラID → 同じ枠（属性・役割・レア度）の新キャラID
@@ -2883,7 +2883,7 @@ const CAT_LIST=Object.values(CAT);
 
 // ---- ガチャ・経済（通貨はコインのみ） ----
 const GACHA={c1:300,c10:3000,r5:.8,r4:8}; // 排出率（%）：★5 0.8%・★4 8%・★3 残り（同じレア度の中は均等。ピックアップ・天井はなし）
-const LV_CAP=100,DUP_MAX=5,INV_MAX=300;
+const LV_CAP=100,DUP_MAX=5,INV_MAX=5000;
 const LV_COIN=.05; // コインでレベルを上げるときの費用（必要EXP×この倍率）
 // 倍率はレベルが上がるほどふくらむ：Lv1は×1、Lv20で約×2.4、Lv50で約×5、Lv99で約×10（必要EXPの増加にさらに上乗せ）
 const lvCoin=l=>LV_COIN*Math.pow(1+(l-1)/20,1.3);
@@ -3047,7 +3047,7 @@ function addExp(id,x){
 const lvCost=id=>{const o=S.units[id];return Math.max(10,Math.round((expNeed(o.lv)-o.exp)*lvCoin(o.lv)))};
 
 // ============================== [5] ITEMS ==============================
-function newItem(id){const it=attach({uid:S.nextUid++,id,plus:0,lock:CAT[id].rar>=1,eq:null});S.codex.eq[id]=1;return it}
+function newItem(id){const it=attach({uid:S.nextUid++,id,plus:0,lock:false,eq:null});S.codex.eq[id]=1;return it}
 const ownedN=id=>S.items.reduce((a,i)=>a+(i.id===id),0);
 const sellVal=it=>Math.round((it.t*8+30)*[1,4,12,30][it.rar]*(1+it.plus*.3));
 const enhCost=it=>Math.round((it.t*15+80)*[1,2,4,6][it.rar]*(it.plus+1)*.5*(it.slot==='weapon'?1.4:1)); // 武器は1.4倍
@@ -3244,7 +3244,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612132235'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612132255'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -3258,7 +3258,7 @@ function devSave(){
   s.team=['surtr','genbu','fujin','atlas','apollon','hecate'];              // ★5の6属性（前衛3＋控え3）
   CH.forEach((c,ci)=>{for(let k=1;k<=6;k++)s.prog.st[`${ci+1}-${k}`]=3});      // 全ステージ★3
   s.prog.tower=50;                                                             // 深淵の塔 50階まで到達
-  CAT_LIST.forEach(C=>{s.items.push(attach({uid:s.nextUid++,id:C.id,plus:0,lock:C.rar>=1,eq:null}));s.codex.eq[C.id]=1}); // 全装備1個ずつ
+  CAT_LIST.forEach(C=>{s.items.push(attach({uid:s.nextUid++,id:C.id,plus:0,lock:false,eq:null}));s.codex.eq[C.id]=1}); // 全装備1個ずつ
   const best=SLOT_KEYS.map(sl=>s.items.filter(i=>i.slot===sl).sort((a,b)=>b.rar-a.rar||b.t-a.t));
   s.team.forEach((id,n)=>SLOT_KEYS.forEach((sl,j)=>{const it=best[j][n];if(it){it.eq=id;s.units[id].gear[sl]=it.uid}})); // 編成の6体に強い装備
   s.set.devDrop=false; // ONでドロップ確定（テスト用）
@@ -3345,11 +3345,11 @@ const ULT_RAW={
 // ===== ★6 封じられし原初の六柱 =====
 Object.assign(ULT_RAW,{
  o_fire:['封印解放・ゲヘナ','鎖が……ほどける。さあ、すべて焼き尽くしてやろう','pillar',{tg:'foes',pow:250,fx:[ST('burn',60),{k:'stgA',s:'atk',n:1}]}],
- o_water:['溟海覚醒・ネレグロス','夢見る神が、いま目を開く……','wave',{tg:'foes',pow:200,fx:[DN('spd',-1),{k:'shieldA',p:30},{k:'taunt',t:2}]}],
+ o_water:['溟海覚醒・ネレグロス','夢見る神が、いま目を開く……','wave',{tg:'foes',pow:0,fx:[ST('poison'),DN('atk',-2),{k:'enemyVenom',t:4},{k:'shieldA',p:30},{k:'taunt',t:3}]}],
  o_wind:['白嵐天昇・テンペスタ','風はわが息、嵐はわが身――吹き荒れよ！','tornado',{tg:'foes',pow:150,fx:[{k:'enemyWind',t:3}]}],
  o_earth:['天衝崩界・モノリス','雲の上から……この拳を落とそう','quake',{tg:'foes',pow:210,fx:[ST('stun',35),{k:'shieldA',p:25}]}],
- o_light:['千眼天啓・セラフィエル','すべてを視ている。倒れし者よ、立ちなさい','sun',{tg:'foes',pow:185,fx:[{k:'reviveAll',p:40},{k:'healA',p:35}]}],
- o_dark:['虚空蝕界・ヴォイダリス','光も、音も、名前も……すべて、ここへ','vortex',{tg:'foes',pow:120,fx:[ST('stun',45),DN('atk',-1),DN('def',-1),DN('spd',-1)]}],
+ o_light:['千眼天啓・セラフィエル','すべてを視ている。倒れし者よ、立ちなさい','sun',{tg:'allies',pow:0,fx:[{k:'reviveAll',p:60},{k:'healA',p:50},{k:'stgA',s:'atk',n:2},{k:'stgA',s:'def',n:2},{k:'side',f:'regen',t:4}]}],
+ o_dark:['虚空蝕界・ヴォイダリス','光も、音も、名前も……すべて、ここへ','vortex',{tg:'foe',pow:0,fx:[{k:'abyssKO'}]}],
 });
 FXN.evadeWind='白嵐の風';FXD.evadeWind='前衛の回避率+20%';FXN.enemyWind='白嵐領域';FXD.enemyWind='攻撃命中率-25ポイント、行動開始時に最大HPの6%の継続ダメージ';
 FXN.aegis='神盾の加護';FXD.aegis='受けるダメージ50%減';
@@ -3860,7 +3860,7 @@ const fxOn=(side,k)=>side.fx[k]>BT.clock;
 function mkBU(d,st,lv,isE,ti){
   const hp=Math.round(st.hp);
   return {id:d.id,def:d,name:d.name,el:d.el,lv,isE,ti,st,mhp:hp,hp,skills:d.sk.map(k=>SK[k]),
-    cd:d.sk.map(k=>SK[k].charge?2:0),ps:new Set([d.ps,...(st.uniq||[])].filter(Boolean)),
+    cd:d.sk.map(k=>SK[k].charge&&d.boss?2:0),ps:new Set([d.ps,...(st.uniq||[])].filter(Boolean)),
     status:null,stg:{atk:0,def:0,spd:0},shield:0,charging:null,focus:false,protect:false,fainted:false,boss:!!d.boss,next:0,taunt:0,elx:null,
     ult:d.ult?SK[d.ult]:null,ug:0}; // ult：必殺技／ug：必殺ゲージ（0〜100）
 }
@@ -3917,6 +3917,7 @@ const cardEl=u=>{const sl=slotOf(u);return sl<0?null:$(`#uc-${u.isE?'e':'p'}-${s
 function anim(u,cls){const e=cardEl(u)?.querySelector('.us');if(!e)return;e.classList.remove('in','hit','atk','chg','heal');void e.offsetWidth;e.classList.add(cls)}
 function num(u,t,cls='',ms=1000){const b=cardEl(u)?.querySelector('.us');if(!b)return;const d=document.createElement('div');d.className='dn '+cls;d.textContent=t;b.appendChild(d);setTimeout(()=>d.remove(),ms)}
 async function hurt(u,dmg,dot,info){
+  if(u.invul)return 0;
   let d=dmg;
   if(!dot&&u.shield>0){const a=Math.min(u.shield,d);u.shield-=a;d-=a;if(a)num(u,'盾-'+a,'sh')}
   if(!dot&&u.ps.has('p_sturdy')&&u.hp===u.mhp&&d>=u.hp&&u.mhp>1){d=u.hp-1;u._sturdy=true}
@@ -3942,11 +3943,11 @@ async function stage(u,s,n,src){
   const w=Math.abs(nv-cur),t=n>0?['','上がった','ぐーんと上がった','ぐぐーんと上がった'][Math.min(3,w)]:['','下がった','がくっと下がった','がくーんと下がった'][Math.min(3,w)];
   await say(`${src?src+'で':''}${nm(u)}の${STGN[s]}が${t}！`);
 }
-async function applyStatus(src,t,s,ch,quiet){
-  if(t.fainted)return;
+async function applyStatus(src,t,s,ch,quiet,fixed=false){
+  if(t.fainted||t.invul)return;
   if(t.status){if(!quiet)await say(`${nm(t)}には効果がなかった…`);return}
   if(t.ps.has('p_pure')||(s==='stun'&&t.ps.has('p_boss'))){if(!quiet)await say(`${nm(t)}には効かない！`);return}
-  const chance=ch>=100?100:ch*(1+(src.st.eff||0)/100)*(src.ps?.has('p_void')?1.3:1); // 虚無の重力：状態異常の命中率+30%
+  const chance=fixed?ch:ch>=100?100:ch*(1+(src.st.eff||0)/100)*(src.ps?.has('p_void')?1.3:1); // 虚無の重力：状態異常の命中率+30%
   if(rnd()*100>=chance){if(!quiet)await say(`${nm(t)}には当たらなかった！`);return}
   let dur=STN[s].t;if(t.ps.has('p_boss')&&s!=='stun')dur=Math.ceil(dur/2);
   t.status={s,t:dur};upd();fxStatus(t,s);await say(`${nm(t)}は${STN[s].m}！`);
@@ -3969,7 +3970,7 @@ async function enterSlot(side,slot,ti){
 async function doSwitch(side,slot,ti){
   const old=side.team[side.front[slot]];
   if(!old.fainted){
-    old.stg={atk:0,def:0,spd:0};old.shield=0;old.charging=null;old.focus=false;old.protect=false;old.taunt=0;old.elx=null;
+    old.stg={atk:0,def:0,spd:0};old.shield=0;old.charging=null;old.focus=false;old.protect=false;old.invul=false;old.taunt=0;old.elx=null;
     if(old.ps.has('p_rest'))old.hp=Math.min(old.mhp,old.hp+Math.round(old.mhp*.25));
     await say(side.isP?`戻れ、${old.name}！`:`敵は${old.name}を引っ込めた`);
   }
@@ -3999,14 +4000,14 @@ async function act0(u,a){
     u.ug=0;upd();await ultCut(u,sk);if(!BT)return;
     const T0=targetsOf(u,sk,a.tg);await Promise.all([say(`${nm(u)}の必殺技「${sk.name}」！`),ultFx(u,sk,T0)]); // 技名の表示と溜めを同時に
   }else{
-  if(sk.charge&&u.charging!==a.i){u.charging=a.i;upd();anim(u,'chg');fxCharge(u);await say(`${nm(u)}は力を溜めている…！ 次の行動で「${sk.name}」（全体攻撃）が来る！`);return}
+  if(sk.charge&&u.charging!==a.i){u.charging=a.i;u.chargeTarget=a.tg;upd();anim(u,'chg');fxCharge(u);await say(`${nm(u)}は力を溜めている…！ 次の行動で「${sk.name}」（${sk.tg==='foes'?'全体攻撃':'単体攻撃'}）が来る！`);return}
   if(u.charging===a.i)u.charging=null;
   if(a.i>=0)u.cd[a.i]=sk.cd+1;
   if(!sk.protect)fxCast(u,sk.el);
   await say(`${nm(u)}の${sk.name}！`);
   ugAdd(u,ULT_GAIN.act);
   }
-  if(sk.protect){u.protect=true;upd();fxProtect(u);await say(`${nm(u)}は守りの体勢に入った！（次の自分の番まで攻撃を防ぐ）`);return}
+  if(sk.protect){u.protect=true;u.invul=!!sk.invul;upd();fxProtect(u);await say(`${nm(u)}は守りの体勢に入った！（次の自分の番まで攻撃を防ぐ）`);return}
   const T=targetsOf(u,sk,a.tg),hb=(u.el==='water'?1.25:1)*(u.ps.has('p_healer')?1.25:1); // 水属性・癒しの心は回復とシールド+25%
   if(sk.pow>0){
     anim(u,'atk');if(sk.ult){}else if(sk.tg==='foes')fxAoe(T,sk.el);else if(PROJ.test(sk.name))new Set(T).forEach(t=>fxProj(u,t,sk.el));await sleep(dl(150));
@@ -4046,7 +4047,8 @@ async function act0(u,a){
   if(sk.ult&&!sk.pow){await ultFinish(u,sk,u._uT||T);ultDim(false)}
   for(const x of sk.fx){
     if(u.fainted)break;const ch=x.ch??100;
-    if(x.k==='st'){for(const t of T){if(t.isE===u.isE||t.fainted)continue;if(!sk.pow&&t.protect){await say(`${nm(t)}は防いだ！`);continue}await applyStatus(u,t,x.s,ch,sk.pow>0)}}
+    if(x.k==='st'){for(const t of T){if(t.isE===u.isE||t.fainted)continue;if(!sk.pow&&t.protect){await say(`${nm(t)}は防いだ！`);continue}await applyStatus(u,t,x.s,ch,sk.pow>0,x.fixed)}}
+    else if(x.k==='abyssKO'){for(const t of T){if(t.fainted||t.isE===u.isE)continue;await say(`${nm(t)}は深淵に吸い込まれた！`);t.hp=0;t.shield=0;t.fainted=true;t.charging=null;upd();await faint(t)}}
     else if(x.k==='stg'){const L=x.to==='self'?[u]:T;for(const t of L){if(t.fainted)continue;if(t.isE!==u.isE&&!sk.pow&&t.protect){await say(`${nm(t)}は防いだ！`);continue}if(rnd()*100<ch)await stage(t,x.s,x.n)}}
     else if(x.k==='heal'){for(const t of T){if(t.hp>=t.mhp)await say(`${nm(t)}のHPは満タンだ`);else await heal(t,t.mhp*x.p/100*hb,'HPを回復した')}}
     else if(x.k==='shield'){for(const t of T){t.shield+=Math.round(t.mhp*x.p/100*hb);upd();anim(t,'heal');fxShield(t);await say(`${nm(t)}はシールドに守られた！`)}}
@@ -4063,6 +4065,7 @@ async function act0(u,a){
     else if(x.k==='elc'){for(const t of T){if(t.fainted)continue;if(!sk.pow&&t.protect){await say(`${nm(t)}は防いだ！`);continue}t.elx={el:x.el,exp:BT.clock+x.t*ROUND};upd();fxElc(t,x.el);await say(`${nm(t)}は${x.t}ラウンドの間「${EL[x.el].n}」属性に変えられた！`)}}
     else if(x.k==='cleanse'){for(const t of T)if(t.status){t.status=null;upd();fxHeal(t);await say(`${nm(t)}の状態異常が治った！`)}}
     else if(x.k==='side'){side.fx[x.f]=Math.max(side.fx[x.f]||0,BT.clock+x.t*ROUND);upd();fxSide(side,x.f);await say(`${side.isP?'味方':'敵'}の場に${FXN[x.f]}が展開された！（${x.t}ラウンド）`)}
+    else if(x.k==='enemyVenom'){o.fx.enemyVenom=BT.clock+x.t*ROUND;upd();fxSide(o,'enemyVenom');await say(`敵の場に深海毒域が展開された！（${x.t}ラウンド）`)}
     else if(x.k==='enemyWind'){o.fx.enemyWind=BT.clock+x.t*ROUND;upd();fxSide(o,'enemyWind');await say(`${o.isP?'味方':'敵'}の場に白嵐領域が展開された！（${x.t}ラウンド）`)}
     else if(x.k==='focus'){for(const t of T){t.focus=true;upd();fxFocus(t);await say(`${nm(t)}は精神を研ぎ澄ませた！ 次の攻撃は必ず会心`)}}
     // ---- 必殺技用：味方前衛全員／敵前衛全員／自分 ----
@@ -4089,8 +4092,9 @@ async function act0(u,a){
 }
 
 async function turnStart(u){
-  const side=sideOf(u);u.protect=false;
+  const side=sideOf(u);u.protect=false;u.invul=false;
   if(fxOn(side,'enemyWind')){fxSide(side,'enemyWind');await hurt(u,Math.max(1,Math.round(u.mhp*.06)),true);await say(`${nm(u)}は白嵐領域のダメージを受けた！`);if(u.fainted){await faint(u);return 'ko'}}
+  if(fxOn(side,'enemyVenom')&&u.status){await hurt(u,Math.max(1,Math.round(u.mhp*.05)),true);await say(`${nm(u)}は深海毒域のダメージを受けた！`);if(u.fainted){await faint(u);return 'ko'}}
   if(u.status&&(u.status.s==='burn'||u.status.s==='poison')){
     const n=STN[u.status.s].n;fxStatus(u,u.status.s);await hurt(u,Math.max(1,Math.round(u.mhp*(u.status.s==='burn'?.06:.09))),true);
     await say(`${nm(u)}は${n}のダメージを受けている`);if(u.fainted){await faint(u);return 'ko'}
@@ -4149,7 +4153,7 @@ async function battleLoop(){
     await expireFx();upd();
     let a=null;const st=await turnStart(u);
     if(st==='ok'){
-      if(u.charging!=null)a={t:'skill',i:u.charging};
+      if(u.charging!=null)a={t:'skill',i:u.charging,tg:u.chargeTarget};
       else if(!u.isE&&!BT.auto){a=await new Promise(r=>{BT.res=r;BT.cur=u;renderCmd('sel')})}
       else{renderCmd('wait');await sleep(dl(180));a=ai(u)}
       if(BT!==me)return;
@@ -4194,7 +4198,8 @@ function scoreSkill(u,s){
     if(s.charge)sc+=30;
   }
   for(const x of s.fx){
-    if(x.k==='st'){
+    if(x.k==='abyssKO'){const L=fc.slice().sort((a,b)=>b.hp-a.hp);if(L.length){tg=slotOf(L[0]);sc+=180}else sc-=100}
+    else if(x.k==='st'){
       const L=foes.filter(f=>!f.status&&!f.ps.has('p_pure')&&!(x.s==='stun'&&f.ps.has('p_boss')));
       if(!s.pow){const L2=s.tg==='foe'&&tz.length?L.filter(f=>tz.includes(f)):L;if(L2.length){const f=L2.sort((a,b)=>b.st.atk-a.st.atk)[0];tg=slotOf(f);sc+=x.s==='stun'?42:x.s==='para'?32:36}else sc-=20}
       else sc+=L.length?x.ch*.12*(s.tg==='foes'?L.length:1):0;
@@ -4210,6 +4215,7 @@ function scoreSkill(u,s){
       const L=(s.tg==='ally'?allies:[u]).filter(a=>!a.shield).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp);
       if(L.length){sc+=L[0].hp/L[0].mhp<.7?40:24;if(s.tg==='ally')tg=slotOf(L[0])}else sc-=10;
     }else if(x.k==='cleanse'){const L=(s.tg==='ally'?allies:[u]).filter(a=>a.status);if(L.length){sc+=45;if(s.tg==='ally'&&!s.fx.some(y=>y.k==='heal'))tg=slotOf(L[0])}}
+    else if(x.k==='enemyVenom')sc+=fxOn(o,'enemyVenom')?-20:35;
     else if(x.k==='side')sc+=fxOn(side,x.f)?-30:30+allies.length*4;
     else if(x.k==='enemyWind')sc+=fxOn(o,'enemyWind')?0:foes.length*22;
     else if(x.k==='focus'){if(s.tg==='ally'){const L=(others.length?others:allies).filter(a=>!a.focus).sort((a,b)=>b.st.atk-a.st.atk);if(L.length){tg=slotOf(L[0]);sc+=26}else sc-=20}else sc+=u.focus?-30:22}
@@ -4264,7 +4270,7 @@ const r1=v=>Math.round(v*10)/10;
 const TGN={foe:'敵1体',foes:'敵全体',rand:'敵ランダム',self:'自分',ally:'味方1体',allies:'味方全体',fallen:'倒れた味方'};
 function skDesc(s){
   const p=[s.pow?`${TGN[s.tg]}を攻撃`:`対象：${TGN[s.tg]}`];
-  if(s.protect)p.push('次の自分の番まで敵の攻撃を完全に防ぐ');
+  if(s.protect)p.push(s.invul?'次の自分の番まで無敵（ダメージ・状態異常無効）':'次の自分の番まで敵の攻撃を完全に防ぐ');
   if(s.charge)p.push('1回溜めて、次の行動で放つ');
   if(s.hits>1)p.push(`${s.hits}回連続攻撃`);
   if(s.pri>0&&!s.protect)p.push('素早い技（使った後、次の番が早く来る）');
@@ -4274,13 +4280,15 @@ function skDesc(s){
   if(s.sp==='vsStatus')p.push('状態異常の相手に威力1.5倍');
   for(const x of s.fx){
     const ch=x.ch<100?x.ch+'%で':'';
-    if(x.k==='st')p.push(`${ch}相手を${STN[x.s].n}${x.s==='stun'?'（1ターン行動できない）':''}にする`);
+    if(x.k==='st')p.push(`${ch}相手を${STN[x.s].n}${x.s==='stun'?'（1ターン行動できない）':''}にする${x.fixed?'（命中補正なし）':''}`);
+    if(x.k==='abyssKO')p.push('敵1体を深淵に吸い込み、残りHP・シールド・防御・即死耐性に関係なく戦闘不能にする');
     if(x.k==='stg')p.push(`${ch}${x.to==='self'?'自分':'相手'}の${STGN[x.s]}を${Math.abs(x.n)}段階${x.n>0?'上げる':'下げる'}`);
     if(x.k==='heal')p.push(`最大HPの${x.p}%回復`);
     if(x.k==='drain')p.push(`与ダメージの${x.p}%を吸収`);
     if(x.k==='recoil')p.push(`与ダメージの${x.p}%の反動を受ける`);
     if(x.k==='shield')p.push(`最大HPの${x.p}%のシールド`);
     if(x.k==='cleanse')p.push(s.tg==='allies'?'味方の状態異常を治す':s.tg==='ally'?'対象の状態異常を治す':'自分の状態異常を治す');
+    if(x.k==='enemyVenom')p.push(`敵の場に深海毒域（${x.t}ラウンド）：${FXD.enemyVenom}`);
     if(x.k==='side')p.push(`味方の場に${FXN[x.f]}（${x.t}ラウンド）：${FXD[x.f]}`);
     if(x.k==='enemyWind')p.push(`敵の場に白嵐領域（${x.t}ラウンド）：${FXD.enemyWind}`);
     if(x.k==='pivot')p.push('攻撃後、控えと交代する');
@@ -4719,7 +4727,7 @@ function badges(u){
   for(const k of['atk','def','spd'])if(u.stg[k]){const v=u.stg[k];c+=`<span class="bd ${v>0?'up':'dw'}" title="${STGN[k]}が${Math.abs(v)}段階${v>0?'アップ':'ダウン'}（×${r1(stm(v))}）"><i class="si ${k}"></i>${v>0?'▲':'▼'}${Math.abs(v)}</span>`}
   if(u.taunt>BT.clock)c+=`<span class="bd tn" title="挑発：敵の単体攻撃を引きつける（あと${rl(u.taunt)}R）"><i class="si taunt"></i>挑発</span>`;
   if(u.elx&&u.elx.exp>BT.clock)c+=`<span class="bd st" style="--c:${EL[u.elx.el].c}" title="属性が${EL[u.elx.el].n}に変わっている（あと${rl(u.elx.exp)}R）"><i class="ei ${u.elx.el}"></i>${EL[u.elx.el].n}化</span>`;
-  if(u.charging!=null)c+='<span class="bd warn" title="次の行動で強力な全体攻撃が来る"><i class="si charge"></i>溜め中</span>';
+  if(u.charging!=null)c+='<span class="bd warn" title="次の行動で強力な攻撃が来る"><i class="si charge"></i>溜め中</span>';
   if(u.protect)c+='<span class="bd up" title="次の自分の番まで攻撃を防ぐ"><i class="si protect"></i>防御</span>';
   if(u.focus)c+='<span class="bd up" title="次の攻撃が必ず会心になる"><i class="si focus"></i>集中</span>';
   return c;
@@ -5106,13 +5114,13 @@ function tcFx(s,x){
     case'heal':case'healA':case'healS':return `HP${x.p}%回復`;
     case'drain':return `吸収${x.p}%`;case'recoil':return `反動${x.p}%`;
     case'shield':case'shieldA':case'shieldS':return `シールド${x.p}%`;
-    case'cleanse':return '状態異常回復';case'side':return FXN[x.f];case'enemyWind':return '白嵐領域';case'pivot':return '交代';case'focus':return '会心確定';
+    case'cleanse':return '状態異常回復';case'side':return FXN[x.f];case'enemyWind':return '白嵐領域';case'enemyVenom':return '深海毒域';case'pivot':return '交代';case'focus':return '会心確定';
     case'taunt':return '挑発';case'revive':case'reviveAll':return '復活';case'adv':return '加速';case'dly':case'dlyF':return '行動遅延';
     case'elc':case'elcF':return EL[x.el].n+'属性化';case'cdr':return 'CTリセット';case'ugain':return '必殺ゲージ+'+x.p+'%';
   }
   return '';
 }
-const tcPow=s=>s.pow?`威力 ${s.pow}${s.hits>1?'×'+s.hits:''}`:s.protect?'防御':(s.fx.length?tcFx(s,s.fx[0]):'補助');
+const tcPow=s=>s.pow?`威力 ${s.pow}${s.hits>1?'×'+s.hits:''}`:s.protect?(s.invul?'無敵':'防御'):(s.fx.length?tcFx(s,s.fx[0]):'補助');
 function tcSub(s){
   const p=[TGN[s.tg]];const fx=s.pow?s.fx:s.fx.slice(1);
   if(s.charge)p.push('溜め');if(s.pri>0&&!s.protect)p.push('先制');if(s.cb)p.push(`会心+${s.cb}%`);
