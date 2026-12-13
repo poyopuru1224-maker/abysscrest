@@ -1596,11 +1596,11 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 @container (max-width:330px){.slm{flex-direction:column;align-items:center}.slc{flex-basis:auto}.sle{flex-direction:row;justify-content:center;width:auto}.eqr{width:auto;padding:2px}.et{display:none}}
 @media(max-width:900px){.slots{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.slots{gap:10px}.slot .s{width:72px;height:72px}.slot{font-size:14px}.slc{flex-basis:96px}}
-.wk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center;font-size:13px}
+div.wk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;height:auto;min-width:0;padding:0;background:none;color:inherit;box-shadow:none;border-radius:0} /* 編成の相性表（レースの枠番号 span.wk とは別物） */
 .wk>div{background:var(--p2);padding:8px 2px;box-shadow:0 0 0 2px var(--k)}
 .wk b{display:block;font-size:20px;font-weight:400}
 .wk .bad{color:var(--red)}.wk .ok{color:var(--acc)}
-@media(max-width:520px){.wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){div.wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ud{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}
 @media(max-width:780px){.ud{grid-template-columns:minmax(0,1fr)}}
 .ud .pic{position:relative;overflow:hidden;aspect-ratio:1.15;border:3px solid var(--ln);box-shadow:0 0 0 3px var(--k);margin:3px}
@@ -1833,7 +1833,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,monospace;font-size
 
 /* ===== 召喚演出：ダンジョンの扉 ===== */
 #gfx{position:fixed;inset:0;z-index:70;background:#07030a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;opacity:0;transition:opacity .35s}
-#gfx.on{opacity:1}#gfx[hidden]{display:none}
+#gfx.on{opacity:1}#gfx[hidden]{display:none}#gfx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#gfx img{-webkit-user-drag:none}
 /* 部屋と扉はキャンバスにドット絵で描く（DOMの扉は位置合わせと進行管理のためだけに残して見えなくする） */
 .gpix{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;transition:filter .6s}
 #gfx .gdoor>*{opacity:0!important}
@@ -2245,7 +2245,11 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,monospace;font-size
 .tclv{position:absolute;left:10px;bottom:10px;display:flex;align-items:flex-end;filter:drop-shadow(2px 2px 0 rgba(11,4,7,.85));z-index:1}
 .tclv img{width:22px;height:32px}.tclv .tclp{width:50px;margin-right:4px}
 .tcdp{position:absolute;right:10px;bottom:8px;display:flex;gap:1px;font-size:26px;line-height:1;z-index:1}
-.tcdp b{font-weight:400;color:#7af7e2;text-shadow:2px 2px 0 var(--k),0 0 10px rgba(122,247,226,.7)}
+.tcdp b{font-weight:400;text-shadow:2px 2px 0 var(--k),0 0 10px rgba(255,255,255,.5)}
+/* 凸の星：虹色。動きを減らす設定では星ごとに固定の色 */
+.tcdp b:nth-child(1){color:#ff5a6e;text-shadow:2px 2px 0 var(--k),0 0 10px #ff5a6eb3}.tcdp b:nth-child(2){color:#ffa64d;text-shadow:2px 2px 0 var(--k),0 0 10px #ffa64db3}.tcdp b:nth-child(3){color:#ffe14d;text-shadow:2px 2px 0 var(--k),0 0 10px #ffe14db3}.tcdp b:nth-child(4){color:#6dff8a;text-shadow:2px 2px 0 var(--k),0 0 10px #6dff8ab3}.tcdp b:nth-child(5){color:#4dc8ff;text-shadow:2px 2px 0 var(--k),0 0 10px #4dc8ffb3}
+@media (prefers-reduced-motion:no-preference){.tcdp b{animation:rbst 2.4s linear infinite;animation-delay:calc(var(--d) * -.4s)}}
+@keyframes rbst{0.0%{color:#ff5a6e;text-shadow:2px 2px 0 var(--k),0 0 10px #ff5a6eb3}16.7%{color:#ffa64d;text-shadow:2px 2px 0 var(--k),0 0 10px #ffa64db3}33.3%{color:#ffe14d;text-shadow:2px 2px 0 var(--k),0 0 10px #ffe14db3}50.0%{color:#6dff8a;text-shadow:2px 2px 0 var(--k),0 0 10px #6dff8ab3}66.7%{color:#4dc8ff;text-shadow:2px 2px 0 var(--k),0 0 10px #4dc8ffb3}83.3%{color:#b98cff;text-shadow:2px 2px 0 var(--k),0 0 10px #b98cffb3}100%{color:#ff5a6e;text-shadow:2px 2px 0 var(--k),0 0 10px #ff5a6eb3}}
 .tcdp i{font-style:normal;color:#5a4650;text-shadow:2px 2px 0 var(--k)}
 .tcst{display:flex;flex-direction:column;gap:9px;padding:11px 12px;background:#17171a;--b:#4a4a54;--hi:#2a2a30;--lo:#0e0e10}
 .tcbr{display:grid;grid-template-columns:46px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:13px;line-height:1.2}
@@ -2386,6 +2390,21 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .tctip .tti{color:var(--acc);font-size:13px;margin:2px 0 4px}
 .tctip p{margin:0;color:var(--ink)}
 .tctip q{display:block;margin-top:6px;color:var(--mut);font-size:13px}
+
+/* 編成のドラッグ＆ドロップ */
+[data-dg]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-dg] img{-webkit-user-drag:none}
+@media(hover:hover){.ut[data-dg],.slot[data-dg]{cursor:grab}.slot[data-dg] button{cursor:pointer}}
+body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.dg-src{opacity:.35;filter:grayscale(.6)}
+.dgh{position:fixed;left:0;top:0;z-index:9500;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:96px;padding:6px 10px 5px;background:linear-gradient(#3a1d2a 0 3px,#2b1520 3px);border:3px solid var(--acc);box-shadow:0 0 0 3px var(--k),6px 6px 0 rgba(0,0,0,.55);color:var(--ink);font-size:14px;white-space:nowrap;will-change:transform}
+.dgh .s{width:64px;height:64px}.dgh .s img{width:100%;height:100%}
+.dgh small{font-size:12px;color:var(--acc);min-height:1em}.dgh small:empty{display:none}
+.dgh.out{border-color:var(--red)}.dgh.out small{color:var(--red)}
+.dgh.ng{border-color:#8a6b70}.dgh.ng small{color:var(--mut)}
+.slot.dg-on{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 3px var(--k),0 0 0 6px var(--acc);background:#21302f}
+.slot.dg-on.dg-ng{border-color:#8a6b70;box-shadow:0 0 0 3px var(--k);background:var(--p1)}
+.grid.dg-on{outline:3px dashed var(--red);outline-offset:5px}
 </style>
 
 <div id="battle" hidden></div>
@@ -3131,7 +3150,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612131115'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612131454'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4231,9 +4250,9 @@ function catDetail(id,back){
    ${info}<span class="${own?'inote':'is'}">${own?`所持済み ×${own}`:known?'入手済み（いまは所持なし）':'未入手'}</span></div></div>
   <p class="mut" style="font-size:13px;margin:0">${known?'数値は強化+0のもの。強化でメイン効果+8%・サブ効果+4%ずつ上がる。':back?'ヒントは効果の手がかり。入手すると名前と効果が明らかになる。':'このアイテムがドロップするステージの詳細で、効果のヒントが見られる。'}</p>`,true);
 }
-function unitTile(id,act='unit'){
+function unitTile(id,act='unit',drag=false){
   const d=DEFS[id],o=S.units[id];
-  return `<button class="ut r${d.rar}" data-a="${act}" data-id="${id}">${d.rar===6?R6FX:''}<div class="spw"><div class="s">${sprite(d)}</div>${gemMini(id)}</div><span class="nm">${d.name}</span><span>${elChip(d.el)} ${stars(d.rar)}</span><span class="rl r-${d.role}">${ROLE[d.role]}</span><span class="mut" style="font-size:13px">Lv${o.lv}/${LV_CAP}・凸${o.dup}</span>${S.team.includes(id)?`<span class="in">${S.team.indexOf(id)<FRONT_N?'前衛':'控え'}</span>`:''}</button>`;
+  return `<button class="ut r${d.rar}" data-a="${act}" data-id="${id}"${drag?` data-dg="${id}"`:''}>${d.rar===6?R6FX:''}<div class="spw"><div class="s">${sprite(d)}</div>${gemMini(id)}</div><span class="nm">${d.name}</span><span>${elChip(d.el)} ${stars(d.rar)}</span><span class="rl r-${d.role}">${ROLE[d.role]}</span><span class="mut" style="font-size:13px">Lv${o.lv}/${LV_CAP}・凸${o.dup}</span>${S.team.includes(id)?`<span class="in">${S.team.indexOf(id)<FRONT_N?'前衛':'控え'}</span>`:''}</button>`;
 }
 const ownedSorted=()=>Object.keys(S.units).sort((a,b)=>DEFS[b].rar-DEFS[a].rar||S.units[b].lv-S.units[a].lv||a.localeCompare(b));
 
@@ -4385,24 +4404,24 @@ VIEWS.team=()=>{
   const T=S.team.map(id=>DEFS[id]),cnt={};T.forEach(d=>cnt[d.el]=(cnt[d.el]||0)+1);
   const res=Object.entries(cnt).filter(([,n])=>n>=2).map(([e,n])=>`${elChip(e)} 共鳴${n}体：${EL[e].n}属性の技 +${n>=4?25:({2:8,3:16})[n]}%`).join('<br>');
   const div=T.length>=4&&Object.keys(cnt).length>=4;
-  const slot=i=>{const id=S.team[i];if(!id)return `<div class="slot"><span class="mut" style="margin:auto">空き枠<br>下の一覧から追加</span></div>`;
+  const slot=i=>{const id=S.team[i];if(!id)return `<div class="slot" data-ts="${i}"><span class="mut" style="margin:auto">空き枠<br>ここへドラッグ<br>または下の一覧から追加</span></div>`;
     const d=DEFS[id],o=S.units[id],st=unitStats(id);
     const sets=Object.entries(st.sets).filter(([,n])=>n>=2).map(([k,n])=>`<span data-set="${k}" data-n="${n}">${SETS[k].n}×${n}</span>`).join('・');
     // キャラの横に装備3枠（タップでその枠の装備を選ぶ）
     const eq=SLOT_KEYS.map(sl=>{const it=o.gear[sl]&&itemBy(o.gear[sl]);
       return `<button class="eqr ${it?'c'+it.rar+limC(it):'none'}" data-a="eqm" data-id="${id}" data-s="${sl}" aria-label="${d.name}の${SLOTS[sl].n}"><span class="ei">${it?itemIcon(it):emptyIcon()}</span><span class="et"><b class="${it?'r'+it.rar:''}">${it?esc(it.name)+(it.plus?' +'+it.plus:''):SLOTS[sl].n+'：未装備'}</b><small>${it?statTxt(it.main.k,mainVal(it)):'タップして装備'}</small></span></button>`}).join('');
-    return `<div class="slot f">${i<FRONT_N?`<span class="lead">前衛${i+1}</span>`:`<span class="bench">控え${i-FRONT_N+1}</span>`}
+    return `<div class="slot f" data-ts="${i}" data-dg="${id}">${i<FRONT_N?`<span class="lead">前衛${i+1}</span>`:`<span class="bench">控え${i-FRONT_N+1}</span>`}
     <div class="slm"><div class="slc"><div class="spw"><button class="s" data-a="unit" data-id="${id}" aria-label="${d.name}の詳細">${sprite(d)}</button>${gemMini(id)}</div><b>${d.name}</b><span>${elChip(d.el)} Lv${o.lv}</span><span class="rl r-${d.role}">${ROLE[d.role]}</span><span class="mut" style="font-size:13px">${d.style}</span><span class="mut" style="font-size:13px">戦力 ${fmt(powerOf(st))}</span>${sets?`<span class="sset">${sets}</span>`:''}</div>
     <div class="sle">${eq}</div></div>
     <div class="sbt"><button class="btn sm" data-a="tmv" data-i="${i}" data-d="-1" ${i===0?'disabled':''} aria-label="前へ">←</button><button class="btn sm" data-a="trm" data-i="${i}" aria-label="外す">外す</button><button class="btn sm" data-a="tmv" data-i="${i}" data-d="1" ${i>=S.team.length-1?'disabled':''} aria-label="後ろへ">→</button></div></div>`};
   return `<div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="font-size:28px">編成</h2><span class="row" style="gap:14px"><span>編成戦力 <b style="font-size:22px">${fmt(teamPower())}</b></span><button class="btn sm pri" data-a="autoteam">おまかせ装備（${S.team.length}体）</button></span></div>
-  <h3 class="sec">前衛 <span class="mut" style="font-size:15px">場に出て戦う3体</span></h3><div class="slots">${[0,1,2].map(slot).join('')}</div>
+  <h3 class="sec">前衛 <span class="mut" style="font-size:15px">場に出て戦う3体。枠をドラッグして入れ替え、一覧へ戻すと外れる</span></h3><div class="slots">${[0,1,2].map(slot).join('')}</div>
   <h3 class="sec">控え <span class="mut" style="font-size:15px">交代要員。控えにいる間だけ効くパッシブもある</span></h3><div class="slots">${[3,4,5].map(slot).join('')}</div>
   <h3 class="sec">相性チェック</h3><div class="card"><p class="mut" style="margin-top:0">数字：その属性の攻撃を2倍で受ける仲間の数 ／ 下：その属性の敵に2倍を出せる技があるか（6体全体）</p>
   <div class="wk">${ELS.map(e=>{const w=T.filter(d=>tmul(e,d.el)===2).length,c=T.some(d=>d.sk.some(k=>SK[k].pow>0&&tmul(SK[k].el,e)===2));
     return `<div>${elChip(e)}<b class="${w>=3?'bad':''}">${w}</b><span class="${c?'ok':'bad'}">${c?'突ける':'突けない'}</span></div>`}).join('')}</div>
   <p style="margin-bottom:0">${res||'<span class="mut">同属性を2体以上入れると「共鳴」でその属性の技が強化</span>'}</p><p style="margin:6px 0 0">${div?'<b style="color:var(--acc)">4属性の加護 発動中：全員の最大HP+10%</b>':'<span class="mut">編成に4属性以上そろえると「4属性の加護」で全員の最大HP+10%</span>'}</p></div>
-  <h3 class="sec">所持ユニット <span class="mut" style="font-size:15px">タップで編成に追加／外す（最大${TEAM_MAX}体）</span></h3><div class="grid">${ownedSorted().map(id=>unitTile(id,'tadd')).join('')}</div></div>`;
+  <h3 class="sec">所持ユニット <span class="mut" style="font-size:15px">タップで編成に追加／外す（最大${TEAM_MAX}体）。ドラッグで好きな枠へ${TOUCHY?'（長押ししてから動かす）':''}</span></h3><div class="grid" data-tg="1">${ownedSorted().map(id=>unitTile(id,'tadd',true)).join('')}</div></div>`;
 };
 
 // ---------- ユニット ----------
@@ -4554,7 +4573,8 @@ function gBackDraw(){document.querySelectorAll('#gfx .gbk').forEach(e=>{const w=
 // 昇格演出：★4以上が出るとき、最初は格下の扉で始まり、ノックで格が上がることがある（★5は必ずノックで虹色に）
 let GFX=null;
 const RM_MOTION=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function gachaFx(res,n,force){
+function gachaFx(res,n,force){try{gachaFx0(res,n,force)}catch(e){console.error(e);gRescue(res)}}
+function gachaFx0(res,n,force){
   const best=Math.max(...res.map(r=>r.rar));
   // 扉の始まりの格と、ノック後の格
   let start=0,steps=[];
@@ -4575,8 +4595,9 @@ function gachaFx(res,n,force){
   <div class="gfl" id="gfl"></div>
   <div class="gui" id="gui"></div>
   <button class="btn sm gskip" data-a="gskip">スキップ</button>`;
-  requestAnimationFrame(()=>{gRoom();el.classList.add('on')});
+  requestAnimationFrame(()=>{try{gRoom()}catch(e){console.error(e)}el.classList.add('on')}); // 部屋の描画に失敗しても、画面は必ず表示する
   setTimeout(()=>$('#gdoor')?.focus({preventScroll:true}),50);
+  gWatch();
 }
 // 一点透視図法の部屋：扉の中心を消失点にして、扉のまわりを奥の壁、画面より大きな手前の開口部までを床・天井・左右の壁でつなぐ。
 // 形だけをここで求め、描画は js3b_gpix.js のドット絵レンダラーが行う
@@ -4592,7 +4613,8 @@ function gRoom(){
 addEventListener('resize',()=>{if(GFX){gRoom();gBackDraw()}});
 const gmsg=t=>{const m=$('#gmsg');if(m){m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}};
 const gwait=ms=>sleep(RM_MOTION()?Math.min(ms,180):ms);
-async function gKnock(){
+async function gKnock(){try{await gKnock0()}catch(e){console.error(e);gRescue()}}
+async function gKnock0(){
   const G=GFX;if(!G||G.stage!=='door')return;G.stage='knock';const tok=G.tok,door=$('#gdoor');door.removeAttribute('tabindex');door.removeAttribute('role');
   const alive=()=>GFX&&GFX.tok===tok,flash=m=>{const fl=$('#gfl');fl.className='gfl '+m;void fl.offsetWidth;fl.classList.add('go')};
   for(let i=0;i<3;i++){ // コン、コン、コン（だんだん強く）
@@ -4606,7 +4628,7 @@ async function gKnock(){
     await gwait(t===2?900:650);if(!alive())return;
     flash(t===2?'rb':'w');gxRing(t===2?'rb':'p');gxBurst(t===2?'rb':'p',t===2?170:90,t===2?4:3);gxShake(t===2?700:400,t===2?3:2);
     if(t===2){vib([50,30,50,30,140]);gxRain('rb',140);setTimeout(()=>alive()&&gxRing('rb'),260)}else vib([40,30,70])
-    await gwait(t===2?120:100);door.className=`gdoor t${t}`+(t===2?' quake':'');
+    await gwait(t===2?120:100);if(!alive())return;door.className=`gdoor t${t}`+(t===2?' quake':'');
     await gwait(t===2?1500:950);if(!alive())return;door.classList.remove('quake');
   }
   if(!G.steps.length){await gwait(250);if(!alive())return}
@@ -4615,7 +4637,8 @@ async function gKnock(){
   await gwait(G.best===5?1700:G.best===4?1250:900);if(!alive())return;
   gReveal();
 }
-function gReveal(){
+function gReveal(){try{gReveal0()}catch(e){console.error(e);gRescue()}}
+function gReveal0(){
   const G=GFX;if(!G)return;G.stage='done';G.tok={};const tok=G.tok,alive=()=>GFX&&GFX.tok===tok;
   const el=$('#gfx');if(!el)return;el.classList.add('opened','done');
   const door=$('#gdoor');if(door){door.className=`gdoor t${G.steps.length?G.steps[G.steps.length-1]:G.start} open`}
@@ -4650,9 +4673,11 @@ function gReveal(){
 function gFlip(i,quiet){
   const c=$(`#gfx .gcw[data-i="${i}"]`);if(!GFX||!c||c.classList.contains('up'))return 0;
   const r=GFX.res[i].rar;c.classList.remove('tense');c.classList.add('up');c.removeAttribute('tabindex');
-  if(r===5){gxBurst('rb',150,4);gxRing('rb');gxShake(450,2);vib([40,30,90]);const fl=$('#gfl');fl.className='gfl rb';void fl.offsetWidth;fl.classList.add('go')}
-  else if(r===4){gxBurst('p',50,3)}
-  if(!document.querySelector('#gfx .gcw:not(.up)'))gFlipDone();
+  try{
+    if(r===5){gxBurst('rb',150,4);gxRing('rb');gxShake(450,2);vib([40,30,90]);const fl=$('#gfl');if(fl){fl.className='gfl rb';void fl.offsetWidth;fl.classList.add('go')}}
+    else if(r===4){gxBurst('p',50,3)}
+  }catch(e){console.error(e)}
+  finally{if(!document.querySelector('#gfx .gcw:not(.up)'))gFlipDone()}
   return r;
 }
 async function gFlipSeq(tok){
@@ -4665,11 +4690,33 @@ async function gFlipSeq(tok){
   }
 }
 function gFlipDone(){const g=$('#gfx .g10');if(!g||g.classList.contains('fin'))return;g.classList.add('fin');
-  $('#gfa')?.remove();g.querySelector('[data-a=gclose]').hidden=false;const a=g.querySelector('.ga');if(a){a.outerHTML=a.innerHTML}
+  $('#gfa')?.remove();const cb=g.querySelector('[data-a=gclose]');if(cb)cb.hidden=false;const a=g.querySelector('.ga');if(a){a.outerHTML=a.innerHTML}
   setTimeout(()=>g.querySelector('.gbtns .btn')?.focus(),50)}
 A.gflip=d=>{if(GFX&&GFX.stage==='done')gFlip(+d.i)};
-A.gflipall=()=>{if(!GFX)return;GFX.res.forEach((r,i)=>gFlip(i,true))};
-function gClose(){pixStop();GFX=null;const el=$('#gfx');if(el){el.hidden=true;el.innerHTML='';el.className='gfx'}render(true)}
+A.gflipall=()=>{if(!GFX)return;GFX.res.forEach((r,i)=>gFlip(i,true));if(!document.querySelector('#gfx .gcw:not(.up)'))gFlipDone()};
+function gClose(){clearInterval(GWD);try{pixStop()}catch(e){}GFX=null;const el=$('#gfx');if(el){el.hidden=true;el.innerHTML='';el.className='gfx'}render(true)}
+// 救出：演出のどこかで止まったら、演出をやめて結果をふつうの画面で見せる（引いた結果はもう保存済み）
+function gRescue(res){res=res||GFX?.res;try{gClose()}catch(e){GFX=null;const el=$('#gfx');if(el){el.hidden=true;el.innerHTML=''}}if(res&&res.length)gachaResult(res)}
+// 見張り役：召喚の画面に「出口（閉じる・スキップ・すべてめくる・扉）」が見えない状態が続いたら救出する。
+// 画面が透明のまま操作をふさいでいる・ノックが終わらない・めくり終えたのに閉じるが出ない、を防ぐ
+let GWD=0;
+function gWatch(){clearInterval(GWD);let last=null,t0=performance.now();
+  GWD=setInterval(()=>{const G=GFX,el=$('#gfx');
+    if(!G){clearInterval(GWD);if(el&&!el.hidden){el.hidden=true;el.innerHTML='';el.className='gfx'}return}
+    if(!el||el.hidden){gRescue();return}
+    if(!el.classList.contains('on'))el.classList.add('on');
+    if(G.stage!==last){last=G.stage;t0=performance.now()}
+    const age=performance.now()-t0,has=q=>!!el.querySelector(q);
+    if(G.stage==='door'&&!has('#gdoor'))gRescue();
+    else if(G.stage==='knock'&&age>20000)gRescue();
+    else if(G.stage==='done'){
+      if(has('.g10')&&!has('.gcw:not(.up)'))gFlipDone();
+      if(!has('[data-a=gclose]:not([hidden])')&&!has('#gfa')&&!has('.gcw:not(.up)')&&age>3000)gRescue();
+      if(!has('#gui.res')&&age>3000)gRescue();
+    }
+  },1000)}
+// 画面が隠れていた（最小化・別のウィンドウの裏など）あとで戻ってきたら、召喚の画面をすぐ点検する
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&GFX){const el=$('#gfx');if(el&&!el.hidden&&!el.classList.contains('on'))el.classList.add('on')}});
 A.gknock=()=>gKnock();
 A.gskip=()=>{if(GFX&&GFX.stage!=='done'){GFX.tok={};gReveal()}};
 A.gclose=()=>gClose();
@@ -4942,7 +4989,7 @@ A.lock=d=>{const it=itemBy(+d.u);if(it){it.lock=!it.lock;save();render(true);ite
 A.sell=d=>{const it=itemBy(+d.u);if(!it||it.lock||it.eq)return;const g=sellVal(it);S.coins+=g;S.items=S.items.filter(x=>x!==it);save();closeM();render(true);toast(`売却 +${coin(g)}`)};
 A.bulk=()=>{const t=S.items.filter(i=>!i.lock&&!i.eq&&i.rar===0);if(!t.length)return;const g=t.reduce((a,i)=>a+sellVal(i),0);S.items=S.items.filter(i=>!t.includes(i));S.coins+=g;save();render(true);toast(`${t.length}個を売却 +${coin(g)}`)};
 A.gpool=()=>gachaPool();
-A.pull=d=>{const n=+d.n,c=n===10?GACHA.c10:GACHA.c1*n;if(S.coins<c)return toast('コインが足りません');S.coins-=c;const r=pull(n);save();render(true);gachaFx(r,n)};
+A.pull=d=>{if(GFX)return;if(!$('#modal').hidden)closeM();const n=+d.n,c=n===10?GACHA.c10:GACHA.c1*n;if(S.coins<c)return toast('コインが足りません');S.coins-=c;const r=pull(n);save();render(true);gachaFx(r,n)};
 // 図鑑の属性ボーナスを受け取る
 A.ebc=d=>{const el=d.el,r=+d.r,res=claimEB(el,r);if(!res)return;save();render(true);ebRewardModal(el,r,res)};
 // 限界突破石を使う（凸+1）
@@ -5129,7 +5176,7 @@ function unitCard(id){
     :`background:linear-gradient(90deg,${mix(ec,'#000000',.72)},${mix(ec,'#000000',.38)} 60%,${mix(ec,'#000000',.72)});--b:${mix(ec,'#ffffff',.3)};--hi:rgba(255,255,255,.26);--lo:rgba(0,0,0,.4)`;
   const kz=tcKira(r,hash('tc'+id));
   const lv=String(o.lv).split('').map((ch,i)=>`<img class="px" src="${TC_LVG[ch]}" alt="" style="${i?'margin-left:-2px':''}">`).join('');
-  const dup=[0,1,2,3,4].map(i=>i<o.dup?'<b>★</b>':'<i>☆</i>').join('');
+  const dup=[0,1,2,3,4].map(i=>i<o.dup?`<b style="--d:${i}">★</b>`:'<i>☆</i>').join(''); // 凸の星は虹色（星ごとに色をずらして流れる）
   const eq=SLOT_KEYS.map(sl=>{const it=o.gear[sl]&&itemBy(o.gear[sl]);
     if(!it)return `<button class="tce empty" data-a="eqm" data-id="${id}" data-s="${sl}" title="${SLOTS[sl].n}：未装備（タップで装備）"><b>＋</b><span>${TC_SLOTN[sl]}</span></button>`;
     const src=it.lim&&typeof LIM_ICON!=='undefined'&&LIM_ICON[it.id]?LIM_ICON[it.id]:iconURL(CAT[it.id]||it,false);
@@ -5196,6 +5243,131 @@ document.addEventListener('pointerout',e=>{const el=e.target.closest?.(TIPSEL);i
 document.addEventListener('focusin',e=>{const el=e.target.closest?.(TIPSEL);if(el)tcTipShow(el);else tcTipHide()});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.(TIPSEL))tcTipHide()});
 document.addEventListener('scroll',tcTipHide,true);
+// ===================== 編成のドラッグ＆ドロップ =====================
+// 所持ユニット（一覧）のタイルや、編成の枠をつかんで、好きな枠へ置ける。
+// ・一覧 → 枠：その枠に入れる（枠にいたキャラは編成から外れる。すでに編成にいるキャラなら場所を入れ替える）
+// ・枠 → 枠：入れ替え（空き枠へ置くと最後尾へ移動）
+// ・枠 → 一覧：編成から外す
+// 編成は前から詰めて並ぶ（空き枠は常に最後尾）ので、空き枠に置いたキャラは「最初の空き枠」に入る。
+// マウス：押したまま少し動かすとドラッグ開始。タッチ：長押し（約0.3秒）で開始（すぐ動かせばふつうのスクロール）。
+// 動かさずに離せば、これまでどおりのタップ（一覧は追加／外す、枠の中のボタンはそれぞれの操作）。
+const DND={st:null,supp:0,raf:0};
+const TOUCHY=(()=>{try{return matchMedia('(hover: none) and (pointer: coarse)').matches}catch(e){return false}})(); // スマホ・タブレット（説明文の出し分け）
+const slotName=i=>i<FRONT_N?`前衛${i+1}`:`控え${i-FRONT_N+1}`;
+// どこに置くとどうなるか（置く前の表示と、置いたときの処理で同じものを使う）
+function dndPlan(id,to){
+  const T=S.team,j=T.indexOf(id),nm=DEFS[id].name;
+  if(to==='out'){
+    if(j<0)return null;
+    if(T.length<=1)return {txt:'最低1体は必要',bad:true};
+    return {txt:'編成から外す',out:true,run:()=>{T.splice(j,1);return `${nm}を編成から外した`}};
+  }
+  const i=+to,occ=T[i];
+  if(occ===id)return null;
+  if(j>=0){
+    if(occ)return {txt:`${DEFS[occ].name}と入れ替え`,run:()=>{[T[i],T[j]]=[T[j],T[i]];return `${nm}（${slotName(i)}）と${DEFS[occ].name}（${slotName(j)}）を入れ替えた`}};
+    if(j===T.length-1)return null; // すでに最後尾
+    return {txt:'最後尾へ移動',run:()=>{T.splice(j,1);T.push(id);return `${nm}を${slotName(T.length-1)}へ移動した`}};
+  }
+  if(occ)return {txt:`${DEFS[occ].name}と交代`,run:()=>{T[i]=id;return `${nm}を${slotName(i)}に入れた（${DEFS[occ].name}は編成から外れた）`}};
+  if(T.length>=TEAM_MAX)return {txt:`編成は${TEAM_MAX}体まで`,bad:true};
+  return {txt:`${slotName(T.length)}に入れる`,run:()=>{T.push(id);return `${nm}を${slotName(T.length-1)}に入れた`}};
+}
+// 指の下にある置き場所
+function dndTarget(st){
+  const el=document.elementFromPoint(st.x,st.y);if(!el||!V.contains(el))return null;
+  const s=el.closest('[data-ts]');
+  if(s){let i=+s.dataset.ts;const T=S.team;
+    if(!T[i]&&!T.includes(st.id))i=T.length;               // 空き枠：最初の空き枠に入る
+    const box=V.querySelector(`[data-ts="${i}"]`)||s;
+    return {to:i,box,plan:dndPlan(st.id,i)}}
+  const g=el.closest('[data-tg]');
+  if(g&&st.from>=0)return {to:'out',box:g,plan:dndPlan(st.id,'out')};
+  return null;
+}
+function dndDown(e){
+  if(TAB!=='team'||DND.st||(e.pointerType==='mouse'&&e.button!==0)||!e.isPrimary)return;
+  const src=e.target.closest?.('[data-dg]');if(!src||!V.contains(src)||e.target.closest('.sbt'))return;
+  const sl=src.closest('[data-ts]');
+  const st={id:src.dataset.dg,from:sl?+sl.dataset.ts:-1,src,pid:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse',on:false,tm:0,box:null};
+  if(!S.units[st.id])return;
+  if(st.touch)st.tm=setTimeout(()=>{if(DND.st===st&&!st.on)dndStart(st)},320);
+  else e.preventDefault();   // マウス：文字の選択や画像のドラッグを始めない（クリックはそのまま届く）
+  DND.st=st;
+}
+function dndMove(e){
+  const st=DND.st;if(!st||e.pointerId!==st.pid)return;st.x=e.clientX;st.y=e.clientY;
+  if(!st.on){
+    const d=Math.hypot(st.x-st.x0,st.y-st.y0);
+    if(st.touch){if(d>10){clearTimeout(st.tm);DND.st=null}return} // 長押しの前に動いた＝スクロール
+    if(d<6)return;
+    dndStart(st);
+  }
+  e.preventDefault();dndPos(st);
+}
+function dndStart(st){
+  st.on=true;try{vib(12)}catch(e){}if(typeof tcTipHide==='function')tcTipHide();
+  const d=DEFS[st.id],g=document.createElement('div');
+  g.className=`dgh r${d.rar}`;g.setAttribute('aria-hidden','true');
+  g.innerHTML=`<div class="s">${sprite(d)}</div><b>${d.name}</b><small></small>`;
+  document.body.appendChild(g);st.g=g;st.gw=g.offsetWidth;st.gh=g.offsetHeight;
+  st.src.classList.add('dg-src');document.body.classList.add('dragging');
+  addEventListener('touchmove',dndTM,{passive:false});
+  dndPos(st);cancelAnimationFrame(DND.raf);DND.lt=0;DND.hold=0;DND.raf=requestAnimationFrame(dndScroll);
+}
+const dndTM=e=>{if(DND.st?.on&&e.cancelable)e.preventDefault()}; // ドラッグ中は画面をスクロールさせない（端に寄せると自動で送る）
+function dndPos(st){
+  const {g}=st;if(!g)return;
+  const x=Math.round(st.x-st.gw/2),y=Math.round(st.touch?st.y-st.gh-28:st.y-st.gh/2); // タッチは指で隠れないよう上に出す
+  g.style.transform=`translate(${x}px,${y}px)`;
+  const t=dndTarget(st),box=t&&t.plan?t.box:null;
+  if(box!==st.box){st.box?.classList.remove('dg-on','dg-out','dg-ng');st.box=box}
+  if(box){box.classList.add('dg-on');box.classList.toggle('dg-out',!!t.plan.out);box.classList.toggle('dg-ng',!!t.plan.bad)}
+  const sm=g.querySelector('small'),txt=t&&t.plan?t.plan.txt:'';
+  if(sm.textContent!==txt){sm.textContent=txt;g.classList.toggle('out',!!(t&&t.plan&&t.plan.out));g.classList.toggle('ng',!!(t&&t.plan&&t.plan.bad))}
+}
+// 画面の上下の端に寄せると、一覧と枠のあいだを自動でスクロール
+// （端に置き続けるほど速くなる：一覧が長くても枠まで早く戻れる）
+function dndScroll(now){
+  const st=DND.st;if(!st||!st.on)return;
+  const dt=Math.min(50,Math.max(0,now-(DND.lt||now)));DND.lt=now;
+  const r=V.getBoundingClientRect(),E=Math.min(80,r.height*.15);let v=0;
+  if(st.y<r.top+E)v=-(r.top+E-st.y);else if(st.y>r.bottom-E)v=st.y-(r.bottom-E);
+  if(v){DND.hold=(DND.hold||0)+dt;const cap=24+Math.min(72,DND.hold/30),t0=V.scrollTop;
+    V.scrollTop+=Math.max(-cap,Math.min(cap,v*.45))*dt/16.7;if(V.scrollTop!==t0)dndPos(st)}
+  else DND.hold=0;
+  DND.raf=requestAnimationFrame(dndScroll);
+}
+function dndUp(e){
+  const st=DND.st;if(!st||e.pointerId!==st.pid)return;clearTimeout(st.tm);
+  if(!st.on){DND.st=null;return}               // 動かさなかった：ふつうのタップ
+  e.preventDefault();const t=dndTarget(st);dndEnd();
+  DND.supp=performance.now()+500;              // 離したときのクリックで「追加／外す」などが動かないように
+  if(!t||!t.plan)return;
+  if(t.plan.bad)return toast(t.plan.txt);
+  const msg=t.plan.run();save();render(true);toast(msg);
+}
+function dndEnd(){
+  const st=DND.st;DND.st=null;cancelAnimationFrame(DND.raf);DND.raf=0;if(!st)return;clearTimeout(st.tm);
+  st.g?.remove();st.src?.classList.remove('dg-src');st.box?.classList.remove('dg-on','dg-out','dg-ng');
+  document.body.classList.remove('dragging');removeEventListener('touchmove',dndTM);
+}
+addEventListener('pointerdown',()=>{DND.supp=0},true); // 新しく押したら、前のドラッグのクリック止めは解除
+addEventListener('pointerdown',dndDown);
+addEventListener('pointermove',dndMove,{passive:false});
+addEventListener('pointerup',dndUp);
+addEventListener('pointercancel',e=>{if(DND.st&&e.pointerId===DND.st.pid)dndEnd()});
+addEventListener('blur',()=>dndEnd());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&DND.st?.on){e.preventDefault();e.stopPropagation();dndEnd()}},true);
+addEventListener('click',e=>{if(DND.supp&&performance.now()<DND.supp){e.stopPropagation();e.preventDefault()}DND.supp=0},true);
+addEventListener('contextmenu',e=>{if(TAB==='team'&&e.target.closest?.('[data-dg]')&&(DND.st||e.pointerType==='touch'))e.preventDefault()}); // 長押しでメニューを出さない
+// このゲームはブラウザ標準のドラッグ（画像や選んだ文字を引っぱる操作）を使わない。
+// Windows では標準のドラッグ中に画面が操作を受け付けなくなることがあるので、入力欄以外では始めさせない。
+// ファイルなどを画面に落としても、ゲームの画面から別のページへ移動しない。
+const dndEditable=t=>!!t?.closest?.('input,textarea,[contenteditable="true"]');
+addEventListener('dragstart',e=>{if(!dndEditable(e.target))e.preventDefault()});
+addEventListener('dragover',e=>{if(!dndEditable(e.target))e.preventDefault()});
+addEventListener('drop',e=>{if(!dndEditable(e.target))e.preventDefault()});
 // ===================== 召喚の扉部屋（ドット絵） =====================
 // 低解像度のキャンバスに一点透視の部屋を1ピクセルずつ描き、拡大（pixelated）して表示する。
 // 各ピクセルが奥の壁・左右の壁・床・天井のどこに当たるかを求め、レンガ・石畳・絨毯・梁の模様を貼る。
