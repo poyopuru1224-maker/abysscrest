@@ -2737,7 +2737,7 @@ const OLD_RAR={hinoko:3,blazer:4,gouen:5}; // 以前に廃止したキャラ（�
 // 装備はステージごとに決まったアイテムがドロップする（性能は固定。ランダム性能ではない）。
 // すべての装備はカタログ CAT に定義し、所持品は {uid,id,plus,lock,eq} だけを保存して性能は CAT から引く。
 const RAR=[{n:'ノーマル',st:3},{n:'レア',st:4},{n:'レジェンダリー',st:5},{n:'ミシック',st:6}];
-const DROP={n:30,r:5,l:1,m:.3}; // ドロップ率（%）：ノーマル／レア／レジェンダリー（ボス限定）／ミシック（神器ダンジョン限定）
+const DROP={n:30,r:5,l:.5,m:.3}; // ドロップ率（%）：ノーマル／レア／レジェンダリー（ボス限定）／ミシック（神器ダンジョン限定）
 const DROPN={n:'ノーマル',r:'レア',l:'レジェンダリー',m:'ミシック'};
 // b = 見た目の種類（アイコンの自動生成に使用）
 const SLOTS={weapon:{n:'武器',b:['剣','槍','斧','杖','弓','爪']},armor:{n:'防具',b:['鎧','盾','兜','外套']},charm:{n:'装飾',b:['指輪','護符','宝珠','書']}};
@@ -2859,7 +2859,7 @@ Object.values(LIM_GEAR).forEach(k=>{const u=UQ[k];mkCat(k,{name:u.n,slot:u.slot,
 const CAT_LIST=Object.values(CAT);
 
 // ---- ガチャ・経済（通貨はコインのみ） ----
-const GACHA={c1:300,c10:3000,r5:.8,r4:8,pity:60}; // 排出率（%）：★5 0.8%・★4 8%・★3 残り（同じレア度の中は均等。ピックアップはなし）
+const GACHA={c1:300,c10:3000,r5:.8,r4:8}; // 排出率（%）：★5 0.8%・★4 8%・★3 残り（同じレア度の中は均等。ピックアップ・天井はなし）
 const LV_CAP=100,DUP_MAX=5,INV_MAX=300;
 const LV_COIN=.05; // コインでレベルを上げるときの費用（必要EXP×この倍率）
 // 倍率はレベルが上がるほどふくらむ：Lv1は×1、Lv20で約×2.4、Lv50で約×5、Lv99で約×10（必要EXPの増加にさらに上乗せ）
@@ -3028,7 +3028,7 @@ const lvCost=id=>{const o=S.units[id];return Math.max(10,Math.round((expNeed(o.l
 function newItem(id){const it=attach({uid:S.nextUid++,id,plus:0,lock:CAT[id].rar>=1,eq:null});S.codex.eq[id]=1;return it}
 const ownedN=id=>S.items.reduce((a,i)=>a+(i.id===id),0);
 const sellVal=it=>Math.round((it.t*8+30)*[1,4,12,30][it.rar]*(1+it.plus*.3));
-const enhCost=it=>Math.round((it.t*15+80)*[1,2,4,6][it.rar]*(it.plus+1)*.5);
+const enhCost=it=>Math.round((it.t*15+80)*[1,2,4,6][it.rar]*(it.plus+1)*.5*(it.slot==='weapon'?1.4:1)); // 武器は1.4倍
 function equip(id,uid){
   const it=itemBy(uid);if(!it)return;
   if(it.eq&&S.units[it.eq])delete S.units[it.eq].gear[it.slot];
@@ -3094,10 +3094,9 @@ function addUnit(id){
   S.coins+=DUP_CONV[d.rar];return {id,rar:d.rar,kind:'conv',conv:DUP_CONV[d.rar]};
 }
 function pullOne(g4){
-  S.gacha.pity++;S.gacha.total++;
+  S.gacha.total++; // 天井は廃止（S.gacha.pity は古いセーブに残っていても使わない）
   const x=rnd()*100;let rar=3;
-  if(S.gacha.pity>=GACHA.pity||x<GACHA.r5)rar=5;else if(x<GACHA.r5+GACHA.r4||g4)rar=4;
-  if(rar===5)S.gacha.pity=0;
+  if(x<GACHA.r5)rar=5;else if(x<GACHA.r5+GACHA.r4||g4)rar=4;
   const d=pick(POOL.filter(u=>u.rar===rar));
   return addUnit(d.id);
 }
@@ -3223,7 +3222,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612131628'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612131644'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4611,11 +4610,10 @@ VIEWS.gear=()=>{
 
 // ---------- 召喚 ----------
 VIEWS.gacha=()=>{
-  const left=GACHA.pity-S.gacha.pity;
   return `<div class="wrap"><section class="banner nopu"><div class="bg">${scene('dark','gacha')}</div>
   <div class="bt"><p class="mut" style="margin:0">召喚</p><h2>深淵の扉</h2>
    <p class="mut" style="font-size:14px;margin:0">全${POOL.length}体の中から召喚。★5 ${GACHA.r5}%・★4 ${GACHA.r4}%・★3 ${r3()}%。10連は★4以上1体確定。</p>
-   <div class="pity"><div class="row" style="justify-content:space-between"><span>★5確定まで あと <b>${left}</b> 回</span><span class="mut">通算 ${S.gacha.total}回</span></div><div class="bar"><i style="width:${S.gacha.pity/GACHA.pity*100}%"></i></div></div>
+   <p class="mut" style="font-size:14px;margin:8px 0 10px">通算 ${S.gacha.total}回</p>
    <div class="row"><button class="btn" data-a="pull" data-n="1" ${S.coins<GACHA.c1?'disabled':''}>1回召喚（${coin(GACHA.c1)}）</button><button class="btn gold" data-a="pull" data-n="10" ${S.coins<GACHA.c10?'disabled':''}>10連召喚（${coin(GACHA.c10)}）</button></div>
    <p class="mut" style="font-size:13px;margin:4px 0 0">コインはステージを周回すると貯まる。</p></div></section>
   <div class="card gpb"><div><b>排出ユニット・提供割合</b><p class="mut" style="font-size:14px;margin:2px 0 0">全${POOL.length}体（★5 ${POOL.filter(u=>u.rar===5).length}体・★4 ${POOL.filter(u=>u.rar===4).length}体・★3 ${POOL.filter(u=>u.rar===3).length}体）。1体ごとの排出率も確認できる</p></div>
@@ -4632,7 +4630,7 @@ function gachaPool(){
     return `<section class="gps r${r}"><h3><span class="rs r${r}">${'★'.repeat(r)}</span> <span>${RT[r]}%</span><span class="mut">（${n}体）</span></h3>
     <div class="gpl">${L.map(u=>{const own=!!S.units[u.id],hid=!own;return `<div class="gpu${hid?' sil':''}"><div class="s">${sprite(u)}</div><div class="gpt"><b>${hid?'？？？':u.name}</b><span>${elChip(u.el)}${hid?'':` <span class="rl r-${u.role}">${ROLE[u.role]}</span>`}</span><span class="mut">${rateTxt(per(u))}${own?' <em class="tag">所持</em>':''}</span></div></div>`}).join('')}</div></section>`};
   modal(`<div class="mh"><h2 style="margin:0">排出ユニット・提供割合</h2><button class="btn sm" data-a="close">閉じる</button></div>
-  <p class="mut" style="font-size:14px;margin:0 0 10px">1回ごとの排出率。10連の10回目は★4以上が確定（★3の枠が★4になる）。${GACHA.pity}回で★5確定（天井）。</p>
+  <p class="mut" style="font-size:14px;margin:0 0 10px">1回ごとの排出率。10連の10回目は★4以上が確定（★3の枠が★4になる）。天井（★5確定）はない。</p>
   ${[5,4,3].map(sec).join('')}`,true);
 }
 // ---------- 10連カードの裏面（ドット絵） ----------
