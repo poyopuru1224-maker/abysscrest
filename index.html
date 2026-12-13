@@ -3224,7 +3224,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612131920'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612131930'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4682,8 +4682,6 @@ function gBackDraw(){document.querySelectorAll('#gfx .gbk').forEach(e=>{const w=
 let GFX=null;
 const RM_MOTION=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function gachaFx(res,n,force){
-  // Electron/Windows: avoid continuous canvas and 3D card animation in the default summon path.
-  if(!force && /Electron|Windows/i.test(navigator.userAgent)){gachaResult(res);return}
   try{gachaFx0(res,n,force)}catch(e){console.error(e);gRescue(res)}
 }
 function gachaFx0(res,n,force){
@@ -4778,7 +4776,7 @@ function gReveal0(){
   }
   $('#gui').outerHTML=`<div class="gui res" id="gui">${h}</div>`;
   if(G.n!==1)gBackDraw();
-  const exit=el.querySelector('.gskip');if(exit){exit.textContent='結果を表示';exit.dataset.a='gsafe'};try{pixStop()}catch(e){console.error(e)}
+  const exit=el.querySelector('.gskip');if(exit){exit.textContent='結果を表示';exit.dataset.a='gsafe'}
   setTimeout(()=>el.querySelector('.gbtns .btn:not([hidden])')?.focus(),60);
 }
 // 10連：裏向きのカードを1枚ずつめくる。裏の光り方でレア度がほのめかされ、★5の前は一瞬ためる
@@ -5571,8 +5569,8 @@ function pixStop(){if(GPX.raf)cancelAnimationFrame(GPX.raf);GPX.raf=0;GPX.S=null
 function pixLoop(now){
   GPX.raf=requestAnimationFrame(pixLoop);
   if(!GPX.S||!GFX)return;
-  if(now-GPX.last<(RM_MOTION()?120:40))return; // 約25fps（動きを減らす設定では8fps）
-  GPX.last=now;pixFrame(now/1000);
+  if(now-GPX.last<(RM_MOTION()?120:/Electron|Windows/i.test(navigator.userAgent)?65:40))return; // 約25fps（動きを減らす設定では8fps）
+  GPX.last=now;try{pixFrame(now/1000)}catch(e){console.error(e);pixStop();gRescue()}
 }
 function pixFrame(t){
   const S=GPX.S,{w,h,N,mat,base,WX,WY,WZ,T,depth,D,u32,ctx}=S,door=$('#gdoor');if(!door)return;
