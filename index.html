@@ -3231,6 +3231,9 @@ const MYTH_RULES={
   mirror:{n:'八咫鏡の掟',d:'敵は全員、受けた攻撃ダメージの20%を跳ね返す'},
   sword:{n:'草薙剣の掟',d:'敵は3ラウンドごとに攻撃が1段階上がる（最大+4）'},
   jewel:{n:'八尺瓊勾玉の掟',d:'敵は全員、一度だけ倒れてもHP30%で立ち上がる'},
+  sanctum:{n:'聖域の加護',d:'敵は初登場時に最大HPの25%のシールドを得る。自分の行動開始時に最大HPの8%を回復する'},
+  sanctumGuard:{n:'聖域の守護',d:'敵全体 | 受けるダメージを30%軽減する（状態異常ダメージも含む）'},
+  abyss:{n:'冥界の侵食',d:'味方は自分の行動開始時に最大HPの5%のダメージを受ける。味方の必殺ゲージ増加量は25%減少する'},
 };
 // enemies：先頭3体が前衛、残りが控え。ps＝その敵だけの追加パッシブ
 const MYTH=[
@@ -3240,10 +3243,10 @@ const MYTH=[
   {n:'三種の神宝',el:'light',req:45000,lv:100,mul:1.4,rules:['mirror','sword','jewel'],item:'u_m_regalia',
    d:'三種の神器が眠る最奥。攻撃は跳ね返され、敵はしだいに猛り、倒しても一度は立ち上がる。長期戦と短期決戦、どちらで挑むか',
    enemies:[{id:'m_rdragon'},{id:'b_seraph',boss:true},{id:'m_skydragon'},{id:'m_valky'},{id:'m_hydra'},{id:'m_lich'}]},
-  {n:'聖剣の聖域',el:'light',req:50000,lv:100,mul:1.65,rules:['mirror','sword','jewel'],item:'u_m_excalibur',
-   d:'聖剣を守る光の守護者たち。反撃と復活を乗り越え、聖域を突破せよ。',
+  {n:'聖剣の聖域',el:'light',req:50000,lv:100,mul:1.65,rules:['sanctum','sanctumGuard'],item:'u_m_excalibur',
+   d:'聖剣を守る光の守護者たち。守護者のシールド・継続回復・ダメージ軽減を突破せよ。',
    enemies:[{id:'m_judge',ps:['p_pure']},{id:'b_seraph',boss:true},{id:'m_valky'},{id:'m_skydragon'},{id:'m_titan'},{id:'m_lich'}]},
-  {n:'冥王の深淵',el:'dark',req:55000,lv:100,mul:1.85,rules:['mirror','sword','jewel'],item:'u_m_hades',d:'冥界の守護者が待ち受ける深淵。',enemies:[{id:'m_dknight'},{id:'b_voidk',boss:true},{id:'m_ademon'},{id:'m_lich'},{id:'m_hydra'},{id:'m_titan'}]},
+  {n:'冥王の深淵',el:'dark',req:55000,lv:100,mul:1.85,rules:['abyss'],item:'u_m_hades',d:'冥界の侵食がHPと必殺ゲージを蝕む深淵。',enemies:[{id:'m_dknight'},{id:'b_voidk',boss:true},{id:'m_ademon'},{id:'m_lich'},{id:'m_hydra'},{id:'m_titan'}]},
 ];
 const MYTH_LB=1; // 限界突破石のドロップ率（%）
 const MYTH_NUM=['壱','弐','参','肆','伍','陸','漆','捌','玖','拾'];
@@ -3271,7 +3274,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612140055'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612140135'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -3337,7 +3340,7 @@ const ULT_RAW={
  raijin:['鳴神・天地轟雷','この雷鳴、天地を揺るがせ！','bolt',{tg:'foes',pow:165,fx:[ST('para',50),{k:'taunt',t:2}]}],
  jacka:['ラビット・ダッシュ','ぴょーん！ みんな、ついてきて！','speed',SUP_({fx:[{k:'adv',p:50},TUP('spd',1)]})],
  griffon:['天翔ける騎行','背に乗れ！ 空の果てまで駆け抜けるぞ','speed',SUP_({fx:[{k:'adv',p:60},TUP('atk',1),{k:'dlyF',p:25}]})],
- hermes:['時の翼・ケーリュケイオン','神々の伝令は、時すらも追い越す！','speed',SUP_({fx:[{k:'cdr'},{k:'adv',p:50},{k:'dlyF',p:40}]})],
+ hermes:['時の翼・ケーリュケイオン','神々の伝令は、時すらも追い越す！','speed',SUP_({fx:[{k:'adv',p:50},{k:'dlyF',p:40}]})],
  // ===== 土 =====
  behemo:['ベヒモス・ストンプ','ドシーン！ 大地ごと踏みつぶす！','quake',{tg:'foes',pow:125,fx:[ST('stun',25),UP('def',1)]}],
  golem:['古代守護陣・起動','守護プログラム、最終段階へ移行','barrier',SUP_({fx:[{k:'side',f:'ward',t:3},{k:'shield',p:25},{k:'taunt',t:2}]})],
@@ -3884,6 +3887,8 @@ const fatigue=()=>BT?1+Math.max(0,rounds()-FATIGUE_T)*.12:1; // 25ラウンド�
 const dl=ms=>ms/(S.set.speed||1);
 const fxOn=(side,k)=>side.fx[k]>BT.clock;
 
+// 蘇生通常技は全ユニット共通でCT8（必殺技はゲージ制のまま）
+for(const skill of Object.values(SK))if(!skill.ult&&skill.fx?.some(x=>x.k==='revive'||x.k==='reviveAll'))skill.cd=8;
 function mkBU(d,st,lv,isE,ti){
   const hp=Math.round(st.hp);
   return {id:d.id,def:d,name:d.name,el:d.el,lv,isE,ti,st,mhp:hp,hp,skills:d.sk.map(k=>SK[k]),
@@ -3946,6 +3951,7 @@ function num(u,t,cls='',ms=1000){const b=cardEl(u)?.querySelector('.us');if(!b)r
 async function hurt(u,dmg,dot,info){
   if(u.invul)return 0;
   let d=dmg;
+  if(u.isE&&BT?.cfg?.rules?.includes('sanctumGuard')&&d>0)d=Math.max(1,Math.round(d*.7));
   if(!dot&&u.shield>0){const a=Math.min(u.shield,d);u.shield-=a;d-=a;if(a)num(u,'盾-'+a,'sh')}
   if(!dot&&u.ps.has('p_sturdy')&&u.hp===u.mhp&&d>=u.hp&&u.mhp>1){d=u.hp-1;u._sturdy=true}
   u.hp=Math.max(0,u.hp-d);
@@ -3956,7 +3962,7 @@ async function hurt(u,dmg,dot,info){
   upd();return d;
 }
 // 必殺ゲージ：満タンになった瞬間に表示
-function ugAdd(u,v){if(!u.ult||u.fainted)return;const was=u.ug;u.ug=Math.min(100,u.ug+v*(u.isE?ULT_GAIN.enemy:1));if(was<100&&u.ug>=100){num(u,'必殺技OK!','ult');fxUltReady(u)}}
+function ugAdd(u,v){if(!u.ult||u.fainted)return;const was=u.ug;u.ug=Math.min(100,u.ug+v*(u.isE?ULT_GAIN.enemy:1)*(u.ult.fx.some(x=>x.k==='revive'||x.k==='reviveAll')?1/1.6:1)*(!u.isE&&BT?.cfg.rules?.includes('abyss') ? .75 : 1));if(was<100&&u.ug>=100){num(u,'必殺技OK!','ult');fxUltReady(u)}}
 async function heal(u,amt,msg){
   if(u.fainted||amt<=0||u.hp>=u.mhp)return;
   const h=Math.min(u.mhp-u.hp,Math.round(amt));u.hp+=h;num(u,'+'+fmt(h),'heal');anim(u,'heal');fxHeal(u);upd();
@@ -3980,6 +3986,7 @@ async function applyStatus(src,t,s,ch,quiet,fixed=false){
   t.status={s,t:dur};upd();fxStatus(t,s);await say(`${nm(t)}は${STN[s].m}！`);
 }
 async function onEnter(side,u){
+  if(u.isE&&BT.cfg.rules?.includes('sanctum')&&!u._sanctum){u._sanctum=true;u.shield+=Math.round(u.mhp*.25);upd();await say(`${nm(u)}は聖域の加護でシールドを得た`)}
   if(u.st.enterShield>0)u.shield+=Math.round(u.mhp*u.st.enterShield/100);
   if(u.ps.has('p_aegis')){u.shield+=Math.round(u.mhp*.2);upd();await say(`${nm(u)}は${pn(u,'p_aegis')}でシールドを得た`)}
   if(u.ps.has('p_swift'))await stage(u,'spd',1,pn(u,'p_swift'));
@@ -4111,7 +4118,7 @@ async function act0(u,a){
       upd();await say(`倒れた仲間${L.length}体が復活した！（HP${x.p}%）`);
     }
     else if(x.k==='cdr'){for(const t of aliveFront(side)){t.cd=t.cd.map(()=>0);fxSpeed(t,true)}upd();await say(`${side.isP?'味方':'敵'}前衛の技がすべて使えるようになった！`)}
-    else if(x.k==='ugain'){for(const t of aliveFront(side))if(t!==u)ugAdd(t,x.p/(t.isE?ULT_GAIN.enemy:1));upd();await say(`仲間の必殺ゲージが${x.p}%たまった！`)}
+    else if(x.k==='ugain'){for(const t of aliveFront(side))if(t!==u)ugAdd(t,x.p/(t.isE?ULT_GAIN.enemy:1));upd();await say(`仲間の必殺ゲージが増加した！（通常${x.p}%・蘇生必殺技は${x.p/1.6}%）`)}
   }
   if(sk.fx.some(x=>x.k==='pivot')&&!u.fainted&&benchIdx(side).length&&alive(o).length){
     const sl=slotOf(u),ti=await chooseBench(side,sl);if(ti!=null)await doSwitch(side,sl,ti);
@@ -4120,6 +4127,8 @@ async function act0(u,a){
 
 async function turnStart(u){
   const side=sideOf(u);u.protect=false;u.invul=false;
+  if(!u.isE&&BT.cfg.rules?.includes('abyss')){await hurt(u,Math.max(1,Math.round(u.mhp*.05)),true);await say(`${nm(u)}は冥界の侵食でダメージを受けた`);if(u.fainted){await faint(u);return 'ko'}}
+  if(u.isE&&BT.cfg.rules?.includes('sanctum'))await heal(u,u.mhp*.08,'聖域の加護で回復した');
   if(fxOn(side,'enemyWind')){fxSide(side,'enemyWind');await hurt(u,Math.max(1,Math.round(u.mhp*.06)),true);await say(`${nm(u)}は白嵐領域のダメージを受けた！`);if(u.fainted){await faint(u);return 'ko'}}
   if(fxOn(side,'enemyVenom')&&u.status){await hurt(u,Math.max(1,Math.round(u.mhp*.05)),true);await say(`${nm(u)}は深海毒域のダメージを受けた！`);if(u.fainted){await faint(u);return 'ko'}}
   if(u.status&&(u.status.s==='burn'||u.status.s==='poison')){
