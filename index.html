@@ -2779,7 +2779,7 @@ const OLD_RAR={hinoko:3,blazer:4,gouen:5}; // 以前に廃止したキャラ（�
 // 装備はステージごとに決まったアイテムがドロップする（性能は固定。ランダム性能ではない）。
 // すべての装備はカタログ CAT に定義し、所持品は {uid,id,plus,lock,eq} だけを保存して性能は CAT から引く。
 const RAR=[{n:'ノーマル',st:3},{n:'レア',st:4},{n:'レジェンダリー',st:5},{n:'ミシック',st:6}];
-const DROP={n:30,r:5,l:.5,m:.8}; // ドロップ率（%）：ノーマル／レア／レジェンダリー（ボス限定）／ミシック（神器ダンジョン限定）
+const DROP={n:30,r:5,l:.5,m:8}; // ドロップ率（%）：ノーマル／レア／レジェンダリー（ボス限定）／ミシック（神器ダンジョン限定）
 const DROPN={n:'ノーマル',r:'レア',l:'レジェンダリー',m:'ミシック'};
 // b = 見た目の種類（アイコンの自動生成に使用）
 const SLOTS={weapon:{n:'武器',b:['剣','槍','斧','杖','弓','爪']},armor:{n:'防具',b:['鎧','盾','兜','外套']},charm:{n:'装飾',b:['指輪','護符','宝珠','書']}};
@@ -2816,7 +2816,7 @@ const UQ={
   u_l_earth:{n:'金剛盾「アダマンティア」',slot:'armor',b:1,c:'#d9913f',ps:'p_filter',el:'earth',set:'bulwark',ex:{defP:25,dmgCut:8},h:'山そのものを削り出したような重みがある…'},
   u_l_light:{n:'天輪宝珠「ルクスオルビス」',slot:'charm',b:2,c:'#ffdf5e',ps:'p_pure',el:'light',set:'guard',ex:{hpP:8,atkP:8,defP:8,spd:6},h:'穢れを寄せつけない光をたたえている…'},
   u_l_dark:{n:'冥皇牙「ニヴルファング」',slot:'weapon',b:5,c:'#a77dff',ps:'p_cursebrand',el:'dark',set:'hex',ex:{eff:25,hexDmg:20},h:'弱った獲物の匂いを嗅ぎつけるようだ…'},
-  // ミシック（神器ダンジョン限定。0.8%）：絵は js8f_mythic.js（ユーザー提供のドット絵）。ex＝追加効果（属性の制限なし）
+  // ミシック（神器ダンジョン限定。8%・各1回のみ）：絵は js8f_mythic.js（ユーザー提供のドット絵）。ex＝追加効果（属性の制限なし）
   u_m_blade:{n:'陰陽双刀「アメノハバキリ」',slot:'weapon',b:0,c:'#ff3a4a',ps:'p_yinyang',subk:['atkP','crt','spd'],ex:{atkP:15,crt:8,cdm:30},h:'光と闇、ふたつの刃が互いを呼び合っている…'},
   u_m_hades:{n:'ハデスの兜',slot:'armor',b:2,c:'#ff3a4a',ps:'p_hades',subk:['hpP','defP','spd'],ex:{hpP:15,defP:15,spd:8},h:'冥界の闇をまとい、着用者の姿を隠す兜。'},
   u_m_excalibur:{n:'聖剣「エクスカリバー」',slot:'weapon',b:0,c:'#ff3a4a',ps:'p_excalibur',subk:['atkP','crt','cdm'],ex:{atkP:20,crt:10,cdm:30},h:'黄金の光を宿す聖剣。闇を切り裂く輝きが刃に満ちている…'},
@@ -2999,6 +2999,7 @@ function migrate(o){
   const oc=o.casino||{};s.casino={...d.casino,...oc};for(const k of['stats','race','rk'])s.casino[k]={...d.casino[k],...(oc[k]||{})};
   s.casino.rk.cfg=d.casino.rk.cfg.map((c,i)=>({...c,...(oc.rk?.cfg?.[i]||{})}));
   s.items=(s.items||[]).map(attach).filter(Boolean);
+  s.codex.eq=s.codex.eq||{};for(const it of s.items)if(it.myth)s.codex.eq[it.id]=1;
   return s;
 }
 function save(){try{localStorage.setItem(curKey(),JSON.stringify(S))}catch(e){}}
@@ -3069,6 +3070,7 @@ const lvCost=id=>{const o=S.units[id];return Math.max(10,Math.round((expNeed(o.l
 
 // ============================== [5] ITEMS ==============================
 function newItem(id){const it=attach({uid:S.nextUid++,id,plus:0,lock:false,eq:null});S.codex.eq[id]=1;return it}
+const mythClaimed=id=>!!CAT[id]?.myth&&(!!S.codex.eq[id]||S.items.some(it=>it.id===id));
 const ownedN=id=>S.items.reduce((a,i)=>a+(i.id===id),0);
 const sellVal=it=>Math.round((it.t*8+30)*[1,4,12,30][it.rar]*(1+it.plus*.3));
 const enhCost=it=>Math.round((it.t*15+80)*[1,2,4,6][it.rar]*(it.plus+1)*.5*(it.slot==='weapon'?1.4:1)); // 武器は1.4倍
@@ -3220,7 +3222,7 @@ function dungeonCfg(k,t){
 }
 // ---- 神器ダンジョン（超高難度。ステージは随時追加：MYTH に足すだけで画面にも並ぶ） ----
 // 要求戦力に届かないと挑戦できない。敵の組み合わせと「試練の掟」に合わせて編成を組み替えないと勝てない。
-// 落とすもの：そのステージのミシック装備（0.8%）、限界突破石（1%）。
+// 落とすもの：そのステージのミシック装備（8%・各1回のみ）、限界突破石（1%）。
 // 倍率 mul はシミュレーションで調整：★5だけ・Lv100・凸0・章5のレア装備（編成戦力 約4.3万）のランダムな編成300通りで、
 // 壱は「勝率50%以上の編成が6%・まったく勝てない編成が73%・最善の編成は97%」、弐は「50%以上が3%・勝てない編成が78%・最善は60%」。
 // 攻撃役を並べただけの編成（凸5・強化+10で戦力5.9万）でも壱は7%しか勝てない。★6を6体そろえると両方とも勝てる
@@ -3269,7 +3271,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612140045'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612140055'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4387,7 +4389,7 @@ function dropRow(d,back){
   return `<button class="ic c${C.rar}" data-a="drop" data-id="${d.id}" data-k="${back}"><div class="ii">${itemIcon(C,{cat:1,unknown:!known,owned:own>0})}</div><div class="ib">
    <b class="inm r${C.rar}" style="--rc:${RCOL[C.rar]}">${known?esc(C.name):'？？？'}</b>
    <span class="im">${known?statTxt(C.main.k,C.main.v):`${SLOTS[C.slot].n}・効果は？？？`}</span>
-   <span class="is">${DROPN[d.kind]}ドロップ <b style="color:${RCOL[C.rar]};font-size:15px">${DROP[d.kind]}%</b></span>
+   <span class="is">${DROPN[d.kind]}ドロップ <b style="color:${RCOL[C.rar]};font-size:15px">${mythClaimed(d.id)?'入手済み・再入手不可':DROP[d.kind]+'%'}</b></span>
    <span class="${own?'inote':'is'}">${own?`所持済み ×${own}`:known?'入手済み（いまは所持なし）':'未入手'}</span></div></button>`;
 }
 function catDetail(id,back){
@@ -4399,7 +4401,7 @@ function catDetail(id,back){
   modal(`<div class="mh"><h2 style="margin:0">${back?'ドロップ詳細':'装備図鑑'}</h2><button class="btn sm" ${back?`data-a="stage" data-k="${back}"`:'data-a="close"'}>${back?'← ステージへ':'閉じる'}</button></div>
   <div class="idt"><div class="ii big">${itemIcon(C,{cat:1,unknown:!known,owned:own>0})}</div><div class="ib">
    <b class="inm r${C.rar}${known?limC(C):''}" style="--rc:${RCOL[C.rar]};font-size:16px">${known?esc(C.name):'？？？'}</b>
-   <span class="mut" style="font-size:13px">${RAR[C.rar].n}・${SLOTS[C.slot].n}・入手：${srcTxt(C)}${C.src==='E'?'':`・ドロップ率 ${DROP[kind]}%`}</span>
+   <span class="mut" style="font-size:13px">${RAR[C.rar].n}・${SLOTS[C.slot].n}・入手：${srcTxt(C)}${C.src==='E'?'':`・${mythClaimed(id)?'入手済み・再入手不可':'ドロップ率 '+DROP[kind]+'%'}`}</span>
    ${info}<span class="${own?'inote':'is'}">${own?`所持済み ×${own}`:known?'入手済み（いまは所持なし）':'未入手'}</span></div></div>
   <p class="mut" style="font-size:13px;margin:0">${known?'数値は強化+0のもの。強化でメイン効果+8%・サブ効果+4%ずつ上がる。':back?'ヒントは効果の手がかり。入手すると名前と効果が明らかになる。':'このアイテムがドロップするステージの詳細で、効果のヒントが見られる。'}</p>`,true);
 }
@@ -4477,7 +4479,7 @@ function mythPanel(){
       <span class="mut">掟：${M.rules.map(r=>MYTH_RULES[r].n).join('・')}</span>
       <span class="mut">${!open?(n===1?'ストーリー（5-6）をクリアで解放':'前のステージをクリアで解放'):cl?`クリア ${cl}回`:'未クリア'}</span></span></button>`};
   return `<div class="card chap myc ${un?'':'lock'}"><div class="chap-h"><h3>神器ダンジョン</h3><span class="tag myth">超高難度</span>${un?'':'<span class="mut">ストーリーの5-6をクリアで解放</span>'}</div>
-  <p class="mut" style="margin:0 0 10px">ステージごとに「試練の掟」があり、敵の組み合わせに合わせて編成を考え直さないと勝てない。<b class="myr0">ミシック装備</b>（${DROP.m}%）と${LB.n}（${MYTH_LB}%）が落ちる。要求戦力に届かないと挑戦できない。ステージは今後追加予定。</p>
+  <p class="mut" style="margin:0 0 10px">ステージごとに「試練の掟」があり、敵の組み合わせに合わせて編成を考え直さないと勝てない。<b class="myr0">ミシック装備</b>（${DROP.m}%・各装備1回のみ）と${LB.n}（${MYTH_LB}%）が落ちる。要求戦力に届かないと挑戦できない。ステージは今後追加予定。</p>
   <div class="myl">${MYTH.map(row).join('')}</div>
   <p class="mut" style="margin:10px 0 0">いまの編成戦力 <b style="color:var(--ink)">${fmt(tp)}</b></p></div>`;
 }
@@ -4877,7 +4879,7 @@ let LOOP={key:null,n:0,coins:0,drops:0},loopTimer=null; // 周回の集計
 function grant(cfg,st){
   const coins=cfg.coins,exp=cfg.exp,drops=[];
   const sure=DEV&&S.set.devDrop; // 開発者モードの「ドロップ確定」
-  const cand=[...cfg.drops].sort((a,b)=>DROP[a.kind]-DROP[b.kind]);let x=rnd()*100,hit=sure?cand[0]:null;
+  const cand=cfg.drops.filter(d=>!mythClaimed(d.id)).sort((a,b)=>DROP[a.kind]-DROP[b.kind]);let x=rnd()*100,hit=sure?cand[0]:null;
   if(!hit)for(const d of cand){if(x<DROP[d.kind]){hit=d;break}x-=DROP[d.kind]}
   if(hit){const isNew=!S.codex.eq[hit.id];drops.push({it:newItem(hit.id),kind:hit.kind,isNew})}
   const sold=addItems(drops.map(x=>x.it));
@@ -4914,7 +4916,7 @@ function endBattle(){
     ${o.rr?`<div class="ic c1 mat" style="margin:8px 0"><div class="ii">${crystalIcon()}</div><div class="ib"><b class="inm r1" style="--rc:${RCOL[1]}">${REROLL.n} を手に入れた！</b><span class="is">所持 ${S.mats.reroll}個・装備の詳細から使える</span></div></div>`:''}
     ${cfg.drops.length?`<h3 style="margin:12px 0 8px">ドロップ</h3>
     ${o.drops.length?`<div class="igrid">${o.drops.map(x=>itemCard(x.it,{note:`${DROPN[x.kind]}ドロップ！${x.isNew?'　NEW':''}`})).join('')}</div>`
-      :`<p class="mut" style="margin:0">ドロップなし（${cfg.drops.map(d=>`${DROPN[d.kind]}${DROP[d.kind]}%`).join('・')}${cfg.reroll?`・${REROLL.n}${REROLL.drop}%`:''}${cfg.lb&&!o.lb?`・${LB.n}${cfg.lb}%`:''}）</p>`}`:''}
+      :`<p class="mut" style="margin:0">ドロップなし（${cfg.drops.map(d=>`${DROPN[d.kind]}${mythClaimed(d.id)?'入手済み':DROP[d.kind]+'%'}`).join('・')}${cfg.reroll?`・${REROLL.n}${REROLL.drop}%`:''}${cfg.lb&&!o.lb?`・${LB.n}${cfg.lb}%`:''}）</p>`}`:''}
     ${o.sold?`<p class="mut">所持上限のため ${coin(o.sold)} 分を自動売却</p>`:''}
     ${loop?`<p class="loopmsg" id="loopmsg">周回 ${LOOP.n}回目　累計 ${coin(LOOP.coins)}・ドロップ ${LOOP.drops}個<br>まもなく再出撃… <button class="btn sm warn" data-a="loopstop">周回を止める</button></p>`:''}
     ${logDetails()}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-a="rback">戻る</button><button class="btn" data-a="retry" data-k="${cfg.key}">もう一度</button>${nk?`<button class="btn pri" data-a="retry" data-k="${nk}">次へ</button>`:''}</div>`;
