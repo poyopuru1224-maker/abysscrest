@@ -3310,7 +3310,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612150155'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612150205'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4104,6 +4104,7 @@ async function act0(u,a){
       if(sk.tg==='rand'){const L=aliveFront(o);if(!L.length)break;t=pick(L)}
       if(!t||t.fainted)continue;
       if(sk.ult){if(lastR&&!fin){fin=true;await ultFinish(u,sk,sk.tg==='rand'?[t]:hits.slice(hi).filter(x=>x&&!x.fainted));if(!BT)return}else if(!lastR)ultMini(t,sk)}
+      const guard=aliveFront(sideOf(t)).find(g=>g!==t&&g.id==='o_earth'&&g.protect&&g.invul);if(guard&&t.isE!==u.isE){await say(`${nm(guard)}が${nm(t)}を庇った！`);t=guard;}
       if(t.protect){await say(`${nm(t)}は攻撃を防いだ！`);continue}
       if(missChance(u,t)>0&&rnd()<missChance(u,t)){num(t,'MISS');fxEvade(t);await say(`${nm(t)}は攻撃を見切ってかわした！`);continue}
       const r=calc(u,t,sk,'real');fxHit(t,sk,r);if(r.crit)crits++;if(r.tm>1)se++;if(r.tm<1)nve++;
@@ -4379,7 +4380,7 @@ function skDesc(s){
   let current=target;
   const add=(t,desc)=>{if(t!==current){p.push(`対象：${t} | ${desc}`);current=t;}else p.push(desc);};
   if(s.pow)p.push('攻撃する');
-  if(s.protect)p.push(s.invul?'次の自分の番まで無敵（ダメージ・状態異常無効）':'次の自分の番まで敵の攻撃を完全に防ぐ');
+  if(s.protect)p.push(s.invul?'次の自分の番まで無敵（ダメージ・状態異常無効）':'次の自分の番まで敵の攻撃を完全に防ぐ');if(s.name==='岩殻の構え')p.push('効果中、味方への単体・全体攻撃をすべて庇う');
   if(s.charge)p.push('1回溜めて、次の行動で放つ');
   if(s.hits>1)p.push(`${s.hits}回連続攻撃`);
   if(s.pri>0&&!s.protect)p.push('素早い技（使った後、次の番が早く来る）');
@@ -4996,7 +4997,7 @@ function nextKey(cfg){
   return n&&stageUnlocked(n[0],n[1])?`${n[0]}-${n[1]}`:null;
 }
 function endBattle(){
-  if(BT.cfg.kind==='raid'){const b=BT;let reward='';if(b.win&&Date.now()<b.cfg.deadline){S.prog.raid=S.prog.raid||{};if(DEV||S.prog.raid.last!==b.cfg.slot){S.prog.raid.last=b.cfg.slot;S.prog.raid.wins=(S.prog.raid.wins||0)+1;S.coins+=20000;S.mats.lb+=2;S.mats.reroll+=5;reward='<p>討伐報酬：20,000コイン・限界突破石2個・錬成の結晶5個</p>';if(!S.units.raid_unit_thanatos&&rnd()<.01){addUnit('raid_unit_thanatos');reward+='<p>★6 死葬神タナトス 獲得！</p>'}if(!mythClaimed('u_raid_mors')&&rnd()<.05){addItems([newItem('u_raid_mors')]);reward+='<p>★6 魂喰鎌モルス 獲得！</p>'}save()}}modal(`<p class="res-t ${b.win?'win':'lose'} dg">${b.win?'RAID CLEAR':b.raidTimeout?'TIME UP':'DEFEAT'}</p>${reward}${logDetails()}<button class="btn pri" data-a="rback">戻る</button>`,true,true);return;}
+  if(BT.cfg.kind==='raid'){const b=BT;let reward='';if(b.win&&Date.now()<b.cfg.deadline){S.prog.raid=S.prog.raid||{};if(DEV||S.prog.raid.last!==b.cfg.slot){S.prog.raid.last=b.cfg.slot;S.prog.raid.wins=(S.prog.raid.wins||0)+1;S.coins+=20000;S.mats.lb+=2;S.mats.reroll+=5;reward=`<h3>討伐報酬</h3><div class="rw"><span><i class="dot g"></i> ${coin(20000)}</span></div><div class="ic c1 mat"><div class="ii">${lbIcon()}</div><div class="ib"><b>限界突破石 ×2</b></div></div><div class="ic c1 mat"><div class="ii">${crystalIcon()}</div><div class="ib"><b>錬成の結晶 ×5</b></div></div><h3>限定ドロップ</h3>`;let rare=false;if(!S.units.raid_unit_thanatos&&rnd()<.01){addUnit('raid_unit_thanatos');rare=true;reward+=`<div class="ic"><div class="ii">${sprite(DEFS.raid_unit_thanatos)}</div><div class="ib"><b>★★★★★★ 死葬神タナトス</b><span>NEW！</span></div></div>`}if(!mythClaimed('u_raid_mors')&&rnd()<.05){const it=newItem('u_raid_mors');addItems([it]);rare=true;reward+=itemCard(it,{note:'レイド限定ドロップ！ NEW'})}if(!rare)reward+='<p class="mut">限定ドロップなし</p>';save()}}modal(`<p class="res-t ${b.win?'win':'lose'} dg">${b.win?'RAID CLEAR':b.raidTimeout?'TIME UP':'DEFEAT'}</p>${reward}${logDetails()}<button class="btn pri" data-a="rback">戻る</button>`,true,true);return;}
 
   const cfg=BT.cfg,win=BT.win;let loop=S.set.loop,h='';
   if(win){
