@@ -2964,7 +2964,7 @@ const curKey=()=>DEV?DEV_KEY:SAVE_KEY;
 const newUnit=()=>({lv:1,exp:0,dup:0,gear:{},gems:[null,null,null],gemPend:[]});
 function newSave(){
   const s={v:5,coins:0,units:{},team:[...STARTERS],items:[],nextUid:1,mats:{reroll:0,lb:0},
-    prog:{st:{},tower:0,dg:{}},gacha:{pity:0,total:0},codex:{eq:{},cl:[],eb:{}},set:{speed:1,auto:false,loop:false},intro:false,
+    prog:{st:{},tower:0,dg:{}},gacha:{pity:0,total:0},codex:{eq:{},cl:[],eb:{}},set:{speed:1,auto:false,loop:false,gemStopLarge:false,gemStopExtreme:false},intro:false,
     casino:{amt:100,stats:{bet:0,ret:0,best:0,races:0,rounds:0},race:{no:1},rk:{hist:[],pend:0,cfg:[{amt:100,auto:2,autoOn:false,half:false,rep:false},{amt:100,auto:1.5,autoOn:true,half:false,rep:false}]}}};
   STARTERS.forEach(id=>s.units[id]=newUnit());
   return s;
@@ -3289,7 +3289,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612142225'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612142235'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4603,6 +4603,7 @@ function stageModal(cfg){
   ${cfg.kind==='dungeon'?dungeonReward(cfg):`<h3 style="margin:14px 0 8px">ドロップ <span class="mut" style="font-size:14px">タップで詳細</span></h3>
   <div class="igrid">${cfg.drops.map(d=>dropRow(d,cfg.key)).join('')}${cfg.reroll?matRow():''}${cfg.lb?lbRow(cfg.lb):''}</div>`}
   <div class="row" style="margin-top:12px"><button class="btn" data-a="tab" data-t="team">編成を確認</button><button class="btn ${S.set.loop?'gold':''}" data-a="loopset" data-k="${cfg.key}">周回 ${S.set.loop?'ON':'OFF'}</button><button class="btn pri" data-a="go" data-k="${cfg.key}" ${reqOK(cfg)?'':'disabled'}>${reqOK(cfg)?'出撃する':'戦力が足りない'}</button></div>
+  ${cfg.dk==='G'?`<div class="card" style="margin-top:10px"><b>オート周回の終了条件</b><div class="row" style="margin-top:8px"><button class="btn ${S.set.gemStopLarge?'gold':''}" data-a="gemstopset" data-k="${cfg.key}" data-g="large" aria-pressed="${!!S.set.gemStopLarge}">${S.set.gemStopLarge?'☑':'☐'} 宝石（大）で終了</button><button class="btn ${S.set.gemStopExtreme?'gold':''}" data-a="gemstopset" data-k="${cfg.key}" data-g="extreme" aria-pressed="${!!S.set.gemStopExtreme}">${S.set.gemStopExtreme?'☑':'☐'} 宝石（極）で終了</button></div><p class="mut" style="font-size:13px;margin:6px 0 0">選択したグレードの宝石を獲得すると、報酬を受け取って周回を終了します。</p></div>`:''}
   <p class="mut" style="font-size:13px;margin:4px 0 0">周回ONだと、勝つたびに自動で同じステージへ再出撃する（負けると止まる）。</p>`,true);
 }
 
@@ -4937,9 +4938,11 @@ function nextKey(cfg){
   return n&&stageUnlocked(n[0],n[1])?`${n[0]}-${n[1]}`:null;
 }
 function endBattle(){
-  const cfg=BT.cfg,win=BT.win,loop=S.set.loop;let h='';
+  const cfg=BT.cfg,win=BT.win;let loop=S.set.loop,h='';
   if(win){
     const st=[true,BT.p.team.every(u=>!u.fainted),rounds()<=cfg.turnLimit],o=grant(cfg,st),nk=nextKey(cfg);
+    const gemStopped=!!(loop&&cfg.dk==='G'&&o.gem&&((o.gem.g.gr===2&&S.set.gemStopLarge)||(o.gem.g.gr===3&&S.set.gemStopExtreme)));
+    if(gemStopped){loop=false;S.set.loop=false;clearTimeout(loopTimer);save()}
     h=`<p class="res-t win dg">VICTORY</p>${cfg.kind==='dungeon'||cfg.kind==='myth'?'':`<div class="sc">${['勝利','全員生存',`${cfg.turnLimit}ラウンド以内`].map((t,i)=>`<span class="${st[i]?'y':'n'}">★ ${t}</span>`).join('')}</div>`}
     <div class="rw"><span><i class="dot g"></i> ${coin(o.coins)}</span><span>EXP ${fmt(o.exp)}</span></div>
     ${o.ups.length?`<p style="text-align:center;margin:4px 0">レベルアップ！ ${o.ups.join('、')}</p>`:''}
@@ -4950,6 +4953,7 @@ function endBattle(){
     ${o.drops.length?`<div class="igrid">${o.drops.map(x=>itemCard(x.it,{note:`${DROPN[x.kind]}ドロップ！${x.isNew?'　NEW':''}`})).join('')}</div>`
       :`<p class="mut" style="margin:0">ドロップなし（${cfg.drops.map(d=>`${DROPN[d.kind]}${mythClaimed(d.id)?'入手済み':DROP[d.kind]+'%'}`).join('・')}${cfg.reroll?`・${REROLL.n}${REROLL.drop}%`:''}${cfg.lb&&!o.lb?`・${LB.n}${cfg.lb}%`:''}）</p>`}`:''}
     ${o.sold?`<p class="mut">所持上限のため ${coin(o.sold)} 分を自動売却</p>`:''}
+    ${gemStopped?`<p class="loopmsg">宝石（${o.gem.g.gr===2?'大':'極'}）を獲得したため周回を終了しました。<br>周回 ${LOOP.n}回・累計 ${coin(LOOP.coins)}・ドロップ ${LOOP.drops}個</p>`:''}
     ${loop?`<p class="loopmsg" id="loopmsg">周回 ${LOOP.n}回目　累計 ${coin(LOOP.coins)}・ドロップ ${LOOP.drops}個<br>まもなく再出撃… <button class="btn sm warn" data-a="loopstop">周回を止める</button></p>`:''}
     ${logDetails()}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-a="rback">戻る</button><button class="btn" data-a="retry" data-k="${cfg.key}">もう一度</button>${nk?`<button class="btn pri" data-a="retry" data-k="${nk}">次へ</button>`:''}</div>`;
   }else{
@@ -4976,6 +4980,7 @@ A.adv=d=>{ADV=d.m;render(true)};
 A.stage=d=>stageModal(cfgFromKey(d.k));
 A.tower=d=>stageModal(towerCfg(+d.f));
 A.go=d=>{const cfg=cfgFromKey(d.k);if(!reqOK(cfg))return toast(`要求戦力 ${fmt(cfg.req)} に届いていない`);LOOP={key:null,n:0,coins:0,drops:0};startBattle(cfg)};
+A.gemstopset=d=>{const k=d.g==='large'?'gemStopLarge':d.g==='extreme'?'gemStopExtreme':null;if(!k)return;S.set[k]=!S.set[k];save();stageModal(cfgFromKey(d.k))};
 A.loopset=d=>{S.set.loop=!S.set.loop;save();stageModal(cfgFromKey(d.k))};
 A.drop=d=>catDetail(d.id,d.k);
 A.cat=d=>catDetail(d.id,null);
