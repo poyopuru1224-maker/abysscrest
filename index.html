@@ -3289,7 +3289,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612142235'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612142245'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -7397,6 +7397,11 @@ function liveBanner(){
 async function liveFetch(file){const r=await fetch(LIVE_BASE+file+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return r;}
 async function liveCheck(manual=false){if(liveChecking||liveApplying)return;liveChecking=true;try{const m=window.abyssUpdater?await window.abyssUpdater.check():await (await liveFetch('version.json')).json();if(!m){liveManifest=null;liveBanner();if(manual)toast('最新版です');return;}if(!/^\d{12}$/.test(m.version)||!/^[a-fA-F0-9]{64}$/.test(m.sha256)||!Number.isSafeInteger(m.size)||m.size<=0||m.size>30000000)throw Error('manifest');liveManifest=m.version>GAME_VER?m:null;liveBanner();if(manual)toast(liveManifest?'新しいバージョンがあります。設定を閉じて更新してください':'最新版です');}catch(e){if(manual)toast('更新確認に失敗しました。時間をおいて再試行してください');}finally{liveChecking=false;}}
 A.livecheck=()=>liveCheck(true);
+window.abyssPrepareUpdate=function(){
+  if(!liveSafe())return {error:'戦闘・演出中'};
+  try{const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);if(localStorage.getItem(curKey())!==raw)throw Error('save verification');
+  return {normal:localStorage.getItem(SAVE_KEY),dev:localStorage.getItem(DEV_KEY),mode:localStorage.getItem(MODE_KEY),version:GAME_VER};}catch(e){return {error:String(e.message||e)};}
+};
 async function liveApply(){if(!liveSafe()||liveApplying||!liveManifest)return;liveApplying=true;liveBanner();try{
   const m=liveManifest;
   if(window.abyssUpdater){
