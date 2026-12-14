@@ -3289,7 +3289,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612142215'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612142225'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -7398,8 +7398,7 @@ async function liveApply(){if(!liveSafe()||liveApplying||!liveManifest)return;li
     if(!liveSafe())throw Error('busy');
     const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);
     const backup=JSON.stringify({normal:localStorage.getItem(SAVE_KEY),dev:localStorage.getItem(DEV_KEY),mode:localStorage.getItem(MODE_KEY),version:GAME_VER});
-    localStorage.setItem('abysscrest_update_backup',backup);
-    await window.abyssUpdater.apply(m.version,backup);return;
+    const result=await window.abyssUpdater.apply(m.version,backup);if(result!==true)throw Error(result?.error||'ランチャー応答異常');return;
   }
   const buf=await (await liveFetch('index.html')).arrayBuffer();if(buf.byteLength!==m.size)throw Error('size');
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==m.sha256.toLowerCase())throw Error('hash');
@@ -7410,7 +7409,7 @@ async function liveApply(){if(!liveSafe()||liveApplying||!liveManifest)return;li
   // No navigation to a different origin: preserve localStorage and the existing window.
   for(const id of liveTimers)window.clearTimeout(id);for(const id of liveIntervals)window.clearInterval(id);for(const id of liveFrames)window.cancelAnimationFrame(id);
   document.open();document.write(html);document.close();
-}catch(e){liveApplying=false;liveBanner();toast('更新できませんでした。旧バージョンを維持します');console.warn('live update',e);}}
+}catch(e){liveApplying=false;liveBanner();toast('更新失敗：'+String(e?.message||e).slice(0,180));console.warn('live update',e);}}
 
 // ============================== [12] BOOT ==============================
 function start(data){
