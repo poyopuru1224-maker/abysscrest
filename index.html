@@ -2480,6 +2480,14 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 <div id="toast" aria-live="polite"></div>
 <script>
 (()=>{
+const liveTimers=new Set(),liveIntervals=new Set(),liveFrames=new Set();
+const setTimeout=(fn,ms,...args)=>{const id=window.setTimeout(()=>{liveTimers.delete(id);fn(...args)},ms);liveTimers.add(id);return id};
+const clearTimeout=id=>{liveTimers.delete(id);window.clearTimeout(id)};
+const setInterval=(fn,ms,...args)=>{const id=window.setInterval(fn,ms,...args);liveIntervals.add(id);return id};
+const clearInterval=id=>{liveIntervals.delete(id);window.clearInterval(id)};
+const requestAnimationFrame=fn=>{const id=window.requestAnimationFrame(t=>{liveFrames.delete(id);fn(t)});liveFrames.add(id);return id};
+const cancelAnimationFrame=id=>{liveFrames.delete(id);window.cancelAnimationFrame(id)};
+
 /* ==================================================================
  *  アビスクレスト（仮） — ターン制・収集型ハクスラRPG ベースゲーム
  *  [1] DATA     キャラ・技・パッシブ・装備・ステージの定義（ここを書き換えて差し替え）
@@ -3211,7 +3219,7 @@ const DG={
   G:{n:'宝石の坑道',sub:'育成ダンジョン（高難度）',bg:'dark',d:'宝石ゴーレムの巣。クリアすると一定確率でリーダーに宝石がつく。奥ほど上位の宝石が出やすい',
     tiers:[{n:'浅層',lv:40,mul:1.85,cnt:4,gem:20},{n:'中層',lv:60,mul:2.52,cnt:5,gem:25},{n:'深層',lv:80,mul:2.39,cnt:5,gem:30,king:1},{n:'最深部',lv:100,mul:2.21,cnt:6,gem:35,king:1}],open:()=>cleared('2-6'),lock:'2-6をクリアで解放'},
 };
-const GEM_GR_W=[[70,25,5,0],[40,45,15,0],[0,45,45,10],[0,20,55,25]]; // 階層ごとの宝石グレード（小・中・大・極 %）
+const GEM_GR_W=[[70,25,5,0],[40,45,15,0],[0,45,54,1],[0,20,75,5]]; // 階層ごとの宝石グレード（小・中・大・極 %）
 const dgOpen=(k,t)=>DG[k].open()&&(t===0||(S.prog.dg?.[k+(t-1)]||0)>0); // 前の階層をクリアすると次が開く
 function dungeonCfg(k,t){
   const D=DG[k],T=D.tiers[t],R=mulberry(hash('dg'+k+t)),enemies=[];
@@ -3280,7 +3288,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612142125'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612142155'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -5039,6 +5047,7 @@ A.r6see=d=>{closeM();go('units',d.id)};
 A.mile=d=>{const i=+d.i,[n,g]=MILESTONES[i];if(ownedCount()<n||S.codex.cl.includes(i))return;S.codex.cl.push(i);S.coins+=g;save();render(true);toast(`+${coin(g)}`)};
 A.settings=()=>modal(`<div class="mh"><h2 style="margin:0">設定</h2><button class="btn sm" data-a="close">閉じる</button></div>
   <h3 class="sec" style="margin-top:8px">バトル速度</h3><div class="row">${[1,2].map(v=>`<button class="btn sm ${S.set.speed===v?'pri':''}" data-a="spd" data-v="${v}">×${v}</button>`).join('')}</div>
+  <h3 class="sec">ゲーム更新</h3><div class="row"><button class="btn sm" data-a="livecheck">更新確認</button></div><p class="mut" style="font-size:13px">60秒ごとに更新を確認します。戦闘・演出中は適用できません。</p>
   <h3 class="sec">セーブデータ</h3><p class="mut" style="font-size:14px">進行はこのブラウザに自動保存されます。別の端末へ移すときはコードをコピーして読み込んでください。</p>
   <textarea id="expc" readonly aria-label="セーブコード">${exportSave()}</textarea><div class="row" style="margin-top:6px"><button class="btn sm" data-a="copy">コードをコピー</button></div>
   <textarea id="impc" placeholder="ここにセーブコードを貼り付け" aria-label="読み込むセーブコード" style="margin-top:12px"></textarea><div class="row" style="margin-top:6px"><button class="btn sm" data-a="imp">読み込む</button></div>
@@ -7363,6 +7372,33 @@ const EART=(()=>{
 })();
 Object.assign(ART,EART);
 GEM_GOLEMS.concat('gold').forEach(k=>{ART['g_'+k]=ART.g_gem}); // ゴーレムのドット絵が読み込まれるまでの代用
+
+// Live update: verify the published manifest and replace only the game document.
+const LIVE_BASE='https://poyopuru1224-maker.github.io/abysscrest/';
+let liveManifest=null,liveChecking=false,liveApplying=false;
+function liveSafe(){return !!S&&!BT&&$('#modal').hidden&&!(RK?.bets?.some(b=>['placed','queued','live'].includes(b.st)))&&RACE?.phase!=='run'&&!RACE?.hold;}
+function liveBanner(){
+  let e=document.getElementById('live-update-banner');
+  if(!liveManifest){e?.remove();return;}
+  if(!e){e=document.createElement('div');e.id='live-update-banner';e.style.cssText='position:fixed;top:8px;right:8px;z-index:99999;max-width:290px;padding:12px;background:#24151a;color:#ffe4a0;border:2px solid #c49b50;box-shadow:0 3px 12px #000';document.body.appendChild(e);}
+  e.replaceChildren();const t=document.createElement('div');t.textContent='新しいバージョン '+liveManifest.version+' が利用可能です';e.appendChild(t);
+  const b=document.createElement('button');b.className='btn sm gold';b.textContent=liveApplying?'更新中…':liveSafe()?'今すぐ更新':'戦闘・画面を閉じて更新';b.disabled=liveApplying||!liveSafe();b.onclick=liveApply;e.appendChild(b);
+}
+async function liveFetch(file){const r=await fetch(LIVE_BASE+file+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return r;}
+async function liveCheck(manual=false){if(liveChecking||liveApplying)return;liveChecking=true;try{const m=await (await liveFetch('version.json')).json();if(!/^\d{12}$/.test(m.version)||!/^[a-fA-F0-9]{64}$/.test(m.sha256)||!Number.isSafeInteger(m.size)||m.size<=0||m.size>30000000)throw Error('manifest');liveManifest=m.version>GAME_VER?m:null;liveBanner();if(manual)toast(liveManifest?'新しいバージョンがあります。設定を閉じて更新してください':'最新版です');}catch(e){if(manual)toast('更新確認に失敗しました。時間をおいて再試行してください');}finally{liveChecking=false;}}
+A.livecheck=()=>liveCheck(true);
+async function liveApply(){if(!liveSafe()||liveApplying||!liveManifest)return;liveApplying=true;liveBanner();try{
+  const m=liveManifest;const buf=await (await liveFetch('index.html')).arrayBuffer();if(buf.byteLength!==m.size)throw Error('size');
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==m.sha256.toLowerCase())throw Error('hash');
+  const html=new TextDecoder('utf-8',{fatal:true}).decode(buf);if(!html.includes("const GAME_VER='"+m.version+"'")||!/^<!DOCTYPE html>/i.test(html))throw Error('version');
+  if(!liveSafe())throw Error('busy');
+  const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);if(localStorage.getItem(curKey())!==raw)throw Error('save');
+  const backup=JSON.stringify({normal:localStorage.getItem(SAVE_KEY),dev:localStorage.getItem(DEV_KEY),mode:localStorage.getItem(MODE_KEY),version:GAME_VER});localStorage.setItem('abysscrest_update_backup',backup);
+  // No navigation to a different origin: preserve localStorage and the existing window.
+  for(const id of liveTimers)window.clearTimeout(id);for(const id of liveIntervals)window.clearInterval(id);for(const id of liveFrames)window.cancelAnimationFrame(id);
+  document.open();document.write(html);document.close();
+}catch(e){liveApplying=false;liveBanner();toast('更新できませんでした。旧バージョンを維持します');console.warn('live update',e);}}
+
 // ============================== [12] BOOT ==============================
 function start(data){
   setBadgeArt();
@@ -7372,6 +7408,7 @@ function start(data){
   S.team=S.team.filter(id=>S.units[id]);if(!S.team.length)S.team=[Object.keys(S.units)[0]];
   const mig=S._mig;delete S._mig;
   czBoot();save();render();
+  setTimeout(()=>liveCheck(),1500);setInterval(()=>liveCheck(),60000);setInterval(()=>{if(liveManifest)liveBanner()},1000);
   if(!S.intro){S.intro=true;save();intro()}
   const comp=S._comp;delete S._comp;
   const lv5=S._lv5;delete S._lv5;
