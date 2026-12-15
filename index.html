@@ -1574,7 +1574,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
     <button data-a="tab" data-t="gear">装備</button>
     <button data-a="tab" data-t="gacha">召喚</button>
     <button data-a="tab" data-t="codex">図鑑</button>
-    <button data-a="tab" data-t="casino">カジノ</button>
+    <button data-a="tab" data-t="casino">カジノ</button><button data-a="tab" data-t="online">ランキング</button>
   </nav>
 </div>
 
@@ -3059,7 +3059,7 @@ function migrate(o){
   s.codex.eq=s.codex.eq||{};for(const it of s.items)if(it.myth)s.codex.eq[it.id]=1;
   return s;
 }
-function save(){if(raidBench)return;try{localStorage.setItem(curKey(),JSON.stringify(S))}catch(e){}}
+function save(){if(raidBench)return;try{localStorage.setItem(curKey(),JSON.stringify(S))}catch(e){};if(typeof onlineSchedule==='function')onlineSchedule()} 
 function load(){try{const t=localStorage.getItem(curKey());if(t)return migrate(JSON.parse(t))}catch(e){}return null}
 const exportSave=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function importSave(code){const o=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!o||!o.units||!o.team)throw new Error('bad');S=migrate(o);save()}
@@ -3335,7 +3335,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612152210'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612152220'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -7671,6 +7671,21 @@ const qolRaidOpen=A.raidopen;A.raidopen=(d={})=>{const r=raidChoice(d.v);if(BT||
 function arkSkillHint(u,s){if(!ark()||!ar()||ap()!==1||!s.pow||!['foe','foes','rand'].includes(s.tg))return false;const es=u.id==='raid_unit_ark'?(s.ult?ARKELS:[u.arEl||'fire']):[s.el];return es.some(e=>ARKELS.includes(e)&&ar().counts[e]<3);}
 function raidPrepHints(id){const hints=id==='raid_ark1'?['推奨属性：六属性を幅広く。単一属性に偏ると道が閉ざされる。','結界を破る順番によって戦況が変わる。','同じ力を繰り返すほど敵は適応する。','終焉の前に何を揃えるべきか、刻印を観察しよう。']:id==='raid_chronos'?['推奨属性：闇など光に有利な攻撃を検討。耐久との両立も重要。','時間の流れが変わると、技の価値も変わる。','刻印を抱えたまま戦い続けることには代償がある。','大技を放つ時機を見極めよう。']:['推奨属性：光など闇に有利な攻撃を検討。','前半と後半では必要な耐久力が異なる。','回復や蘇生だけに頼らない生存手段を考えよう。'];return `<details class="card" open><summary>攻略のヒント・推奨属性</summary><ul>${hints.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`;}
 function raidLossHints(){if(!BT||BT.win)return '';const q=BT.qol||{},rows=[];if(BT.quit)rows.push('撤退により終了。');else if(BT.raidTimeout)rows.push('制限時間に到達。攻撃の好機を活用できたか振り返ろう。');else if(BT.lossMechanic==='world')rows.push('世界消滅が発動し強制敗北。限られた行動の中で攻撃機会を増やせないか考えよう。');else if(!alive(BT.p).length)rows.push('味方が全滅。回復・防御・交代のタイミングを振り返ろう。');else rows.push('戦闘終了時の状況を確認しよう。');if(ark()){const a=ar();if(ap()===1){const missing=ARKELS.filter(e=>a.counts[e]<3);rows.push('未破壊結界：'+missing.map(e=>EL[e].n+' '+a.counts[e]+'/3').join('、')+'。攻撃属性の偏りを見直そう。');}if(ap()===2)rows.push('終了時の崩壊ゲージ：'+a.g+'%。属性を切り替える余地はあっただろうか。');if(ap()===3&&q.arkEnd)rows.push('天地終焉発動 '+q.arkEnd+'回、直近の解除刻印 '+q.arkEndMarks+'/6。刻印と残り行動数を振り返ろう。');}else if(chrono()&&q.markBursts)rows.push('終刻の刻印炸裂 '+q.markBursts+'回。刻印を減らす機会を見逃していないか確認しよう。');return `<details class="card" open><summary>敗北原因・振り返り</summary><ul>${rows.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`;}
+
+
+const ONLINE_URL='https://ydywrbtbckxkeujatyhj.supabase.co',ONLINE_KEY='sb_publishable_9gSBEBT_JwKsnEotKw9Tkw_e8tKPQbD';
+let onlineClient=null,onlineTimer=null,onlineBusy=false,onlineMetric='power',onlineStatus='',onlineRows=[],onlineRank=null,onlineSeq=0;
+const onlineMetrics={power:'総戦力',codex:'図鑑進捗',tower:'塔の進行度',thanatos_time:'死の欲動・最速討伐',thanatos_damage:'死の欲動・最大ダメージ',chronos_time:'永劫の時神・最速討伐',chronos_damage:'永劫の時神・最大ダメージ',ark_time:'万物の起源・最速討伐',ark_damage:'万物の起源・最大ダメージ'};
+const onlineName=()=>localStorage.getItem('abysscrest_online_name')||'';
+async function onlineConnect(){if(!onlineClient){const lib=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');onlineClient=lib.createClient(ONLINE_URL,ONLINE_KEY,{auth:{storageKey:'abysscrest_online_auth'}})}const {data,error}=await onlineClient.auth.getSession();if(error)throw error;if(!data.session){const r=await onlineClient.auth.signInAnonymously();if(r.error)throw r.error;return r.data.user.id}return data.session.user.id;}
+function onlineScores(){const out={power:Object.keys(S.units).filter(id=>DEFS[id]).reduce((a,id)=>a+powerOf(unitStats(id)),0),codex:Math.round(ownedCount()/POOL.length*10000),tower:S.prog.tower||0};const best=S.qol?.best||qolData().best;for(const [k,id] of Object.entries({thanatos:'raid_thanatos',chronos:'raid_chronos',ark:'raid_ark1'})){const r=best[id];if(r){if(r.fast>0)out[k+'_time']=Math.round(r.fast);if(r.damage>0)out[k+'_damage']=Math.round(r.damage)}}return out;}
+async function onlineSync(){if(DEV||raidBench||!onlineName()||onlineBusy)return;onlineBusy=true;try{const scores=onlineScores(),name=onlineName();await onlineConnect();const {error}=await onlineClient.rpc('submit_rankings',{p_name:name,p_scores:scores,p_version:GAME_VER});if(error)throw error;onlineStatus='同期済み';}catch(e){onlineStatus='未同期：'+(e.message||e);}finally{onlineBusy=false;}}
+function onlineSchedule(){if(DEV||raidBench||!onlineName())return;clearTimeout(onlineTimer);onlineTimer=setTimeout(onlineSync,1800)}
+function onlineValue(v){return onlineMetric.endsWith('_time')?raidTime(v):onlineMetric==='codex'?(v/100).toFixed(2)+'%':fmt(v)+(onlineMetric==='tower'?'階':'')}
+VIEWS.online=()=>`<div class="wrap"><h2>ONLINE RANKING</h2><div class="card"><p>プレイヤー名：${esc(onlineName()||'未登録')}</p><input id="online-name" maxlength="16" value="${esc(onlineName())}" placeholder="2～16文字"><button class="btn" data-a="onlineRegister">登録・名前変更</button><p class="mut">${esc(onlineStatus||'オンライン登録後に同期できます')}</p><p class="mut">総戦力：全所持ユニットの戦力合計／図鑑：通常ユニット収集率（★6除外）／塔：クリア済み最高階</p></div><div class="card"><select id="online-metric">${Object.entries(onlineMetrics).map(([k,n])=>`<option value="${k}" ${k===onlineMetric?'selected':''}>${n}</option>`).join('')}</select><button class="btn" data-a="onlineRefresh">同期・更新</button><p>自分の順位：${onlineRank?onlineRank.rank+'位 / '+onlineValue(onlineRank.score):'未登録'}</p><table style="width:100%;text-align:left"><thead><tr><th>順位</th><th>名前</th><th>記録</th></tr></thead><tbody>${onlineRows.map(r=>`<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td>${onlineValue(r.score)}</td></tr>`).join('')}</tbody></table></div></div>`;
+async function onlineRefresh(){const seq=++onlineSeq;onlineMetric=document.getElementById('online-metric')?.value||onlineMetric;onlineRows=[];onlineRank=null;try{if(DEV)throw Error('開発者モードでは利用できません');if(!onlineName())throw Error('プレイヤー名を登録してください');await onlineSync();const id=await onlineConnect();const {data,error}=await onlineClient.rpc('read_rankings',{p_metric:onlineMetric});if(error)throw error;if(seq!==onlineSeq)return;onlineRows=data.filter(r=>r.rank<=100);onlineRank=data.find(r=>r.player_id===id)||null;}catch(e){onlineStatus=e.message||String(e)}if(seq===onlineSeq&&TAB==='online')render(true);}
+A.onlineRefresh=onlineRefresh;A.onlineRegister=async()=>{if(DEV)return toast('開発者モードでは登録できません');const n=document.getElementById('online-name')?.value.trim();if(!n||n.length<2||n.length>16)return toast('2～16文字で入力してください');localStorage.setItem('abysscrest_online_name',n);await onlineRefresh()};
+document.addEventListener('change',e=>{if(e.target.id==='online-metric')onlineRefresh()});window.addEventListener('online',onlineSchedule);setInterval(onlineSchedule,60000);
 
 const H=window.claude?.hot;
 H?.ready?H.ready(start):start(H?.data??{});
