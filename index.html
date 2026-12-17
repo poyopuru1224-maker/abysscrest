@@ -3405,7 +3405,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612172020'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612172040'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -8135,7 +8135,60 @@ function rouSprite(){
  }
  g.putImageData(im,0,0);return cv
 }
-function rouDraw(w,b,r){
+// Time from entry (ms), offset in pockets, radius, height of the next bounce.
+// The caller supplies the settled pocket. Only the route varies.
+const rouFinishes=[
+ // Land in the adjacent pocket, then kick across the divider.
+ [[400,1.15,151,9],[790,.85,136,3],[1210,1.13,149,1],[1720,.88,154,0],[2000,.53,146,23],[2450,-.11,139,8],[2680,.10,150,3]],
+ // Teeter on the brass lip.
+ [[460,1.04,145,11],[840,.48,156,4],[1210,.65,148,2],[1550,.39,145,1],[1920,.57,144,0],[2280,.49,145,5],[2610,-.07,151,3]],
+ // Skip two separators.
+ [[420,2.04,150,20],[890,1.51,143,15],[1330,1.06,152,4],[1760,.81,138,0],[2040,.52,145,16],[2490,.1,149,6],[2690,-.10,142,2]],
+ // Overshoot, hit the far wall, and roll back.
+ [[510,.52,153,15],[840,-.15,146,6],[1200,-.52,148,13],[1580,-1.08,140,3],[1930,-.86,151,1],[2210,-.51,149,13],[2570,.08,144,4]],
+ // Radial rebound off the inside rail.
+ [[490,.96,132,21],[960,.63,168,7],[1350,-.19,156,2],[1710,-.5,137,12],[2100,-.68,154,1],[2380,-.48,145,6],[2670,.05,149,2]],
+ // Rattle back and forth before dropping.
+ [[450,1.51,148,16],[820,.54,141,15],[1170,-.46,149,9],[1500,.51,143,8],[1790,.91,150,4],[2070,.47,144,5],[2300,.6,148,4],[2580,-.12,143,3],[2720,.09,148,1]]
+];
+function rouRoute(round){
+ // Shared, deterministic visual selection independent of bets and winning number.
+ let h=Number(round)>>>0;
+ h=Math.imul(h^(h>>>16),0x7feb352d);
+ h=Math.imul(h^(h>>>15),0x846ca68b);
+ h=(h^(h>>>16))>>>0;
+ return h<0x80000000 ? -1 : Math.floor((h-0x80000000)*6/0x80000000);
+}
+function rouMotion(round,number,remaining){
+ const step=Math.PI*2/37,target=ROU_ORDER.indexOf(number)*step-Math.PI/2;
+ const left=Math.max(0,Math.min(6500,remaining)),time=3200-left;
+ const wheel=6*Math.PI*(1-Math.pow(left/6500,3));
+ const route=rouRoute(round);
+ if(route===-1){
+  const q=1-left/6500,z=Math.max(0,(q-.65)/.35);
+  const radius=201-53*(1-(1-z)**2)+8*Math.sin(z*Math.PI*6)*(1-z);
+  return [wheel,target+wheel+10*Math.PI*(1-q)**3,radius,0,0]
+ }
+ let offset=4.2,r=201,lift=0,flash=0;
+ if(time<0){
+  const f=-time/3300;
+  offset+=21.45*f+143*f*f;
+  r-=4*(1-f)**4;
+ }else if(time<2900){
+  let a=[0,4.2,197,0],b=[2900,0,148,0];
+  for(const key of rouFinishes[route]){
+   if(time<key[0]){b=key;break}
+   a=key
+  }
+  const u=(time-a[0])/(b[0]-a[0]),v=a[0]?u*u*(3-2*u):u;
+  offset=a[1]+(b[1]-a[1])*v;
+  r=a[2]+(b[2]-a[2])*(a[0]?v:u*u);
+  lift=4*a[3]*u*(1-u);
+  if(a[3]>=11)flash=Math.max(0,1-(time-a[0])/145)
+ }else{offset=0;r=148}
+ return [wheel,target+wheel+offset*step,r,lift,flash]
+}
+function rouDraw(w,b,r,lift=0,flash=0){
  const c=$('#rou-wheel');if(!c)return;
  const g=c.getContext('2d');rouRotor??=rouSprite();
  g.imageSmoothingEnabled=false;g.clearRect(0,0,1200,1200);g.save();g.translate(600,600);g.scale(2,2);
@@ -8149,10 +8202,23 @@ function rouDraw(w,b,r){
  });
  if(b!==null){
   const x=Math.round(Math.cos(b)*r*1.25),y=Math.round(Math.sin(b)*r*1.25);
+  g.save();g.translate(x,y);
+  if(flash>0){
+   g.fillStyle=flash>.55?'#fffacc':'#ffbd42';
+   for(let i=0;i<6;i++){
+    const d=14+Math.round((1-flash)*14),a=i*Math.PI/3+b;
+    g.fillRect(Math.round(d*Math.cos(a)),Math.round(d*Math.sin(a)),Math.ceil(4*flash),Math.ceil(4*flash))
+   }
+  }
+  g.fillStyle='#170d20aa';
+  const radius=13-Math.round(lift*.22);
+  for(let j=-radius;j<=radius;j++){const k=Math.floor(Math.sqrt(radius*radius-j*j));g.fillRect(2-k,3+j,2*k+1,1)}
+  g.translate(0,-Math.round(lift*.72));g.scale(1+lift/95,1+lift/95);g.translate(-x,-y);
   for(const [dx,dy,rad,col] of [[2,3,13,'#170d20'],[0,0,12,'#824623'],[0,-1,11,'#ffbc69'],[-1,-2,9,'#fff4be'],[-4,-5,5,'white']]){
    g.fillStyle=col;for(let i=-rad;i<=rad;i++){let j=Math.floor(Math.sqrt(rad*rad-i*i)/2)*2;g.fillRect(x+dx-j,y+dy+i,2*j+1,1)}
   }
  }
+ g.restore();
  g.restore()
 }
 // Shared casino tables; server clock and round ID are authoritative.
@@ -8226,9 +8292,9 @@ function czSharedFrame(){
  czSharedRAF=requestAnimationFrame(czSharedFrame);const kind=czSharedMode();if(!kind)return;const t=CZ_SHARED[kind];if(!t)return;const remaining=Date.parse(t.deadline)-czSharedNow(),clock=$('#shared-clock');if(clock)clock.textContent=Math.max(0,Math.ceil(remaining/1000))+'秒';
  if(kind==='rou'){
   if(t.phase==='reveal'&&Number.isInteger(t.number)){
-   const q=Math.max(0,Math.min(1,1-remaining/6500)),ease=1-Math.pow(1-q,3),w=6*Math.PI*ease,target=ROU_ORDER.indexOf(t.number)*Math.PI*2/37-Math.PI/2;let b=target+w+Math.PI*2*5*Math.pow(1-q,3),r=201;
-   if(q>.65){const z=(q-.65)/.35;r=201-53*(1-Math.pow(1-z,2))+8*Math.sin(z*Math.PI*6)*(1-z)}rouDraw(w,b,r);
-   const n=$('#rou-phase');if(n)n.textContent=q<.65?'回転中…':'ボールが減速中…';
+   rouDraw(...rouMotion(t.round,t.number,remaining));
+   const n=$('#rou-phase'),label=remaining>(rouRoute(t.round)===-1?2275:3200)?'回転中…':remaining>300?'ボールが減速中…':'判定中…';
+   if(n&&n.textContent!==label)n.textContent=label;
   }else{const canvas=$('#rou-wheel'),key=t.round+':'+t.phase+':'+t.number;if(canvas!==czSharedWheelNode||key!==czSharedWheelKey){czSharedWheelNode=canvas;czSharedWheelKey=key;rouDraw(0,t.phase==='result'?ROU_ORDER.indexOf(t.number)*Math.PI*2/37-Math.PI/2:null,148)}const n=$('#rou-phase');if(n)n.textContent=t.phase==='result'?'結果確定':'ベット受付中'}
  }else if(t.phase==='reveal'){
   const node=$('#shared-dealer'),a=t.dealer||[];if(!node||!a.length)return;const elapsed=Math.max(0,5000-remaining),before=a.slice(0,-1),last=a.at(-1),visible=Math.min(before.length,1+Math.floor(elapsed/Math.max(120,2300/Math.max(1,before.length-1)))),flip=Math.max(0,Math.min(1,(elapsed-2500)/2000));
@@ -8289,7 +8355,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>カジノ</b><p>カジノの選択画面で、アビス・ダービーとロケットクラッシュの画像を以前のものに戻しました。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>カジノ</b><p>ルーレットは約50％で通常のスロー演出、残りの約50％で6種類の特殊演出が出るようになりました。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
 };
 setInterval(()=>{
   if(qolNotesShown||!cloudReady||!S||BT||!$('#modal').hidden||!$('#battle').hidden||liveApplying)return;
