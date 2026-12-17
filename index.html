@@ -1300,7 +1300,33 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 @media(max-width:900px),(max-height:720px){#raid-phase-info{max-height:24vh;padding:3px 4px}.raid-battle .bf{min-height:0;overflow-y:auto;justify-content:flex-start}.raid-battle .brow{flex-shrink:0}.raid-battle #uc-e-0 .us{width:clamp(60px,13vh,120px);height:clamp(60px,13vh,120px)}.raid-battle.raid-phase2 #uc-e-0 .us{width:clamp(75px,16vh,150px);height:clamp(75px,16vh,150px)}}
 </style><style>
 .san-rule-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.san-battle-rules{position:relative;z-index:8;max-width:100%;align-self:center}.san-battle-rules summary{cursor:pointer;list-style:none;background:#302639;border:2px solid #b99b60;color:#ffe6a7;padding:4px 12px;font-size:13px}.san-battle-rules summary::-webkit-details-marker{display:none}.san-rule-pop{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:min(460px,85vw);max-height:55vh;overflow:auto;background:var(--p1);border:2px solid #b99b60;box-shadow:0 4px 20px #000b;padding:12px;text-align:left}.san-rule-pop h3{margin:0 0 8px}.san-rule-pop .btn{margin-top:8px;width:100%}.san-rule-pop .myrules span{white-space:normal}
-</style><style>.san-scene{position:relative;aspect-ratio:3/2;overflow:hidden;background:#304c78;isolation:isolate}.san-scene canvas{width:100%;height:100%;display:block;image-rendering:pixelated}.san-hit{position:absolute;inset:0;background:transparent;border:0;cursor:pointer;z-index:4}.san-apparition{position:absolute;left:35%;top:25%;width:30%;height:43%;display:grid;place-items:center;opacity:0;transform:scale(.25);pointer-events:none}.san-apparition img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.san-scene.summoning .san-apparition{animation:sanappear 2.5s forwards}.san-scene.surge canvas{animation:sanpulse 1.2s steps(12)}@keyframes sanappear{0%{opacity:0;transform:scale(.25);filter:brightness(0)}45%{opacity:1;transform:scale(.75);filter:brightness(0)}75%,100%{opacity:1;transform:scale(1);filter:brightness(1)}}@keyframes sanpulse{0%,100%{filter:brightness(1)}20%{filter:brightness(1.35);transform:scale(1.025)}65%{filter:brightness(1.12);transform:scale(1.01)}}@media(prefers-reduced-motion:reduce){.san-scene.summoning .san-apparition{opacity:1;transform:none;animation:none}.san-scene.surge canvas{animation:none}}</style><style>.rou-pixel .card,.rou-pixel .btn{border-radius:0;box-shadow:3px 3px 0 #080e0c}.rou-pixel button[data-a=roupick]:hover{outline:1px solid #f5d78b;outline-offset:-1px}.rou-pixel button[data-a=roupick]{box-shadow:none}.rou-pixel canvas{image-rendering:pixelated}</style></head>
+</style><style>.san-scene{position:relative;aspect-ratio:3/2;overflow:hidden;background:#304c78;isolation:isolate}.san-scene canvas{width:100%;height:100%;display:block;image-rendering:pixelated}.san-hit{position:absolute;inset:0;background:transparent;border:0;cursor:pointer;z-index:4}.san-apparition{position:absolute;left:35%;top:25%;width:30%;height:43%;display:grid;place-items:center;opacity:0;transform:scale(.25);pointer-events:none}.san-apparition img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.san-scene.summoning .san-apparition{animation:sanappear 2.5s forwards}.san-scene.surge canvas{animation:sanpulse 1.2s steps(12)}@keyframes sanappear{0%{opacity:0;transform:scale(.25);filter:brightness(0)}45%{opacity:1;transform:scale(.75);filter:brightness(0)}75%,100%{opacity:1;transform:scale(1);filter:brightness(1)}}@keyframes sanpulse{0%,100%{filter:brightness(1)}20%{filter:brightness(1.35);transform:scale(1.025)}65%{filter:brightness(1.12);transform:scale(1.01)}}@media(prefers-reduced-motion:reduce){.san-scene.summoning .san-apparition{opacity:1;transform:none;animation:none}.san-scene.surge canvas{animation:none}}</style><style>.rou-pixel .card,.rou-pixel .btn{border-radius:0;box-shadow:3px 3px 0 #080e0c}.rou-pixel button[data-a=roupick]:hover{outline:1px solid #f5d78b;outline-offset:-1px}.rou-pixel button[data-a=roupick]{box-shadow:none}.rou-pixel canvas{image-rendering:pixelated}</style><style>.rlayout{display:grid;grid-template-columns:minmax(0,1fr) 204px;gap:14px;margin:10px 0}
+.rtable,.rpanel{min-width:0;text-align:center;color:#fff1c8;border:5px solid;border-image:linear-gradient(135deg,#a0642c,#f8d783 20%,#95511e 38%,#ffedaa 65%,#ae692c 83%,#ffda88) 1;box-shadow:0 0 0 2px #281011,inset 0 0 0 3px #53261b,inset 0 0 0 5px #d6a552,inset 0 0 35px #0009,0 6px 0 #190f12;padding:14px;background:repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 6px),radial-gradient(ellipse,#13684d,#043129 80%)}
+.rpanel{background:linear-gradient(125deg,#322232,#111521 65%);line-height:1.8;font-size:14px;font-variant-numeric:tabular-nums}
+.rpanel strong{display:block;font-size:21px;line-height:1.35;margin:8px 0}
+.rtable h3,.rpanel h3{margin:4px auto 9px;font:bold 20px Georgia,serif;letter-spacing:3px;color:#ffe098;text-shadow:0 2px #411a12}
+.rtable h3:before,.rtable h3:after{content:"";display:inline-block;width:17%;height:9px;margin:0 12px;background:linear-gradient(#e8bc68,#ffefa1);clip-path:polygon(0 40%,40% 40%,45% 0,55% 0,60% 40%,100% 40%,100% 60%,60% 60%,55% 100%,45% 100%,40% 60%,0 60%)}
+.rpanel h4{border-top:1px solid #956837;padding-top:10px;margin:14px 0 8px;color:#f4ce86}
+.rpanel b{display:inline-grid;place-items:center;width:100%;border:1px solid #d7ae62;color:white;box-shadow:inset 0 -3px #0004;font:bold 16px/30px Georgia}
+.rwin b{width:76px;height:76px;font-size:42px;border:3px double #ffdc87;margin:8px 0}
+.rlog{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.rlog span:first-child{outline:2px solid #ffde8d}
+.rscroll{overflow-x:auto;padding:8px}
+.rgrid{position:relative;min-width:610px;height:280px;margin:auto;box-shadow:0 0 0 2px #ffe2a1,0 0 0 5px #52271c,0 0 0 6px #be8a43;background:#062e27}
+.rgrid .tile{background:linear-gradient(#ffffff1c 0 6%,transparent 6% 90%,#0002 90%),linear-gradient(125deg,#fff1,transparent 55%,#0003),var(--felt);border:1px solid #ebcb8d;box-shadow:inset 0 0 0 2px #0e0e174d!important;text-shadow:1px 2px #0008;font:700 17px Georgia,serif}
+.rgrid .tile[data-k^=n]{font-size:23px}
+.rgrid .tile[data-k=n0]{font-size:34px;background:linear-gradient(135deg,#198963,#034131);outline:1px solid #eac475;outline-offset:-6px}
+.rgrid .tile[data-k^=d]:before,.rgrid .tile[data-k^=d]:after{content:"◆";color:#f3d185;margin:0 9px;font-size:10px}
+.rgrid .edge{background:transparent;border:0;font: bold 12px monospace;color:#ffe5a5}
+.rgrid button:hover,.rgrid button:focus-visible{outline:2px solid #ffef9b!important;outline-offset:-2px;filter:brightness(1.3)}
+.rtable .rack{display:flex;justify-content:center;gap:9px;align-items:center;flex-wrap:wrap;padding:10px 4px;background:#071c1dc9;border-block:2px solid #c79245}
+.rack button[data-a=rouchip]{cursor:pointer;color:white;width:54px;height:54px;border-radius:50%;border:4px dashed #ffefc6;box-shadow:inset 0 0 0 3px #0005,0 4px #110e17;background:var(--chip);font:bold 13px Georgia;text-shadow:1px 1px #111}
+.rack button[aria-pressed=true]{outline:3px solid #ffe37b;outline-offset:1px;transform:translateY(-4px)}
+.rtable p{margin:10px 0;font-size:13px}
+.rou-pixel{container-type:inline-size}
+@container(max-width:900px){.rlayout{grid-template-columns:minmax(0,1fr) 160px}.rpanel{padding:12px 7px}.rpanel strong{font-size:17px}.rlog{grid-template-columns:repeat(3,1fr)}}
+@container(max-width:790px){.rlayout{grid-template-columns:100%}.rpanel{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px}.rpanel h4{margin:0 0 6px;border:0}.rwin b{width:48px;height:48px;font-size:28px}.rtable h3:before,.rtable h3:after{width:9%}}
+</style></head>
 <body>
 <style>
 /* 共通：四角い窓と押せるボタン */
@@ -3345,7 +3371,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612171940'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612172000'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4648,7 +4674,7 @@ function render(keep){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
   $('#nav [data-t=casino]')?.classList.toggle('lk',!casinoOpen()); // カジノは1-6クリアまで鍵
   $('#nav [data-t=codex]')?.classList.toggle('nb',sanDexReady()||ebReady()>0||MILESTONES.some(([n],i)=>ownedCount()>=n&&!S.codex.cl.includes(i))); // 受け取れる図鑑報酬があれば印
-  V.innerHTML=VIEWS[TAB]();if(typeof tcMount==='function')tcMount(V);V.scrollTop=keep?top:0;raidTick();
+  const rx=keep && V.querySelector('.rou-pixel .rscroll')?.scrollLeft;V.innerHTML=VIEWS[TAB]();if(rx)V.querySelector('.rou-pixel .rscroll')?.scrollTo(rx,0);if(typeof tcMount==='function')tcMount(V);V.scrollTop=keep?top:0;raidTick();
 }
 function go(t,sub=null){TAB=t;SUB=sub;render()}
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2400)}
@@ -8020,9 +8046,58 @@ let rouChoice='red',rouLast=null,rouAmt=100;
 function rouColor(n){return n===0?'#236849':ROU_RED.has(n)?'#a52c38':'#22242c'}
 
 const ROU_ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-let rouAnim=null;
-function rouWheel(){return `<canvas id="rou-wheel" width="192" height="192" style="width:min(100%,420px);height:auto;display:block;margin:8px auto;image-rendering:pixelated" aria-label="ルーレット盤"></canvas><p id="rou-phase" aria-live="polite">${rouAnim?'回転中…':'ベットを選択'}</p>`}
-function rouDraw(w,b,r){const c=$('#rou-wheel');if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,480,480);x.save();x.scale(.4,.4);x.translate(240,240);const ring=(rad,col)=>{x.beginPath();x.arc(0,0,rad,0,Math.PI*2);x.fillStyle=col;x.fill()};ring(235,'#41251b');ring(226,'#c69a48');ring(217,'#513020');ring(207,'#24201c');x.save();x.rotate(w);const step=Math.PI*2/37;ROU_ORDER.forEach((n,i)=>{const a=i*step-Math.PI/2;x.beginPath();x.arc(0,0,194,a-step/2,a+step/2);x.arc(0,0,112,a+step/2,a-step/2,true);x.closePath();x.fillStyle=rouColor(n);x.fill();x.strokeStyle='#c5a15b';x.lineWidth=1.5;x.stroke();x.save();x.rotate(a+Math.PI/2);x.fillStyle='#fff5d8';x.font='bold 15px monospace';x.textAlign='center';x.fillText(n,0,-166);x.restore()});x.restore();ring(110,'#a87b3d');ring(102,'#503024');ring(35,'#c69a48');ring(17,'#ffe09a');if(b!==null){x.beginPath();x.arc(Math.cos(b)*r,Math.sin(b)*r,7,0,Math.PI*2);x.fillStyle='#fff8df';x.fill();x.strokeStyle='#554638';x.stroke()}x.restore()}
+const rouLog=[];
+function rouRecord(t){
+ if(t.phase!=='result'||!ROU_ORDER.includes(t.number)||rouLog[0]?.round===t.round)return;
+ const me=czSharedMe(t);
+ rouLog.unshift({round:t.round,n:t.number,bet:me?.bet||0,paid:me?.payout||0});
+ rouLog.length=Math.min(rouLog.length,10);
+}
+function rouPanel(){
+ const p=rouLog[0],net=p?p.paid-p.bet:0;
+ const badge=n=>`<b style="background:${rouColor(n)}">${n}</b>`;
+ return `<aside class="rpanel" aria-label="ルーレット結果"><div aria-live="polite">
+ <h3>RESULT</h3>${p?`<small>ROUND ${p.round}</small><div class="rwin">${badge(p.n)}</div>
+ ${p.bet?`<strong style="color:${net>0?'#82f5b6':net<0?'#ff9488':'#ffe5ae'}">${net>0?'勝利':net<0?'敗北':'引き分け'}<br>${net>0?'+':''}${fmt(net)} G</strong>
+ <div>賭け金　${fmt(p.bet)} G<br>払戻　${fmt(p.paid)} G</div>`:'観戦' }`:'結果待ち'}</div>
+ <section><h4>出目履歴</h4><div class="rlog">${rouLog.map(v=>`<span title="ROUND ${v.round}">${badge(v.n)}</span>`).join('')||'—'}</div></section></aside>`;
+}
+function rouWheel(){return '<canvas id="rou-wheel" width="1200" height="1200" style="width:min(100%,500px);height:auto;display:block;margin:auto;image-rendering:auto" aria-label="ルーレット盤"></canvas>'}
+let rouRotor;
+function rouDraw(w,b,r){
+ const c=$('#rou-wheel');if(!c)return;
+ const tau=Math.PI*2,step=tau/37;
+ function ctx(canvas){const g=canvas.getContext('2d');g.setTransform(2.5,0,0,2.5,600,600);return g}
+ const disk=(g,r,col,x=0,y=0)=>{g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=col;g.fill()};
+ function brass(g,r){const v=g.createLinearGradient(-r,-r,r,r);['#713719','#ffdc79','#fff8cf','#a96425','#f9c567','#783a16','#ffe6a0'].forEach((col,i)=>v.addColorStop(i/6,col));return v}
+ if(!rouRotor){
+  rouRotor=document.createElement('canvas');rouRotor.width=rouRotor.height=1200;
+  const g=ctx(rouRotor);
+  disk(g,195,'#ffe197');
+  ROU_ORDER.forEach((n,i)=>{
+   g.save();g.rotate(i*step);
+   for(const [lo,hi,col] of [[161,193,rouColor(n)],[124,160,n===0?'#06482e':ROU_RED.has(n)?'#701322':'#0c0c16']]){
+    g.beginPath();g.arc(0,0,hi,-tau/4-step/2,-tau/4+step/2);g.arc(0,0,lo,-tau/4+step/2,-tau/4-step/2,true);g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#edc581';g.lineWidth=1.2;g.stroke()
+   }
+   g.font='bold 19px Georgia,serif';g.fillStyle='#fffbe9';g.textAlign='center';g.fillText(n,0,-170);g.restore()
+  });
+  for(const [r,col] of [[125,brass(g,125)],[119,'#321319'],[116,'#8f4228'],[112,'#391722'],[106,'#693027'],[101,'#251522'],[98,'#44202a']])disk(g,r,col);
+  for(let i=0;i<32;i++){
+   g.rotate(tau/32);g.fillStyle=i%4?'#bc7242':'#ffdd87';g.beginPath();g.moveTo(0,-94);g.lineTo(5,-77);g.lineTo(0,i%4?-64:-41);g.lineTo(-5,-77);g.closePath();g.fill();
+   disk(g,2,'#ffe1a1',0,-108);
+  }
+  for(let i=0;i<4;i++){g.rotate(tau/4);g.fillStyle=brass(g,50);g.fillRect(-5,-65,10,65);disk(g,10,brass(g,60),0,-65)}
+  disk(g,36,'#2a1713');disk(g,32,brass(g,32));disk(g,23,'#763d1e');disk(g,20,brass(g,20));disk(g,11,'#085340');disk(g,4,'#a6fbe7',-3,-4)
+ }
+ const g=ctx(c);g.clearRect(-240,-240,480,480);
+ for(const [rad,col] of [[239,'#190e13'],[236,brass(g,236)],[232,'#56251d'],[228,'#903b23'],[224,'#572019'],[215,brass(g,215)],[210,'#1b1018'],[207,'#39262a']])disk(g,rad,col);
+ g.save();for(let i=0;i<48;i++){g.rotate(tau/48);disk(g,i%3?1.6:3,'#f5ce79',0,-220)}
+ g.rotate(w);g.drawImage(rouRotor,-240,-240,480,480);g.restore();
+ if(b!==null){
+  const x=Math.cos(b)*r,y=Math.sin(b)*r;
+  disk(g,10,'#0009',x+2,y+3);disk(g,9,'#cca774',x,y);disk(g,8,'#fff1c8',x-.6,y-.8);disk(g,4,'white',x-3,y-3)
+ }
+}
 // Shared casino tables; server clock and round ID are authoritative.
 const CZ_SHARED={bj:null,rou:null};
 let czSharedBusy=false,czSharedErr='',czSharedKind=null,czSharedUid=null,czSharedPending=null,czSharedOffset=0,czSharedBets={bj:100,rou:100},czSharedRenderKey='',czSharedRAF=0,czSharedQueued=null,czSharedWheelNode=null,czSharedWheelKey='';
@@ -8037,7 +8112,7 @@ function czSharedCapture(){const kind=czSharedMode(),el=$('#shared-bet');if(kind
 async function czSharedCall(kind,action='state'){
  if(!cloudReady||DEV||!casinoOpen())return;
  if(czSharedBusy){if(kind==='rou'&&action==='bet'){toast('通信中です。もう一度お試しください');return;}if(action!=='state'&&!czSharedQueued){czSharedCapture();czSharedQueued={kind,action,round:CZ_SHARED[kind]?.round};}return;}
- if(czSharedUid!==cloudUid){czSharedUid=cloudUid;sharedResults={};CZ_SHARED.bj=CZ_SHARED.rou=null;czSharedPending=null;czSharedRenderKey='';czSharedErr=''}
+ if(czSharedUid!==cloudUid){czSharedUid=cloudUid;sharedResults={};rouLog.length=0;CZ_SHARED.bj=CZ_SHARED.rou=null;czSharedPending=null;czSharedRenderKey='';czSharedErr=''}
  czSharedCapture();const t=CZ_SHARED[kind];const amount=Number(czSharedBets[kind]),choice=rouChoice;
  if(action==='bet'&&(!Number.isSafeInteger(amount)||amount<(kind==='bj'?100:10)||amount>100000||(kind==='bj'&&amount%2)||amount>S.coins||(kind==='rou'&&amount+(czSharedMe(t)?.bet||0)>100000))){toast('賭け金と所持コインを確認してください');return}
  czSharedBusy=true;czSharedKind=kind;const uid=cloudUid;
@@ -8057,7 +8132,7 @@ async function czSharedCall(kind,action='state'){
    if(cloudEnvelope.dirty){cloudConflict=true;cloudSetStatus('保存競合・要確認');throw Error('保存競合が発生しました')}
    cloudEnvelope=cloudFromRemote(remote);S=migrate(cloudValid(cloudEnvelope.raw));cloudPersist();cloudStorageSet(SAVE_KEY,JSON.stringify(S));cloudSetStatus('同期済み');
   }
-  CZ_SHARED[kind]=data;if(me&&data.phase==='result')sharedResults[kind]={...me,round:data.round};
+  CZ_SHARED[kind]=data;if(kind==="rou")rouRecord(data);if(me&&data.phase==='result')sharedResults[kind]={...me,round:data.round};
   if(czSharedPending?.kind===kind&&(!me||data.phase==='result'||data.round!==czSharedPending.round))czSharedPending=null;
   czSharedErr='';if(data.error&&action!=='state')toast(data.error);
   if(kind===czSharedMode()){
@@ -8067,7 +8142,7 @@ async function czSharedCall(kind,action='state'){
  }catch(e){czSharedErr=e.message||'通信エラー';if(action!=='state')toast('カジノ：'+czSharedErr);if(kind===czSharedMode()&&!$('#shared-error'))render(true);else if(kind===czSharedMode()&&$('#shared-error'))$('#shared-error').textContent='通信・SQL設定を確認：'+czSharedErr;console.warn('shared casino',e.code||e.message)}
  finally{czSharedBusy=false;czSharedKind=null;const q=czSharedQueued;czSharedQueued=null;if(q&&q.kind===czSharedMode()&&q.round===CZ_SHARED[q.kind]?.round)czSharedCall(q.kind,q.action)}
 }
-function czSharedHead(kind,t){const count=t?.players?.length||0;return `<div class="row" style="justify-content:space-between;align-items:center"><button class="btn" data-a="sharedback">← カジノ</button><span class="tag">共通テーブル・${kind==='bj'?'最大4人':'オンライン'}</span></div><h2>${kind==='bj'?'オンラインブラックジャック':'オンラインルーレット'}</h2><div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${t?czSharedLabels[t.phase]:'接続中…'}</b><div class="mut">ROUND ${t?.round??'—'} ／ 参加 ${count}${kind==='bj'?'/4':''}人</div></div><strong id="shared-clock" style="font-size:28px;color:#e7ca82">${t?czSharedSecs(t)+'秒':'—'}</strong></div><p id="shared-error" role="status" style="color:#f4a9a0">${czSharedErr?'通信・SQL設定を確認：'+esc(czSharedErr):''}</p>`}
+function czSharedHead(kind,t){const count=t?.players?.length||0;return `<div class="row" style="justify-content:space-between;align-items:center"><button class="btn" data-a="sharedback">← カジノ</button><span class="tag">共通テーブル・${kind==='bj'?'最大4人':'オンライン'}</span></div><h2>${kind==='bj'?'オンラインブラックジャック':'オンラインルーレット'}</h2><div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${t?(kind==='rou'&&t.phase==='reveal'?'回転中':czSharedLabels[t.phase]):'接続中…'}</b><div class="mut">ROUND ${t?.round??'—'} ／ 参加 ${count}${kind==='bj'?'/4':''}人</div></div><strong id="shared-clock" style="font-size:28px;color:#e7ca82">${t?czSharedSecs(t)+'秒':'—'}</strong></div><p id="shared-error" role="status" style="color:#f4a9a0">${czSharedErr?'通信・SQL設定を確認：'+esc(czSharedErr):''}</p>`}
 function sharedResult(kind){const p=sharedResults[kind];if(!p)return '';const net=Number(p.payout||0)-Number(p.bet),color=net>0?'#8ef0a5':net<0?'#ff8585':'#e5d2a0';return `<div class="card" style="text-align:center;border:2px solid ${color};background:#151c22;padding:16px"><small>ROUND ${p.round} RESULT</small><h2 style="color:${color};margin:5px">${net>0?'WIN / 勝利':net<0?'LOSE / 敗北':'DRAW / 引き分け'}</h2><strong style="font-size:32px;color:${color}">${net>0?'+':''}${fmt(net)} G</strong><p>賭け金 ${fmt(p.bet)} G　／　払戻 ${fmt(p.payout||0)} G</p></div>`}
 function czSharedBetBox(kind,t){const me=czSharedMe(t),ok=t?.phase==='bet'&&!me&&(kind!=='bj'||t.players.length<4),min=kind==='bj'?100:10;return `<p>所持コイン <b>${coin(S.coins)}</b></p>${me?`<p>あなたのベット：${coin(me.bet)}${t.phase==='result'?' ／ 払戻 '+coin(me.payout||0):''}</p>`:ok?`<div class="row"><label>賭け金 <input id="shared-bet" type="number" inputmode="numeric" min="${min}" max="100000" step="${kind==='bj'?2:1}" value="${esc(String(czSharedBets[kind]))}" style="max-width:145px"></label><button class="btn pri" data-a="sharedbet">ベット確定</button></div>`:'<p class="mut">観戦中・次のベット受付で参加できます。</p>'}<p class="mut">ベット受付 ${kind==='bj'?10:20}秒・最大100,000コイン・ゲーム内コインのみ</p>`}
 function czSharedDealer(t){if(!t||t.phase==='bet')return '<p class="mut">カード配布待ち</p>';const a=t.dealer||[];if(t.phase==='play')return bjCards(a)+bjCardImg(52);if(t.phase==='result')return bjCards(a);return `<div id="shared-dealer" style="min-height:78px"></div><p id="shared-dealer-note" class="mut">ディーラーがカードを公開中…</p>`}
@@ -8075,7 +8150,7 @@ function bjView(){const t=CZ_SHARED.bj,me=czSharedMe(t);return `<div class="wrap
 let rouChip=100;
 function rouletteView(){const t=CZ_SHARED.rou,me=czSharedMe(t),can=t?.phase==='bet';
 const people=(t?.players||[]);const chips=k=>people.map((p,i)=>{const v=(p.bets||{[p.choice]:p.bet})[k];return v?`<span style="display:inline-flex;align-items:center;justify-content:center;border:2px solid #e6d6a0;border-radius:0;clip-path:polygon(20% 0,80% 0,80% 10%,90% 10%,90% 20%,100% 20%,100% 80%,90% 80%,90% 90%,80% 90%,80% 100%,20% 100%,20% 90%,10% 90%,10% 80%,0 80%,0 20%,10% 20%,10% 10%,20% 10%);background:${p.me?'#d6a632':['#3467ac','#9c426f','#568e47','#a65c32'][i%4]};color:white;font-size:9px;min-width:25px;height:25px;padding:1px;box-shadow:0 2px 3px #0008">${fmt(v)}</span>`:''}).join('');
-const spot=(k,x,y,w,h,label,bg,edge=false)=>`<button data-a="roupick" data-k="${k}" title="${ROU_BETS[k][2]} ×${ROU_BETS[k][1]}" style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;z-index:${edge?3:1};border:${edge?'0':'2px solid #a9bd91'};border-radius:${'0'};background:${bg};color:white;font-weight:bold;padding:0;cursor:pointer;font-size:${edge?'9':'clamp(11px,2vw,19px)'};overflow:visible" ${can?'':'disabled'}>${label}<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;pointer-events:none;z-index:4">${chips(k)}</span></button>`;
+const spot=(k,x,y,w,h,label,bg,edge=false)=>`<button class="${edge?'edge':'tile'}" data-a="roupick" data-k="${k}" title="${ROU_BETS[k][2]} ×${ROU_BETS[k][1]}" style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;z-index:${edge?3:1};--felt:${bg};padding:0;cursor:pointer;color:#fff4d8;border-radius:0">${label}<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;pointer-events:none">${chips(k)}</span></button>`;
 let board=spot('n0',0,0,7,54,'0','#18734d');const X=7,W=7.15,H=18;
 for(let c=0;c<12;c++)for(let r=0;r<3;r++){const n=c*3+3-r;board+=spot('n'+n,X+c*W,r*H,W,H,n,rouColor(n));}
 for(let r=0;r<3;r++)board+=spot('col'+(3-r),X+12*W,r*H,7.2,H,'2:1','#176749');
@@ -8084,7 +8159,12 @@ for(let i=0;i<3;i++)board+=spot('d'+(i+1),X+i*4*W,64,4*W,17,ROU_BETS['d'+(i+1)][
 const edge=(k,x,y,label='')=>{if(ROU_BETS[k])board+=spot(k,x-1.45,y-3.1,2.9,6.2,label,'transparent',true)};
 for(let c=0;c<12;c++){for(let r=0;r<3;r++){const n=c*3+3-r;if(c<11)edge('s'+n+'_'+(n+3),X+(c+1)*W,(r+.5)*H);if(r<2)edge('s'+(n-1)+'_'+n,X+(c+.5)*W,(r+1)*H);if(c<11&&r<2)edge('c'+(n-1),X+(c+1)*W,(r+1)*H);}edge('t'+(c*3+1),X+(c+.5)*W,59,'3');if(c<11)edge('l'+(c*3+1),X+(c+1)*W,59,'6');}
 for(let r=0;r<3;r++)edge('s0_'+(3-r),X,(r+.5)*H);edge('t0_2',X,H);edge('t0_1',X,2*H);edge('first4',X,54,'4');
-return `<div class="wrap rou-pixel">${czSharedHead('rou',t)}<div class="card" style="background:repeating-linear-gradient(0deg,#174c35 0 4px,#194f38 4px 8px);border:4px solid #98763e;box-shadow:inset 0 0 0 4px #38251a;border-radius:0;text-align:center">${can?`<h3>BET TIME — チップを置く</h3><div style="overflow-x:auto;padding:8px"><div style="position:relative;min-width:650px;height:300px;margin:0 auto">${board}</div></div><p class="mut">数字・境界・交点をクリックで即ベット ／ 下段の3・6はストリート・シックスライン</p><div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px">${[10,50,100,500,1000,5000,10000].map(v=>`<button data-a="rouchip" data-k="${v}" style="width:54px;height:54px;border-radius:0;clip-path:polygon(20% 0,80% 0,80% 10%,90% 10%,90% 20%,100% 20%,100% 80%,90% 80%,90% 90%,80% 90%,80% 100%,20% 100%,20% 90%,10% 90%,10% 80%,0 80%,0 20%,10% 20%,10% 10%,20% 10%);border:4px dashed #eee;background:${v===rouChip?'#d0a43d':'#294b69'};color:white;font-weight:bold;box-shadow:${v===rouChip?'0 0 0 3px #fff0a0':'0 3px 5px #0008'}">${fmt(v)}</button>`).join('')}<button class="btn" data-a="roureset" ${me?.bet?'':'disabled'} style="border:3px solid #c59455;border-radius:0;background:#632d28">賭けリセット</button></div><p>所持 ${coin(S.coins)} ／ ベット合計 ${coin(me?.bet||0)}</p>${sharedResult('rou')}`:`<h3 id="rou-phase">${t?.phase==='result'?'結果確定':'回転中…'}</h3>${rouWheel()}${t?.phase==='result'?`<h2>当選番号：${t.number}</h2>`:''}${sharedResult('rou')}`}</div><div class="card"><h3>参加プレイヤー</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">${people.map((p,i)=>`<div style="border:3px solid ${p.me?'#d6a632':['#3467ac','#9c426f','#568e47','#a65c32'][i%4]};box-shadow:inset 0 0 0 2px #101a18;background:#172a23;padding:8px;overflow-wrap:anywhere"><b>${esc(p.name)}${p.me?' (自分)':''}</b><div>BET ${coin(p.bet)}</div>${t.phase==='result'?'払戻 '+coin(p.payout||0):''}</div>`).join('')||'<p class="mut">参加者なし</p>'}</div></div></div>`;}
+return `<div class="wrap rou-pixel">${czSharedHead('rou',t)}<div class="rlayout"><div class="rtable">${can?`<h3>BET TIME</h3>
+<div class="rscroll"><div class="rgrid">${board}</div></div>
+<p>数字・境界・交点を押してベット　／　3 はストリート、6 はシックスライン</p>
+<div class="rack">${[10,50,100,500,1000,5000,10000].map((v,i)=>`<button data-a="rouchip" data-k="${v}" aria-pressed="${v===rouChip}" style="--chip:${['#25806a','#2e5694','#af283a','#8252a7','#af641d','#292538','#966d22'][i]}">${fmt(v)}</button>`).join('')}
+<button class="btn" data-a="roureset" ${me?.bet?'':'disabled'} style="border:2px solid #c59455;background:#632d28">賭けリセット</button></div>
+<p>所持 ${coin(S.coins)}　／　ベット合計 ${coin(me?.bet||0)}</p>`:`<h3 id="rou-phase">${!t?'接続中…':t.phase==='result'?'結果確定':'回転中…'}</h3>${rouWheel()}`}</div>${rouPanel()}</div><div class="card"><h3>参加プレイヤー</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">${people.map((p,i)=>`<div style="border:3px solid ${p.me?'#d6a632':['#3467ac','#9c426f','#568e47','#a65c32'][i%4]};box-shadow:inset 0 0 0 2px #101a18;background:#172a23;padding:8px;overflow-wrap:anywhere"><b>${esc(p.name)}${p.me?' (自分)':''}</b><div>BET ${coin(p.bet)}</div>${t.phase==='result'?'払戻 '+coin(p.payout||0):''}</div>`).join('')||'<p class="mut">参加者なし</p>'}</div></div></div>`;}
 function czSharedFrame(){
  czSharedRAF=requestAnimationFrame(czSharedFrame);const kind=czSharedMode();if(!kind)return;const t=CZ_SHARED[kind];if(!t)return;const remaining=Date.parse(t.deadline)-czSharedNow(),clock=$('#shared-clock');if(clock)clock.textContent=Math.max(0,Math.ceil(remaining/1000))+'秒';
  if(kind==='rou'){
@@ -8152,7 +8232,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>オンライン一覧</b><p>全プレイヤーがオンライン人数とプレイヤー名を確認できます。観戦機能は廃止しました。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>オンラインルーレット</b><p>結果と出目履歴を追加し、回転盤とベット台のデザインを更新しました。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
 };
 setInterval(()=>{
   if(qolNotesShown||!cloudReady||!S||BT||!$('#modal').hidden||!$('#battle').hidden||liveApplying)return;
