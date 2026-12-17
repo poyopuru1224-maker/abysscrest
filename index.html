@@ -1361,16 +1361,12 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .cz .czc:is([data-g="race"],[data-g="rocket"]) .bg{bottom:auto;width:100%;aspect-ratio:2/1;overflow:hidden;pointer-events:none}
 .cz .czc[data-g="race"] .czs{pointer-events:none}
 </style><style>.rgrid button *{pointer-events:none}
-.rgrid .rpOwn:after{content:"";position:absolute;inset:1px;border:2px solid #fff8ad;box-shadow:inset 0 0 0 2px #f7af22,inset 0 0 12px 2px #ffcc3177,0 0 6px #ffcf39;pointer-events:none;animation:rpLight 1.5s ease-in-out infinite alternate}
-.rgrid .edge.rpOwn:after{inset:-3px;border-width:2px;box-shadow:0 0 0 1px #ffbf24,0 0 9px 3px #ffbd26,inset 0 0 6px #ffbf24}
-@keyframes rpLight{to{border-color:#ffe456;filter:brightness(1.3)}}
-@media(prefers-reduced-motion:reduce){.rgrid .rpOwn:after{animation:none}}
 .rgrid .rpPile{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(1px 2px #100c19);font:700 11px/1 var(--px)}
 .rgrid .tile.rpTaken .rpLabel{display:block;transform:translateY(-10px);font-size:16px}
 .rgrid .tile .rpPile{top:70%}
 .rgrid .rpToken{display:grid;place-items:center;position:absolute;inset:0;transform:translate(calc(var(--level)*4px),calc(var(--level)*-2px));color:#fff;background:linear-gradient(90deg,transparent 39%,#fff4d1 39% 61%,transparent 61%),linear-gradient(transparent 39%,#fff4d1 39% 61%,transparent 61%),var(--ink);clip-path:polygon(22% 0,78% 0,78% 11%,89% 11%,89% 22%,100% 22%,100% 78%,89% 78%,89% 89%,78% 89%,78% 100%,22% 100%,22% 89%,11% 89%,11% 78%,0 78%,0 22%,11% 22%,11% 11%,22% 11%);box-shadow:inset 0 -2px #170c294d}
 .rpToken b{display:grid;place-items:center;width:13px;height:13px;background:#201932;text-shadow:none;font-size:10px}
-.rpOwn .rpToken:last-of-type b{background:#5c320a;color:#fff7aa}
+.rpMyChip .rpToken:last-of-type b{background:#5c320a;color:#fff7aa}
 .rpPile small{position:absolute;right:-9px;bottom:-3px;background:#120f19;color:#fff;font-size:10px}
 .rpInfo{color:#ffe289}
 .rseat .rpSlip{font-size:13px;color:#cde6dd;margin-top:5px;padding-top:4px;border-top:1px solid #718371}
@@ -3419,7 +3415,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612172050'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612172100'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -8202,11 +8198,47 @@ function rouMotion(round,number,remaining){
  }else{offset=0;r=148}
  return [wheel,target+wheel+offset*step,r,lift,flash]
 }
-function rouDraw(w,b,r,lift=0,flash=0){
+function rouCoverage(t){
+ const covered=new Set(),me=czSharedMe(t);
+ if(t?.phase!=='reveal'||!me)return covered;
+ for(const [key,stake] of Object.entries(me.bets??{[me.choice]:me.bet})){
+  if(Number(stake)>0 && Object.hasOwn(ROU_BETS,key))
+   for(const n of ROU_BETS[key][0])covered.add(n);
+ }
+ return covered
+}
+let rouGlowKey='',rouGlowCanvas=null;
+function rouGlow(t){
+ const covered=rouCoverage(t);
+ if(!covered.size)return null;
+ const key=ROU_ORDER.filter(n=>covered.has(n)).join(',');
+ if(key===rouGlowKey)return rouGlowCanvas;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=600;
+ const ctx=canvas.getContext('2d'),image=ctx.createImageData(600,600),px=image.data;
+ const step=Math.PI*2/37;
+ // Same angular origin as rouSprite. Keep the red/black field and digits readable.
+ for(let y=-246;y<=246;y++)for(let x=-246;x<=246;x++){
+  const r=Math.sqrt(x*x+y*y);if(r<151||r>245)continue;
+  const pos=(Math.atan2(y,x)+Math.PI/2)/step,idx=Math.round(pos);
+  if(!covered.has(ROU_ORDER[(idx+37)%37]))continue;
+  const side=(.5-Math.abs(pos-idx))*step*r;
+  const d=Math.min(side,r-151,245-r);
+  const i=((y+300)*600+x+300)*4;
+  px[i]=255;px[i+1]=d<3?251:183;px[i+2]=d<3?141:10;
+  px[i+3]=d<3?255:d<5?220:d<8?115:r<202?60:15;
+ }
+ ctx.putImageData(image,0,0);rouGlowKey=key;rouGlowCanvas=canvas;return canvas
+}
+function rouDraw(w,b,r,lift=0,flash=0,table=null){
  const c=$('#rou-wheel');if(!c)return;
  const g=c.getContext('2d');rouRotor??=rouSprite();
  g.imageSmoothingEnabled=false;g.clearRect(0,0,1200,1200);g.save();g.translate(600,600);g.scale(2,2);
- g.save();g.rotate(w);g.drawImage(rouRotor,-300,-300);g.restore();
+ g.save();g.rotate(w);g.drawImage(rouRotor,-300,-300);
+ if(table){
+  const glow=rouGlow(table);
+  if(glow){g.globalAlpha=.9+.1*Math.cos(w*3);g.drawImage(glow,-300,-300)}
+ }
+ g.restore();
  ROU_ORDER.forEach((n,i)=>{
   const angle=w+i*Math.PI*2/37-Math.PI/2,s=String(n),x=Math.round(Math.cos(angle)*223)-(s.length===2?11:5),y=Math.round(Math.sin(angle)*223)-7;
   for(const off of [1,0]){
@@ -8307,7 +8339,7 @@ const spot=(k,x,y,w,h,label,bg,edge=false)=>{
  const title=esc([ROU_BETS[k][2]+' ×'+ROU_BETS[k][1],...details].join('\n'));
  const face=order.slice(0,3).reverse().map((p,i)=>`<span class="rpToken" style="--ink:${p.color};--level:${Math.min(3,order.length)-1-i}"><b>${p.me?'自':p.seat}</b></span>`).join('');
  const stack=face?`<span class="rpPile">${face}${order.length>3?`<small>+${order.length-3}</small>`:''}</span>`:'';
- return `<button class="${edge?'edge':'tile'}${mine?' rpOwn':''}${stack?' rpTaken':''}" data-a="roupick" data-k="${k}" title="${title}" aria-label="${title}" style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;z-index:${edge?3:1};--felt:${bg};padding:0;cursor:pointer;color:#fff4d8;border-radius:0"><span class="rpLabel">${label}</span>${stack}</button>`
+ return `<button class="${edge?'edge':'tile'}${mine?' rpMyChip':''}${stack?' rpTaken':''}" data-a="roupick" data-k="${k}" title="${title}" aria-label="${title}" style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;z-index:${edge?3:1};--felt:${bg};padding:0;cursor:pointer;color:#fff4d8;border-radius:0"><span class="rpLabel">${label}</span>${stack}</button>`
 };
 let board=spot('n0',0,0,7,54,'0','#18734d');const X=7,W=7.15,H=18;
 for(let c=0;c<12;c++)for(let r=0;r<3;r++){const n=c*3+3-r;board+=spot('n'+n,X+c*W,r*H,W,H,n,rouColor(n));}
@@ -8319,7 +8351,7 @@ for(let c=0;c<12;c++){for(let r=0;r<3;r++){const n=c*3+3-r;if(c<11)edge('s'+n+'_
 for(let r=0;r<3;r++)edge('s0_'+(3-r),X,(r+.5)*H);edge('t0_2',X,H);edge('t0_1',X,2*H);edge('first4',X,54,'4');
 return `<div class="wrap rou-pixel">${czSharedHead('rou',t)}<div class="rlayout"><div class="rtable">${can?`<h3>BET TIME</h3>
 <div class="rscroll"><div class="rgrid">${board}</div></div>
-<p class="rpInfo">金の光と「自」は自分の賭け先　／　チップの番号は下の参加者欄に対応</p><p>数字・境界・交点を押してベット　／　3 はストリート、6 はシックスライン</p>
+<p class="rpInfo">「自」は自分のチップ　／　チップの番号は下の参加者欄に対応</p><p>数字・境界・交点を押してベット　／　3 はストリート、6 はシックスライン</p>
 <div class="rack">${[10,50,100,500,1000,5000,10000].map((v,i)=>`<button data-a="rouchip" data-k="${v}" aria-pressed="${v===rouChip}" style="--chip:${['#25806a','#2e5694','#af283a','#8252a7','#af641d','#292538','#966d22'][i]}"><span>${fmt(v)}</span></button>`).join('')}
 <button class="btn" data-a="roureset" ${me?.bet?'':'disabled'} style="border:2px solid #c59455;background:#632d28">賭けリセット</button></div>
 <p>所持 ${coin(S.coins)}　／　ベット合計 ${coin(me?.bet||0)}</p>`:`<h3 id="rou-phase">${!t?'接続中…':t.phase==='result'?'結果確定':'回転中…'}</h3>${rouWheel()}`}</div>${rouPanel()}</div><div class="card"><h3>参加プレイヤー</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">${people.map((p,i)=>`<div class="rseat" style="border:3px solid ${slips[i].color};box-shadow:inset 0 0 0 2px #101a18;background:#172a23;padding:8px;overflow-wrap:anywhere"><b style="color:${slips[i].color}">${p.me?'自分':'P'+slips[i].seat}　${esc(p.name)}</b><div>BET ${coin(p.bet)}</div>${can?`<div class="rpSlip">${slips[i].entries.join('<br>')}</div>`:''}${t.phase==='result'?'払戻 '+coin(p.payout||0):''}</div>`).join('')||'<p class="mut">参加者なし</p>'}</div></div></div>`;}
@@ -8327,7 +8359,7 @@ function czSharedFrame(){
  czSharedRAF=requestAnimationFrame(czSharedFrame);const kind=czSharedMode();if(!kind)return;const t=CZ_SHARED[kind];if(!t)return;const remaining=Date.parse(t.deadline)-czSharedNow(),clock=$('#shared-clock');if(clock)clock.textContent=Math.max(0,Math.ceil(remaining/1000))+'秒';
  if(kind==='rou'){
   if(t.phase==='reveal'&&Number.isInteger(t.number)){
-   rouDraw(...rouMotion(t.round,t.number,remaining));
+   rouDraw(...rouMotion(t.round,t.number,remaining),t);
    const n=$('#rou-phase'),label=remaining>(rouRoute(t.round)===-1?2275:3200)?'回転中…':remaining>300?'ボールが減速中…':'判定中…';
    if(n&&n.textContent!==label)n.textContent=label;
   }else{const canvas=$('#rou-wheel'),key=t.round+':'+t.phase+':'+t.number;if(canvas!==czSharedWheelNode||key!==czSharedWheelKey){czSharedWheelNode=canvas;czSharedWheelKey=key;rouDraw(0,t.phase==='result'?ROU_ORDER.indexOf(t.number)*Math.PI*2/37-Math.PI/2:null,148)}const n=$('#rou-phase');if(n)n.textContent=t.phase==='result'?'結果確定':'ベット受付中'}
@@ -8390,7 +8422,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>カジノ</b><p>ルーレットのベット台に参加者ごとのチップを表示します。自分の賭け先は金色に光ります。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>カジノ</b><p>ルーレットの回転中、自分の賭けが当たる番号の枠が金色に光ります。ベット台の発光は廃止しました。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
 };
 setInterval(()=>{
   if(qolNotesShown||!cloudReady||!S||BT||!$('#modal').hidden||!$('#battle').hidden||liveApplying)return;
