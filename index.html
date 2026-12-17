@@ -1586,7 +1586,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
     <button data-a="tab" data-t="gacha">召喚</button>
     <button data-a="tab" data-t="codex">図鑑</button>
     <button data-a="tab" data-t="casino">カジノ</button><button data-a="tab" data-t="online">ランキング</button>
-  </nav>
+  <button id="presence-nav" data-a="tab" data-t="presence" hidden style="display:none">プレイヤー管理</button></nav>
 </div>
 
 <style>
@@ -3345,7 +3345,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612170740'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612171000'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -7977,7 +7977,7 @@ async function cloudOpen(user){
  cloudStorageSet(MODE_KEY,'normal');cloudReady=true;cloudConflict=false;
  $('#cloud-login')?.remove();$('#app').inert=false;cloudSetStatus('同期済み');
  if(!cloudBooted){cloudBooted=true;start({S:data,dev:false})}else{DEV=false;DEV_MAX=false;S=data;TAB='adv';SUB=null;closeM();save();render()}
- cloudSchedule();
+ cloudSchedule();presencePing();
 }
 async function cloudBoot(){
  if(cloudAuthBusy||cloudReady)return;cloudLoginScreen('認証状態を確認中…');cloudLoginLock(true);
@@ -8093,6 +8093,17 @@ A.rpdel=d=>{if(BT)return;const i=Number(d.i);if(!Number.isInteger(i)||i<0||i>=ra
 A.rpstart=d=>{const r=raidChoice(d.v);if(BT||!raidAvailable(r))return;const p=raidPresets()[Number(d.i)],err=raidPresetCheck(p);if(err)return toast(err);startBattle({kind:'raid',key:'RAID',title:'時間制レイド：'+r.boss.title,el:DEFS[r.boss.id].el,slot:r.slot,deadline:r.deadline,mul:2.5,enemies:[{id:r.boss.id,lv:100,boss:true}],rules:[],drops:[],turnLimit:999,boss:true,preset:JSON.parse(JSON.stringify(p))});};
 const rpAdv=VIEWS.adv;VIEWS.adv=(...args)=>{const html=rpAdv(...args);return raidUnlocked()?html+`<div class="wrap"><section class="card"><h3>レイドボス</h3><button class="btn" data-a="rpopen">編成プリセット</button></section></div>`:html;};
 const rpRaidOpen=A.raidopen;A.raidopen=(d={})=>{rpRaidOpen(d);if(BT||!raidAvailable(raidChoice(d.v)))return;const m=$('#modal .mb');if(m){const b=document.createElement('div');b.innerHTML=`<button class="btn" data-a="rpopen" data-v="${raidChoice(d.v).boss.id}">編成プリセット</button>`;m.append(b);}};
+
+let presenceAdmin=false,presenceBusy=false,presenceListBusy=false;
+const presenceEscape=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function presenceActivity(){if(BT)return ({raid:'レイド挑戦中',san:'神域戦闘中',tower:'深淵の塔'})[BT.cfg?.kind]||'戦闘中';return ({adv:'冒険',team:'編成',units:'ユニット',gear:'装備',gacha:'召喚',codex:'図鑑',casino:'カジノ',online:'ランキング',presence:'プレイヤー管理'})[TAB]||'ゲーム内';}
+async function presencePing(){if(!cloudReady||DEV||cloudSigningOut||presenceBusy)return;presenceBusy=true;try{const c=await cloudClient();const {data,error}=await c.rpc('abyss_presence_ping',{p_activity:presenceActivity(),p_version:GAME_VER});if(error)throw error;presenceAdmin=data===true;const b=$('#presence-nav');b.hidden=!presenceAdmin;b.style.display=presenceAdmin?'':'none';if(!presenceAdmin&&TAB==='presence')go('adv');if(presenceAdmin&&TAB==='presence')presenceRefresh();}catch(e){console.warn('presence',e.message)}finally{presenceBusy=false}}
+const presenceDuration=s=>Math.floor(Math.max(0,s||0)/3600)+'時間 '+Math.floor(Math.max(0,s||0)%3600/60)+'分';
+VIEWS.presence=()=>`<div class="wrap"><section class="card"><h2>プレイヤー管理</h2><p class="mut">15秒更新 / 45秒でオフライン判定</p><button class="btn" data-a="presenceRefresh">更新</button><div id="presence-data">取得中…</div></section></div>`;
+async function presenceRefresh(){if(!presenceAdmin||!cloudReady||DEV||presenceListBusy)return;presenceListBusy=true;try{const {data,error}=await (await cloudClient()).rpc('abyss_presence_list');if(error)throw error;const e=$('#presence-data');if(!e)return;const p=data.players||[],n=p.filter(x=>x.online).length;e.innerHTML=`<h3>登録 ${p.length}人 ／ <span style="color:#51ddc5">オンライン ${n}人</span> ／ オフライン ${p.length-n}人</h3><p>最大同時接続 ${Number(data.peak)||0}人</p>${p.map(x=>`<div class="card" style="margin:8px 0"><b style="color:${x.online?'#51ddc5':'#aaa'}">● ${x.online?'オンライン':'オフライン'}</b>　<b>${presenceEscape(x.name)}</b> (${presenceEscape(x.login)})<p>${x.online?presenceEscape(x.activity):'—'} ／ 版 ${presenceEscape(x.version)}</p><p class="mut">最終通信 ${x.last_seen?presenceEscape(new Date(x.last_seen).toLocaleString('ja-JP')):'未計測'} ／ 今回 ${x.online&&x.started?presenceDuration((Date.now()-new Date(x.started))/1000):'—'} ／ 累計 ${presenceDuration(x.seconds)}</p></div>`).join('')}`;}catch(e){const el=$('#presence-data');if(el)el.textContent='取得失敗：'+e.message;}finally{presenceListBusy=false}}
+A.presenceRefresh=presenceRefresh;
+const presenceGo=go;go=function(t,sub=null){if(t==='presence'&&(!presenceAdmin||DEV))return;presenceGo(t,sub);if(t==='presence')presenceRefresh()};
+setInterval(presencePing,15000);window.addEventListener('online',presencePing);document.addEventListener('visibilitychange',()=>{if(!document.hidden)presencePing()});
 
 cloudBoot();
 })();
