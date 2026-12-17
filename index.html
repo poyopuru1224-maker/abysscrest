@@ -3415,7 +3415,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612172100'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612172110'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -8216,16 +8216,16 @@ function rouGlow(t){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=600;
  const ctx=canvas.getContext('2d'),image=ctx.createImageData(600,600),px=image.data;
  const step=Math.PI*2/37;
- // Same angular origin as rouSprite. Keep the red/black field and digits readable.
- for(let y=-246;y<=246;y++)for(let x=-246;x<=246;x++){
-  const r=Math.sqrt(x*x+y*y);if(r<151||r>245)continue;
+ // Fill only the pocket floor. Leave brass dividers, rings and labels untouched.
+ for(let y=-201;y<=201;y++)for(let x=-201;x<=201;x++){
+  const r=Math.hypot(x,y);if(r<156||r>201)continue;
   const pos=(Math.atan2(y,x)+Math.PI/2)/step,idx=Math.round(pos);
-  if(!covered.has(ROU_ORDER[(idx+37)%37]))continue;
-  const side=(.5-Math.abs(pos-idx))*step*r;
-  const d=Math.min(side,r-151,245-r);
+  const gap=Math.abs(pos-idx);
+  if(gap>.45||!covered.has(ROU_ORDER[(idx+37)%37]))continue;
+  const d=Math.min((.45-gap)*step*r,r-156,201-r);
+  const col=d<2?0x064a85:d<4?0x007eb0:d<7?0x00c5e9:d<10?0x24efff:0x6afaff;
   const i=((y+300)*600+x+300)*4;
-  px[i]=255;px[i+1]=d<3?251:183;px[i+2]=d<3?141:10;
-  px[i+3]=d<3?255:d<5?220:d<8?115:r<202?60:15;
+  px[i]=col>>16;px[i+1]=(col>>8)&255;px[i+2]=col&255;px[i+3]=255;
  }
  ctx.putImageData(image,0,0);rouGlowKey=key;rouGlowCanvas=canvas;return canvas
 }
@@ -8422,7 +8422,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>カジノ</b><p>ルーレットの回転中、自分の賭けが当たる番号の枠が金色に光ります。ベット台の発光は廃止しました。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>カジノ</b><p>ルーレットの回転中、自分の賭けが当たるポケットの内側が水色に光ります。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
 };
 setInterval(()=>{
   if(qolNotesShown||!cloudReady||!S||BT||!$('#modal').hidden||!$('#battle').hidden||liveApplying)return;
