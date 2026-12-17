@@ -3345,7 +3345,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612171710'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612171730'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -7650,27 +7650,31 @@ GEM_GOLEMS.concat('gold').forEach(k=>{ART['g_'+k]=ART.g_gem}); // ゴーレム�
 // Live update: verify the published manifest and replace only the game document.
 const LIVE_BASE='https://poyopuru1224-maker.github.io/abysscrest/';
 let liveManifest=null,liveChecking=false,liveApplying=false;
-function liveSafe(){return !!S&&!BT&&$('#modal').hidden&&!(RK?.bets?.some(b=>['placed','queued','live'].includes(b.st)))&&RACE?.phase!=='run'&&!RACE?.hold;}
+function liveAtLogin(){return !!document.getElementById('cloud-login')&&!cloudReady;}
+function liveSafe(){if(liveAtLogin())return !cloudAuthBusy;return !!S&&!BT&&$('#modal').hidden&&!(RK?.bets?.some(b=>['placed','queued','live'].includes(b.st)))&&RACE?.phase!=='run'&&!RACE?.hold;}
 function liveBanner(){
+  liveLoginControls();
   let e=document.getElementById('live-update-banner');
   if(!liveManifest){e?.remove();return;}
-  if(!e){e=document.createElement('div');e.id='live-update-banner';e.style.cssText='position:fixed;top:8px;right:8px;z-index:99999;max-width:290px;padding:12px;background:#24151a;color:#ffe4a0;border:2px solid #c49b50;box-shadow:0 3px 12px #000';document.body.appendChild(e);}
+  if(!e){e=document.createElement('div');e.id='live-update-banner';e.style.cssText='position:fixed;top:8px;right:8px;z-index:1000001;max-width:290px;padding:12px;background:#24151a;color:#ffe4a0;border:2px solid #c49b50;box-shadow:0 3px 12px #000';document.body.appendChild(e);}
   e.replaceChildren();const t=document.createElement('div');t.textContent='新しいバージョン '+liveManifest.version+' が利用可能です';e.appendChild(t);
   const b=document.createElement('button');b.className='btn sm gold';b.textContent=liveApplying?'更新中…':liveSafe()?'今すぐ更新':'戦闘・画面を閉じて更新';b.disabled=liveApplying||!liveSafe();b.onclick=liveApply;e.appendChild(b);
 }
 async function liveFetch(file){const r=await fetch(LIVE_BASE+file+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return r;}
-async function liveCheck(manual=false){if(liveChecking||liveApplying)return;liveChecking=true;try{const m=window.abyssUpdater?await window.abyssUpdater.check():await (await liveFetch('version.json')).json();if(!m){liveManifest=null;liveBanner();if(manual)toast('最新版です');return;}if(!/^\d{12}$/.test(m.version)||!/^[a-fA-F0-9]{64}$/.test(m.sha256)||!Number.isSafeInteger(m.size)||m.size<=0||m.size>30000000)throw Error('manifest');liveManifest=m.version>GAME_VER?m:null;liveBanner();if(manual)toast(liveManifest?'新しいバージョンがあります。設定を閉じて更新してください':'最新版です');}catch(e){if(manual)toast('更新確認に失敗しました。時間をおいて再試行してください');}finally{liveChecking=false;}}
+function liveNotice(msg){const e=document.getElementById('cloud-update-msg');if(e)e.textContent=msg;else toast(msg);}
+function liveLoginControls(){const b=document.getElementById('cloud-update');if(!b)return;b.disabled=liveChecking||liveApplying||cloudAuthBusy;b.textContent=liveApplying?'更新中…':liveChecking?'確認中…':liveManifest?'今すぐ更新':'ゲームを更新';}
+async function liveCheck(manual=false){if(liveChecking||liveApplying)return;liveChecking=true;liveLoginControls();try{const m=window.abyssUpdater?await window.abyssUpdater.check():await (await liveFetch('version.json')).json();if(!m){liveManifest=null;liveBanner();if(manual)liveNotice('最新版です');return;}if(!/^\d{12}$/.test(m.version)||!/^[a-fA-F0-9]{64}$/.test(m.sha256)||!Number.isSafeInteger(m.size)||m.size<=0||m.size>30000000)throw Error('manifest');liveManifest=m.version>GAME_VER?m:null;liveBanner();if(manual)liveNotice(liveManifest?'新しいバージョンがあります。更新ボタンを押してください':'最新版です');}catch(e){if(manual)liveNotice('更新確認に失敗しました。時間をおいて再試行してください');}finally{liveChecking=false;liveLoginControls();}}
 A.livecheck=()=>liveCheck(true);
 window.abyssPrepareUpdate=function(){
   if(!liveSafe())return {error:'戦闘・演出中'};
-  try{const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);if(localStorage.getItem(curKey())!==raw)throw Error('save verification');
+  try{if(!liveAtLogin()){const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);if(localStorage.getItem(curKey())!==raw)throw Error('save verification');}
   return {normal:localStorage.getItem(SAVE_KEY),dev:localStorage.getItem(DEV_KEY),devMax:localStorage.getItem(DEV_MAX_KEY),mode:localStorage.getItem(MODE_KEY),version:GAME_VER};}catch(e){return {error:String(e.message||e)};}
 };
 async function liveApply(){if(!liveSafe()||liveApplying||!liveManifest)return;liveApplying=true;liveBanner();try{
   const m=liveManifest;
   if(window.abyssUpdater){
     if(!liveSafe())throw Error('busy');
-    const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);
+    if(!liveAtLogin()){const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);}
     const backup=JSON.stringify({normal:localStorage.getItem(SAVE_KEY),dev:localStorage.getItem(DEV_KEY),devMax:localStorage.getItem(DEV_MAX_KEY),mode:localStorage.getItem(MODE_KEY),version:GAME_VER});
     const result=await window.abyssUpdater.apply(m.version,backup);if(result!==true)throw Error(result?.error||'ランチャー応答異常');return;
   }
@@ -7678,12 +7682,12 @@ async function liveApply(){if(!liveSafe()||liveApplying||!liveManifest)return;li
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==m.sha256.toLowerCase())throw Error('hash');
   const html=new TextDecoder('utf-8',{fatal:true}).decode(buf);if(!html.includes("const GAME_VER='"+m.version+"'")||!/^<!DOCTYPE html>/i.test(html))throw Error('version');
   if(!liveSafe())throw Error('busy');
-  const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);if(localStorage.getItem(curKey())!==raw)throw Error('save');
+  if(!liveAtLogin()){const raw=JSON.stringify(S);localStorage.setItem(curKey(),raw);if(localStorage.getItem(curKey())!==raw)throw Error('save');}
   const backup=JSON.stringify({normal:localStorage.getItem(SAVE_KEY),dev:localStorage.getItem(DEV_KEY),devMax:localStorage.getItem(DEV_MAX_KEY),mode:localStorage.getItem(MODE_KEY),version:GAME_VER});localStorage.setItem('abysscrest_update_backup',backup);
   // No navigation to a different origin: preserve localStorage and the existing window.
   for(const id of liveTimers)window.clearTimeout(id);for(const id of liveIntervals)window.clearInterval(id);for(const id of liveFrames)window.cancelAnimationFrame(id);
   document.open();document.write(html);document.close();
-}catch(e){liveApplying=false;liveBanner();toast('更新失敗：'+String(e?.message||e).slice(0,180));console.warn('live update',e);}}
+}catch(e){liveApplying=false;liveBanner();liveNotice('更新失敗：'+String(e?.message||e).slice(0,180));console.warn('live update',e);}}
 
 // ============================== [12] BOOT ==============================
 // 時間制レイド：毎正時から30分。追加ボスはこの一覧に登録する。
@@ -7904,18 +7908,19 @@ async function cloudFlush(){
 }
 function cloudGate(){let root=$('#cloud-login');if(!root){root=document.createElement('section');root.id='cloud-login';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');document.body.appendChild(root)}$('#app').inert=true;return root}
 function cloudLoginScreen(msg=''){
- const root=cloudGate();root.innerHTML='<div class="cloud-card"><div class="cloud-brand">ABYSSCREST</div><h2>冒険者アカウント</h2><form id="cloud-form"><label for="cloud-id">ユーザーID</label><input id="cloud-id" required autocomplete="username" maxlength="24" placeholder="半角英数字・_ 4～24文字"><label for="cloud-pass">パスワード</label><input id="cloud-pass" type="password" required autocomplete="current-password" maxlength="128" placeholder="8文字以上"><div class="cloud-actions"><button class="btn gold" type="submit">ログイン</button><button class="btn" type="button" id="cloud-register">新規登録・旧データ引き継ぎ</button></div></form><p class="mut">登録済みのIDで別のPCからログインできます。登録時に元のPCの進行状況を引き継げます。</p><p class="mut">メールアドレス不要。パスワードを忘れた場合は管理者に連絡してください。</p><p id="cloud-login-msg" role="status"></p><button class="btn sm" id="cloud-retry">保存先を再確認</button><button class="btn sm" id="cloud-export-legacy">端末セーブをバックアップ</button></div>';
+ const root=cloudGate();root.innerHTML='<div class="cloud-card"><div class="cloud-brand">ABYSSCREST</div><h2>冒険者アカウント</h2><form id="cloud-form"><label for="cloud-id">ユーザーID</label><input id="cloud-id" required autocomplete="username" maxlength="24" placeholder="半角英数字・_ 4～24文字"><label for="cloud-pass">パスワード</label><input id="cloud-pass" type="password" required autocomplete="current-password" maxlength="128" placeholder="8文字以上"><div class="cloud-actions"><button class="btn gold" type="submit">ログイン</button><button class="btn" type="button" id="cloud-register">新規登録・旧データ引き継ぎ</button></div></form><p class="mut">登録済みのIDで別のPCからログインできます。登録時に元のPCの進行状況を引き継げます。</p><p class="mut">メールアドレス不要。パスワードを忘れた場合は管理者に連絡してください。</p><p id="cloud-login-msg" role="status"></p><button class="btn sm" id="cloud-retry">保存先を再確認</button><button class="btn sm" id="cloud-export-legacy">端末セーブをバックアップ</button><hr><p class="mut">ゲーム版：'+GAME_VER+'</p><button type="button" class="btn gold" id="cloud-update">ゲームを更新</button><p id="cloud-update-msg" role="status"></p></div>';
  $('#cloud-login-msg').textContent=msg;
  $('#cloud-form').onsubmit=e=>{e.preventDefault();cloudAuthenticate(false)};
  $('#cloud-register').onclick=()=>cloudAuthenticate(true);
  $('#cloud-retry').onclick=()=>cloudBoot();
+ $('#cloud-update').onclick=async()=>{if(!liveSafe())return;if(!liveManifest)await liveCheck(true);if(liveManifest&&liveSafe())await liveApply();};liveLoginControls();
  $('#cloud-export-legacy').onclick=()=>{const raw=cloudLegacy()||cloudStorageGet(CLOUD_LEGACY)||cloudStorageGet(SAVE_KEY);if(!raw)return ($('#cloud-login-msg').textContent='端末セーブがありません');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([btoa(unescape(encodeURIComponent(raw)))],{type:'text/plain'}));a.download='abysscrest-save-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 }
 function cloudLoginMessage(s){const e=$('#cloud-login-msg');if(e)e.textContent=s}
-function cloudLoginLock(v){cloudAuthBusy=v;document.querySelectorAll('#cloud-login button,#cloud-login input').forEach(e=>e.disabled=v)}
+function cloudLoginLock(v){cloudAuthBusy=v;document.querySelectorAll('#cloud-login button,#cloud-login input').forEach(e=>e.disabled=v);liveLoginControls()}
 function cloudError(e){const m=e?.message||String(e);if(/Invalid login credentials/i.test(m))return 'IDまたはパスワードが正しくありません。';if(/already registered|already.*exists/i.test(m))return 'このIDは登録済みです。ログインを選んでください。';if(/email.*confirm|confirmation/i.test(m))return 'Supabaseのメール確認設定を無効にしてください。';if(/abyss_cloud_saves|abyss_write_save|schema cache|PGRST/i.test(m))return 'クラウド保存のSQLが未設定です。管理者に連絡してください。';return m}
 async function cloudAuthenticate(register){
- if(cloudAuthBusy||cloudReady)return;
+ if(cloudAuthBusy||cloudReady||liveApplying)return;
  let id,pass;try{id=cloudId($('#cloud-id').value);pass=$('#cloud-pass').value;if(!pass||register&&pass.length<8)throw Error('登録パスワードは8文字以上です')}catch(e){cloudLoginMessage(e.message);return}
  cloudLoginLock(true);cloudLoginMessage('認証中…');
  try{
@@ -7990,7 +7995,7 @@ async function cloudOpen(user){
  cloudSchedule();presencePing();
 }
 async function cloudBoot(){
- if(cloudAuthBusy||cloudReady)return;cloudLoginScreen('認証状態を確認中…');cloudLoginLock(true);
+ if(cloudAuthBusy||cloudReady||liveApplying)return;cloudLoginScreen('認証状態を確認中…');cloudLoginLock(true);
  try{const c=await cloudClient(),r=await c.auth.getSession();if(r.error)throw r.error;const u=r.data.session?.user;if(u&&!u.is_anonymous&&u.email?.endsWith(CLOUD_SUFFIX)){await cloudOpen(u)}else cloudLoginMessage(u?.is_anonymous?'旧ランキングアカウントを検出しました。IDとパスワードを入力して引き継ぎ登録してください。':'IDとパスワードでログインしてください。')}
  catch(e){cloudLoginMessage(cloudError(e));console.warn('cloud boot',e)}finally{cloudLoginLock(false)}
 }
