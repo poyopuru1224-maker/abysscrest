@@ -3606,7 +3606,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612180645'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612180700'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -5158,11 +5158,11 @@ function eqModal(id,slot){
 VIEWS.gear=()=>{
   const so={rar:(a,b)=>b.rar-a.rar||b.t-a.t,t:(a,b)=>b.t-a.t||b.rar-a.rar,plus:(a,b)=>b.plus-a.plus||b.rar-a.rar,new:(a,b)=>b.uid-a.uid}[GF.sort]||((a,b)=>b.rar-a.rar);
   const L=S.items.filter(i=>(GF.slot==='all'||i.slot===GF.slot)&&(GF.rar==='all'||i.rar===+GF.rar)).sort(so); // レア度はそのレア度だけで絞り込む
-  const bn=S.items.filter(i=>!i.lock&&!i.eq&&i.rar===0).length;
+
   const sel=(id,k,opts)=>`<select id="${id}" data-f="${k}">${opts.map(([v,t])=>`<option value="${v}" ${GF[k]===v?'selected':''}>${t}</option>`).join('')}</select>`;
   return `<div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:28px">装備</h2><span class="mut"><span class="rrn">${crystalIcon(22)}${REROLL.n} ${S.mats.reroll}個</span>　<span class="rrn">${lbIcon(22)}${LB.n} ${S.mats.lb||0}個</span>　所持 ${S.items.length} / ${INV_MAX}（超過分は自動売却）</span></div>
   <div class="filters">${sel('f-slot','slot',[['all','全部位'],...SLOT_KEYS.map(k=>[k,SLOTS[k].n])])}${sel('f-rar','rar',[['all','全レア度'],...RAR.map((r,i)=>[String(i),r.n])])}${sel('f-sort','sort',[['rar','レア度順'],['t','強さ順'],['plus','強化値順'],['new','入手順']])}
-  <button class="btn warn" data-a="uneqall" ${S.items.some(i=>i.eq)?'':'disabled'}>全ユニットの装備を外す</button><button class="btn" data-a="bulk" ${bn?'':'disabled'}>ノーマルを一括売却（${bn}）</button></div>
+  <button class="btn warn" data-a="uneqall" ${S.items.some(i=>i.eq)?'':'disabled'}>全ユニットの装備を外す</button><button class="btn" data-a="bulk">レア度別一括売却</button></div>
   ${L.length?`<p class="mut" style="margin:0 0 10px;font-size:14px">タップで詳細（強化・ロック・売却）</p><div class="igrid">${L.map(it=>itemCard(it,{act:'item',note:it.eq?`${DEFS[it.eq].name}が装備中`:''})).join('')}</div>`
    :`<div class="card"><p style="margin:0">該当する装備がありません。装備はステージごとに決まったものがドロップします（ノーマル${DROP.n}%・レア${DROP.r}%・ボスのレジェンダリー${DROP.l}%）。ステージ詳細のドロップ一覧を見て、狙うステージを周回しよう。</p></div>`}</div>`;
 };
@@ -5539,7 +5539,58 @@ A.item=d=>itemModal(+d.u);
 A.enh=d=>{const it=itemBy(+d.u);if(!it||it.plus>=10)return;const c=enhCost(it);if(S.coins<c)return toast('コインが足りません');S.coins-=c;it.plus++;save();render(true);itemModal(it.uid);toast(`+${it.plus}に強化`)};
 A.lock=d=>{const it=itemBy(+d.u);if(it){it.lock=!it.lock;save();render(true);itemModal(it.uid)}};
 A.sell=d=>{const it=itemBy(+d.u);if(!it||it.lock||it.eq)return;const g=sellVal(it);S.coins+=g;S.items=S.items.filter(x=>x!==it);save();closeM();render(true);toast(`売却 +${coin(g)}`)};
-A.bulk=()=>{const t=S.items.filter(i=>!i.lock&&!i.eq&&i.rar===0);if(!t.length)return;const g=t.reduce((a,i)=>a+sellVal(i),0);S.items=S.items.filter(i=>!t.includes(i));S.coins+=g;save();render(true);toast(`${t.length}個を売却 +${coin(g)}`)};
+let bulkQuote=null,bulkSeq=0;
+function bulkGroups(rare){
+ const reserved=new Set((S.raidPresets||[]).flatMap(p=>Object.values(p?.gear||{}).flat()));
+ const groups=RAR.map(()=>({items:[],sum:0,special:0,enh:0}));
+ for(const it of S.items){
+  if(it.eq||it.lock||reserved.has(it.uid)||(GF.slot!=='all'&&it.slot!==GF.slot))continue;
+  const g=groups[it.rar];if(!g)continue;
+  if(it.myth||it.lim||it.raidOnly||it.sanReward||it.rar===3){g.special++;if(!rare)continue}
+  if(it.plus||it.rr)g.enh++;
+  g.items.push(it);g.sum+=sellVal(it)
+ }
+ return groups
+}
+const bulkSlot=()=>SLOTS[GF.slot]?.n||'全部位';
+A.bulk=({inc}={})=>{
+ bulkQuote=null;
+ const rare=inc==='1',groups=bulkGroups(rare),special=groups.reduce((n,g)=>n+g.special,0);
+ modal(`<div class="mh"><h2>レア度別一括売却</h2><button class="btn sm" data-a="close">閉じる</button></div>
+ <p>対象部位　<b>${bulkSlot()}</b></p>
+ <p class="mut" style="font-size:14px">売却するレア度を選んでください。装備中・ロック中・レイドプリセット登録中の装備は除外します。</p>
+ <div style="display:grid;gap:8px">${groups.map((g,k)=>`<button class="btn" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:12px" data-a="bulkReview" data-k="${k}" data-inc="${+rare}" ${g.items.length?'':'disabled'}><b style="color:${RCOL[k]}">${RAR[k].n}</b><span>${fmt(g.items.length)}個　${coin(g.sum)}</span></button>`).join('')}</div>
+ ${special?`<p class="mut" style="font-size:14px">ミシック・限定装備は再入手できない場合があります。</p><button class="btn sm ${rare?'warn':''}" data-a="bulk" data-inc="${+!rare}" aria-pressed="${rare}">${rare?'☑':'☐'} ミシック・限定装備も含める（${special}個）</button>`:''}`)
+};
+A.bulkReview=({k,inc})=>{
+ const g=bulkGroups(inc==='1')[k];if(!g?.items?.length)return A.bulk();
+ const token=++bulkSeq;
+ bulkQuote={token,owner:S,slot:GF.slot,k,inc,items:g.items,sum:g.sum};
+ const rows=new Map();
+ for(const it of g.items){
+  const label=esc(it.name)+(it.plus?' +'+it.plus:'')+(it.rr?'（錬成済み）':'');
+  rows.set(label,(rows.get(label)||0)+1)
+ }
+ modal(`<div class="mh"><h2>一括売却の確認</h2><button class="btn sm" data-a="close">閉じる</button></div>
+ <p>${bulkSlot()}　<b style="color:${RCOL[k]}">${RAR[k].n}</b>　${fmt(g.items.length)}個</p>
+ <div class="card" style="max-height:30vh;overflow:auto">${[...rows].map(([name,n])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0"><span>${name}</span><b>×${n}</b></div>`).join('')}</div>
+ ${g.enh?`<p style="color:#ffd477">強化・錬成済みの装備が${g.enh}個含まれます。</p>`:''}
+ ${inc==='1'&&g.special?`<p style="color:#ff9090">ミシック・限定装備が${g.special}個含まれます。売却しても入手済みの記録は残り、再入手できない場合があります。</p>`:''}
+ <p>売却合計　<b>${coin(g.sum)}</b>　取り消し不可</p>
+ <div class="row"><button class="btn" data-a="bulk" data-inc="${inc}">戻る</button><button class="btn warn" data-a="bulkCommit" data-token="${token}">${fmt(g.items.length)}個を売却する</button></div>`)
+};
+A.bulkCommit=({token})=>{
+ const q=bulkQuote;if(!q||q.token!==+token||q.owner!==S)return;
+ bulkQuote=null;
+ const g=bulkGroups(q.inc==='1')[q.k];
+ if(q.slot!==GF.slot||q.sum!==g.sum||q.items.length!==g.items.length||g.items.some((v,i)=>v!==q.items[i])){
+  A.bulk();toast('売却対象が変わりました。もう一度確認してください');return
+ }
+ const sold=new Set(g.items);
+ S.items=S.items.filter(it=>!sold.has(it));S.coins+=g.sum;
+ save();closeM();render(true);toast(`${RAR[q.k].n} ${sold.size}個を売却 +${coin(g.sum)}`)
+};
+
 A.gpool=()=>gachaPool();
 let pullBusy=false;
 let abyssPending=null,abyssTimer=null,abyssLevel=3,abyssOpening=false;
@@ -9095,7 +9146,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
 <p>1〜8着に30・18・12・8・5・3・2・1pt。G3は3倍、G2は5倍、G1は10倍、GPは20倍です。同点はキャラ固有の固定順で決定。</p>
