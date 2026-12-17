@@ -1492,6 +1492,16 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .dbChoice strong,.dbPanel p b{color:#ffe080}
 .dbPanel article p{margin:7px 0 0;font-size:13px;color:#d6c6e0;line-height:1.45}
 @media(max-width:570px){.dbPanel article{display:grid;grid-template-columns:38% 1fr;column-gap:6px;padding:6px}.dbExpert{grid-row:1/3;flex-direction:column;text-align:center;gap:2px;margin:0;border:0}.dbExpert img{width:34px;height:34px}.dbExpert b,.dbChoice{font-size:12px}.dbPanel article p{grid-column:1/-1}}
+</style><style>img.dbBlack{filter:brightness(0) drop-shadow(0 0 1px #fbe4c2) !important}
+.dbRank{display:grid;grid-template-columns:3em 34px 1fr auto;align-items:center;gap:6px;border-bottom:1px solid #593b40;padding:5px 0;font-size:14px}
+.dbRank img{width:32px;height:32px}.dbRank b:last-child,.dbRank:nth-child(-n+4) b{color:var(--gold)}
+.dbLine{padding:10px 12px;margin:5px 0;background:#20121d;border-left:3px solid #b98748;line-height:1.5}
+.dbLine summary,.dbDetail summary{cursor:pointer;color:var(--gold)}
+.dbForm{grid-column:2/-1;font-size:13px;line-height:1.65;color:#ebd6bd;white-space:normal}
+.dbForm meter{width:68px;vertical-align:middle}.dbForm small{display:block;color:#e3b486;font-size:13px}
+.cz .mkr{padding-block:10px}.cz .rod small.dbPast{color:#f2d597;letter-spacing:0;font-size:12px}
+.cz .rcom{background:#1d1019;border:2px solid #b68b54;color:#fff3cb;line-height:1.5;text-align:center;font-weight:bold}
+@media(max-width:700px){.dbForm{grid-column:1/-1}.cz .mkr .rsp{display:block;grid-column:1;grid-row:2}.cz .mkr:not(.wkr) .dbForm{grid-column:2/-1;grid-row:2}.cz .mkr:not(.wkr) .rnm{grid-column:2;grid-row:1;overflow-wrap:anywhere}.cz .mkr:not(.wkr){grid-template-columns:auto minmax(0,1fr) auto auto}.cz .mkr .rsp img{width:28px;height:28px}}
 </style></head>
 <body>
 <style>
@@ -3537,7 +3547,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612172230'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612180430'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -5516,7 +5526,7 @@ function ebRewardModal(el,r,res){
 }
 A.r6see=d=>{closeM();go('units',d.id)};
 A.mile=d=>{const i=+d.i,[n,g]=MILESTONES[i];if(ownedCount()<n||S.codex.cl.includes(i))return;S.codex.cl.push(i);S.coins+=g;save();render(true);toast(`+${coin(g)}`)};
-A.events=()=>{if(!raidUnlocked()){modal(`<div class="mh"><h2 style="margin:0">イベント</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">現在公開中のイベントはありません。</p>`);return;}const now=Date.now(),day=new Date(now);day.setHours(0,0,0,0);const r=raidWindow(now);const fmt=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});const rows=Array.from({length:24},(_,i)=>{const d=new Date(day);d.setHours(i,0,0,0);const t=d.getTime(),w=raidWindow(t),live=now>=t&&now<w.deadline;return `<div class="event-slot${live?' live':''}"><b>${fmt(t)}～${fmt(w.deadline)}</b>${live?' <span>開催中</span>':''}<small>${esc(w.boss.title)}</small></div>`}).join('');modal(`<div class="mh"><h2 style="margin:0">イベント</h2><button class="btn sm" data-a="close">閉じる</button></div><h3>レイドボス開催スケジュール</h3><p>${day.toLocaleDateString('ja-JP')}・端末の現地時刻</p><p>${r.active?'開催中：'+esc(r.boss.title)+' ／ '+fmt(r.deadline)+'まで':'次回開催：'+fmt((r.slot+1)*3600000)}${DEV?' ／ 開発者モード：常時挑戦可能':''}</p><div class="event-grid">${rows}</div><p class="mut">毎時00分～30分開催。30分～次の00分は休止。</p><button class="btn sm" data-a="events">表示を更新</button>`)};
+A.events=()=>{if(!raidUnlocked()){modal(`<div class="mh"><h2 style="margin:0">イベント</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">レイドボスは未解放です。</p>${dbTabs("")}<p></p>`);return;}const now=Date.now(),day=new Date(now);day.setHours(0,0,0,0);const r=raidWindow(now);const fmt=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});const rows=Array.from({length:24},(_,i)=>{const d=new Date(day);d.setHours(i,0,0,0);const t=d.getTime(),w=raidWindow(t),live=now>=t&&now<w.deadline;return `<div class="event-slot${live?' live':''}"><b>${fmt(t)}～${fmt(w.deadline)}</b>${live?' <span>開催中</span>':''}<small>${esc(w.boss.title)}</small></div>`}).join('');modal(`<div class="mh"><h2 style="margin:0">イベント</h2><button class="btn sm" data-a="close">閉じる</button></div>${dbTabs("")}<h3>レイドボス開催スケジュール</h3><p>${day.toLocaleDateString('ja-JP')}・端末の現地時刻</p><p>${r.active?'開催中：'+esc(r.boss.title)+' ／ '+fmt(r.deadline)+'まで':'次回開催：'+fmt((r.slot+1)*3600000)}${DEV?' ／ 開発者モード：常時挑戦可能':''}</p><div class="event-grid">${rows}</div><p class="mut">毎時00分～30分開催。30分～次の00分は休止。</p><button class="btn sm" data-a="events">表示を更新</button>`)};
 A.settings=()=>modal(`<div class="mh"><h2 style="margin:0">設定</h2><button class="btn sm" data-a="close">閉じる</button></div>
   <h3 class="sec" style="margin-top:8px">バトル速度</h3><div class="row">${[1,2].map(v=>`<button class="btn sm ${S.set.speed===v?'pri':''}" data-a="spd" data-v="${v}">×${v}</button>`).join('')}</div>
   <h3 class="sec">ゲーム更新</h3><div class="row"><button class="btn sm" data-a="livecheck">更新確認</button><button class="btn sm" data-a="qolnotes">更新内容</button></div><p class="mut" style="font-size:13px">60秒ごとに更新を確認します。戦闘・演出中は適用できません。</p>
@@ -6068,11 +6078,11 @@ document.addEventListener('change',e=>{const k=e.target.dataset?.cz;if(!k)return
 let RKART=null;
 function rkArtURL(){if(RKART)return RKART;const cv=cvs(320,180),st={phase:'fly',t:14,m:rkM(14),parts:[]};rkDraw(cv.getContext('2d'),st);return RKART=cv.toDataURL()}
 function lobbyView(){
-  const st=S.casino.stats,net=st.ret-st.bet,c=raceCard(S.casino.race.no),h=S.casino.rk.hist;
+  const st=S.casino.stats,net=st.ret-st.bet,c=dbReady()?raceCard(dbLeague.next):dbCard(dbState(),Math.floor(Date.now()/DB_STEP)+1),h=S.casino.rk.hist;
   return `<div class="wrap cz"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:28px">カジノ</h2><span class="mut">使うのはゲーム内コインだけ</span></div>
   <div class="czg">
-   <button class="czc" data-a="cz" data-g="race"><div class="bg">${scene(c.venue,'derby')}</div><div class="czs">${c.runners.slice(0,4).map(r=>sprite(r.d)).join('')}</div>
-    <div class="czt"><b>アビス・ダービー</b><span>キャラクターが地下迷宮を駆ける競馬。全8券種・フォーメーション対応</span><span class="mut">次は第${c.no}レース・${RVEN[c.venue].n}・砂${c.dist.m}m・${c.n}頭立て・${c.dir==='L'?'左':'右'}回り</span></div></button>
+   <button class="czc" data-a="cz" data-g="race"><div class="bg">${scene(c.venue,'derby')}</div><div class="czs">${c.runners.slice(0,4).map(r=>dbSprite(dbMask(r.d,r.num))).join('')}</div>
+    <div class="czt"><b>アビス・ダービー</b><span>キャラクターが地下迷宮を駆ける競馬。全8券種・フォーメーション対応</span><span class="mut">日本時間・5分ごとに自動発走 ／ 水・日 22時はGP</span></div></button>
    <button class="czc" data-a="cz" data-g="rocket"><div class="bg"><img class="px bgimg" src="${rkArtURL()}" alt=""></div>
     <div class="czt"><b>ロケットクラッシュ</b><span>上がり続ける倍率。爆発する前に回収</span><span class="mut">${h.length?`直近の爆発 ×${h[0].toFixed(2)}`:'還元率97%・最大×10,000'}</span></div></button>
 <button class="czc" data-a="cz" data-g="roulette"><div class="pxart" aria-hidden="true" style="background-position:0% 80%"></div><div class="czt"><b>ルーレット</b><span>共通テーブル・20秒ベット</span></div></button><button class="czc" data-a="cz" data-g="blackjack"><div class="pxart" aria-hidden="true" style="background-position:100% 80%"></div><div class="czt"><b>オンラインブラックジャック</b><span>♠ ♥ ♦ ♣　共通テーブル・10秒ベット</span></div></button>
@@ -6155,21 +6165,120 @@ function derbyPanel(c,order){
  return `<section class="dbTips"><h3>予想家の印　<small>◎ 本命　○ 対抗</small></h3><div class="dbPanel">${tips.map(({expert,a,b,reason,label})=>`<article style="--accent:${EL[expert.el]?.c||'#ffd885'}"><div class="dbExpert">${sprite(expert)}<div><small>${label}</small><b>${esc(expert.name)}</b></div></div>${row('◎',a)}${row('○',b)}<p>${order?(order[0]===a.i?'<b>本命が1着！</b>':order[0]===b.i?'<b>対抗が1着！</b>':'本命は'+(order.indexOf(a.i)+1)+'着'):esc(reason)}</p></article>`).join('')}</div></section>`;
 }
 
-function raceCard(no){
-  RZ??=derbyStats();
-  const R=mulberry(hash('race'+no)),pool=raceOwned(),n=Math.min(pool.length,pick([10,11,12,12,13,14,14,15,16,16,16],R)),runners=[];
-  for(let i=0;i<n;i++){const d=pool.splice(Math.floor(R()*pool.length),1)[0],c=R(),cond=c<.1?0:c<.32?1:c<.72?2:c<.92?3:4;runners.push({d,i,num:i+1,cond,...RZ[d.id]})}
+const DB_STEP=300000, DB_RUN=30000, DB_FIRST=Date.parse('2026-12-18T00:00:00+09:00')/DB_STEP;
+const dbDate=n=>new Date(n*DB_STEP+32400000),dbTime=n=>dbDate(n).toISOString().slice(11,16),
+ dbDay=n=>Math.floor((n+108)/288),dbWeek=n=>Math.floor((dbDay(n)+3)/7);
+function dbGrade(n){
+ const d=dbDate(n),h=d.getUTCHours();
+ if(d.getUTCMinutes())return '通常';
+ if(h===22&&[0,3].includes(d.getUTCDay()))return 'GP';
+ return ({3:'G3',9:'G3',12:'G2',15:'G3',18:'G2',21:'G1'})[h]||'通常';
+}
+const dbPoints=(g,i)=>[30,18,12,8,5,3,2,1][i]*({通常:1,G3:3,G2:5,G1:10,GP:20})[g]||0;
+const dbAll=()=>[...POOL,...POOL6];
+function dbState(){return {next:DB_FIRST,days:{},weeks:{},wins:{},past:{},last:{},load:{},grades:[]}}
+function dbReset(l,n){
+ if(l.day!==dbDay(n)){l.day=dbDay(n);l.days={}}
+ if(l.week!==dbWeek(n)){l.week=dbWeek(n);l.weeks={};l.grades=[]}
+}
+function dbRank(points){
+ return dbAll().sort((a,b)=>(points[b.id]||0)-(points[a.id]||0)||hash(a.id)-hash(b.id))
+}
+function dbCard(l,no){
+ RZ??=derbyStats();
+ const R=mulberry(hash('race'+no)),g=dbGrade(no),daily=l.day===dbDay(no)?l.days:{},weekly=l.week===dbWeek(no)?l.weeks:{};
+ const ranked=dbRank(g==='GP'?weekly:daily),n=Math.min(ranked.length,g==='通常'?pick([10,12,14,16],R):({G3:16,G2:14,G1:12,GP:10})[g]);
+ const pool=g==='通常'?ranked.filter((d,i)=>{
+  if(l.last[d.id]!==no-1)return true;
+  return i>=9&&i<=18?R()<.28:i>18&&R()<.035;
+ }):ranked.slice(0,n);
+ if(pool.length<n)pool.push(...ranked.filter(d=>!pool.includes(d)));
+ const runners=[];
+ for(let i=0;i<n;i++){
+  const d=pool.splice(Math.floor(R()*pool.length),1)[0],id=d.id,c=R(),cond=c<.1?0:c<.32?1:c<.72?2:c<.92?3:4;
+  const gap=no-(l.last[id]??-100),fat=Math.max(0,(l.load[id]||0)-10*(gap-1)),train=Math.floor(R()*5);
+  const rest=g==='通常'&&fat>=20&&R()<.45,attack=!rest&&(g!=='通常'||gap===1||R()<.15);
+  const note=rest?'次走へ疲れを取りたい。今日は無理をさせません。':gap===1?(g==='通常'?'連闘でもポイントを積みたい。勝負です！':'連闘ですが、この大一番に懸けます。'):attack?'勝負仕上げ。最後まで出し切ります！':train<2?'追い切りの動きが重い。展開に期待します。':train>2?'反応は上々。いい脚を使えそうです。':'いつもの走りで、流れに乗りたいですね。';
+  runners.push({d,i,num:i+1,cond,...RZ[id],train,fat,rest,attack,note,past:l.past[id]||[],wins:l.wins[id]||0,
+    form:(train-2)*.003-fat*.00024+(rest?-.009:attack?.004:0)});
+ }
   const dbl=Math.max(0,n-8);let k=0;for(let w=1;w<=8&&k<n;w++){const m=w>8-dbl?2:1;for(let j=0;j<m&&k<n;j++)runners[k++].waku=w} // 頭数が8を超えたら外の枠から2頭ずつ
   const dist=pick(DIST,R),ground=GROUND[R()<.62?0:R()<.6?1:2],venue=pick(ELS,R),dir=R()<.5?'L':'R';
   const card={no,n,dist,ground,venue,dir,runners},nige=runners.filter(r=>r.sty==='nige').length;
   card.pace=nige>=4||(nige>=3&&n<=12)?'high':nige<=1?'slow':'mid';
-  card.tips=derbyTips(card,pool);
-  return card;
+ return {...card,g};
 }
+function dbApply(l,c,o){
+ const rows=o.map((i,k)=>{
+  const r=c.runners[i],id=r.d.id,pt=dbPoints(c.g,k);
+  l.days[id]=(l.days[id]||0)+pt;l.weeks[id]=(l.weeks[id]||0)+pt;
+  if(!k&&c.g==='GP')l.wins[id]=(l.wins[id]||0)+1;
+  l.past[id]=[k+1,...r.past].slice(0,5);l.last[id]=c.no;
+  l.load[id]=clamp(r.fat+(r.rest?-8:r.attack?44:32),0,100);
+  return {id,num:i+1,pt}
+ });
+ if(c.g!=='通常')l.grades.push({no:c.no,rows});
+ l.next=c.no+1;
+}
+function dbMask(d,num){return S.units[d.id]?d:{...d,name:String(num),masked:true}}
+function raceCard(no){
+ const c=dbCard(dbLeague,no);
+ c.runners.forEach(r=>r.d=dbMask(r.d,r.num));
+ c.tips=derbyTips(c,raceOwned());return c
+}
+const dbSprite=d=>sprite(d,d.masked?'dbBlack':'');
+let dbLeague=dbState(),dbAnchor=0,dbError='',dbBusy=false,dbRetry=0,dbMode=null,dbDraw={},dbUntil=0;
+const dbNow=()=>DEV?Date.now():dbAnchor?dbAnchor+performance.now():0;
+const dbSlot=()=>Math.floor(dbNow()/DB_STEP),dbLive=()=>dbNow()%DB_STEP<DB_RUN;
+function dbSim(c,rec){return raceSim(c,mulberry(DEV?hash('test'+c.no):dbDraw[c.no]),rec)}
+function dbReady(){return dbMode===DEV&&dbNow()>=DB_FIRST*DB_STEP&&dbUntil>=dbSlot()&&dbLeague.next===(dbSlot()+(dbLive()?0:1))}
+function dbSyncUI(){
+ if(TAB==='casino'&&SUB==='race'&&casinoOpen())render(true);
+ if($('#dbAgenda')&&!$('#modal').hidden)A.dbagenda({k:$('#dbAgenda').dataset.k});
+}
+async function dbSync(){
+ if(dbBusy||(!DEV&&(!cloudReady||cloudSigningOut))||performance.now()<dbRetry)return;
+ dbBusy=true;const mode=DEV;
+ try{
+ if(dbMode!==mode){
+  dbMode=mode;dbLeague=dbState();dbAnchor=0;dbDraw={};dbUntil=DB_FIRST-1;
+  RACE=null;
+  if(!mode)try{const v=JSON.parse(localStorage.getItem('derby.league.1'));if(v?.next>=DB_FIRST&&v.next%288===180)dbLeague=v}catch{}
+ }
+ const pending=S.casino.race.ticket;
+ if(!mode&&(!dbAnchor||dbUntil<dbSlot()||(pending&&pending.no<=dbSlot()&&dbDraw[pending.no]==null))){
+  const client=await cloudClient();
+  let start=Math.min(dbLeague.next,pending?.no||Infinity);
+  do{
+   const {data,error}=await client.rpc('abyss_derby_clock',{p_from:start});
+   if(error||!data)throw Error('時刻を取得できません。通信と derby0430.sql の適用を確認してください。');
+   if(mode!==DEV)return;
+   dbAnchor=data.ms-performance.now();
+   data.draws.forEach((x,i)=>dbDraw[data.first+i]=parseInt(x,16));
+   start=data.first+data.draws.length;dbUntil=start-1;
+   if(!data.draws.length)break;
+  }while(dbUntil<dbSlot());
+ }else if(mode)dbUntil=dbSlot();
+ dbError='';
+ if(dbSlot()<DB_FIRST){throw Error('開催は12月18日 0時からです。')}
+ const l=dbLeague;
+ if(l.next>dbUntil+1){localStorage.removeItem('derby.league.1');dbMode=null;return}
+ for(;l.next<=dbUntil&&dbNow()>=l.next*DB_STEP+DB_RUN;){
+  dbReset(l,l.next);const c=dbCard(l,l.next);
+  dbApply(l,c,dbSim(c,false).order);
+  if(l.next%288===180&&!mode)try{localStorage.setItem('derby.league.1',JSON.stringify(l))}catch{}
+  if(l.next%100===0){await new Promise(r=>setTimeout(r,0));if(mode!==DEV)return}
+ }
+ dbReset(l,dbSlot());dbSettle();
+ }catch(e){dbError=e.message;dbRetry=performance.now()+8000}
+ finally{dbBusy=false;dbSyncUI()}
+}
+
 const PACE={high:'ハイペース予想（逃げ・先行が苦しい）',mid:'平均ペース予想',slow:'スローペース予想（前の馬が粘りやすい）'};
 
 // 1レースを模擬する。rec=true なら1秒ごとの位置を記録（演出用）。blk＝前が壁になった地点（差し・追込のみ）
 function raceSim(card,R,rec){
+  const burst=R(),front=burst<.065?Math.floor(R()*card.n):-1,surge=burst>=.065&&burst<.13?Math.floor(R()*card.n):-1,fade=R()<.70;
   const D=card.dist.m,N=card.n,dt=RACE_DT,need=D/400*card.ground.k,PF=PACE_F[card.pace];
   const pos=new Float64Array(N),fin=new Float64Array(N),nz=new Float64Array(N),luck=[],kick=[],late=[],blk=[],traj=rec?[]:null;
   for(let i=0;i<N;i++){const r=card.runners[i];luck[i]=gauss(R)*.008;kick[i]=gauss(R)*.02;late[i]=R()<.05?1+R()*1.5:0;
@@ -6185,6 +6294,9 @@ function raceSim(card,R,rec){
       const def=need-(1+.15*r.t);if(def>0&&p>.5)v-=def*.03*Math.min(1,(p-.5)/.5);  // スタミナ切れ
       if(blk[i]>0&&p>blk[i]&&p<blk[i]+.06)v-=.05;                                // 前が壁
       if(t<=late[i])v*=.4;                                                         // 出遅れ
+      v+=r.form||0;
+      if(i===front)v+=p<.48?.108:p<.66?.018:fade?-.205:-.095;
+      if(i===surge)v+=p<.63?-.047:.139;
       v*=RACE_V;
       nz[i]+=-.3*nz[i]+gauss(R)*.004;
       const np=pos[i]+v*dt;
@@ -6193,7 +6305,7 @@ function raceSim(card,R,rec){
     if(rec)traj.push(Float32Array.from(pos));
   }
   const order=[...Array(N).keys()].sort((a,b)=>fin[a]-fin[b]);
-  return {order,fin:[...fin],traj,dt,late,blk};
+  return {order,fin:[...fin],traj,dt,late,blk,front,surge};
 }
 
 // ---------------- 券種 ----------------
@@ -6302,12 +6414,95 @@ const raceS0=card=>CRS.F-card.dist.m; // スタート地点（コース上の位
 
 // ---------------- 画面 ----------------
 let RACE=null,RACE_SPD=1,RACE_RAF=0;
-function raceGet(){
-  const no=S.casino.race.no;
-  if(!RACE||(RACE.phase==='card'&&RACE.no!==no)){const card=raceCard(no);RACE={no,card,odds:null,prog:0,bets:[],t:'win',m:'norm',cols:[[],[],[]],multi:false,phase:'card'}}
-  if(!RACE.odds&&!RACE.loading)raceOddsAsync(RACE);
-  return RACE;
+const dbOdds=raceOddsSync;
+function dbResult(c,odds,ticket,rec){
+ const res=dbSim(c,rec),o=res.order;
+ res.tix=(ticket?.bets||[]).map(b=>{
+  const keys=combos(b.t,b.m,b.cols,b.multi,c),hits=hitKeys(b.t,o,c);
+  return {...b,keys,pay:hits.reduce((s,k)=>s+(keys.includes(k)?Math.floor(b.amt*odds[b.t][k]):0),0)}
+ });
+ res.stake=ticket?.stake||0;res.pay=res.tix.reduce((s,b)=>s+b.pay,0);res.photo=res.fin[o[1]]-res.fin[o[0]]<.05;return res
 }
+function dbSettle(){
+ const a=S.casino.race,t=a.ticket;
+ if(!t||t.no>=dbLeague.next||(!DEV&&dbDraw[t.no]==null)||raidBench||cloudSigningOut||(!DEV&&!cloudReady))return;
+ const c=t.card,res=dbResult(c,dbOdds(c),t,false);
+ delete a.ticket;a.receipt={no:t.no,stake:t.stake,pay:res.pay,order:res.order.map(i=>i+1)};
+ S.coins+=res.pay;czRecord(t.stake,res.pay);S.casino.stats.races++;save();renderCur();
+ toast('ダービー確定　払戻 '+fmt(res.pay)+' コイン')
+}
+function raceGet(){
+ const no=dbLeague.next;
+ if(!RACE||RACE.owner!==S||RACE.card.runners.some(r=>!!r.d.masked===!!S.units[r.d.id])||RACE.no!==no&&!(RACE.phase==='result'&&RACE.no===dbSlot())){
+  const card=raceCard(no);RACE={owner:S,no,card,odds:null,prog:0,bets:[],t:'win',m:'norm',cols:[[],[],[]],multi:false,phase:'card'}
+ }
+ const R=RACE;
+ if(dbLive()&&R.phase==='card'&&R.no===dbSlot()&&dbReady()){
+  R.odds??=dbOdds(R.card);R.res=dbResult(R.card,R.odds,S.casino.race.ticket?.no===no?S.casino.race.ticket:null,true);R.phase='run';
+ }
+ if(!R.odds&&!R.loading)raceOddsAsync(R);
+ return R
+}
+A.rgo=()=>{
+ const R=RACE,a=S.casino.race;
+ if(a.ticket||!R?.odds||R.phase!=='card'||R.owner!==S||!dbReady()||R.no!==dbSlot()+1||dbNow()>=R.no*DB_STEP)return toast('受付を終了しました');
+ const stake=R.bets.reduce((s,b)=>s+ticketCost(b),0);
+ if(!stake||stake>S.coins)return toast('馬券と所持コインを確認してください');
+ const {tips,...card}=R.card;
+ a.ticket={no:R.no,stake,bets:R.bets.map(({keys,...b})=>b),card:{...card,runners:card.runners.map(r=>({...r,d:{el:r.d.el}}))}};
+ S.coins-=stake;save();render(true);toast('馬券を確定しました')
+};
+A.rnext=()=>{RACE=null;render()};
+function raceFinish(R){cancelAnimationFrame(RACE_RAF);R.phase='result';R.hold=0;render()}
+function raceLeave(){cancelAnimationFrame(RACE_RAF);if(RACE?.phase==='run')RACE=null}
+const dbCountdown=no=>{const t=Math.max(0,Math.ceil((no*DB_STEP-dbNow())/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+setInterval(()=>{
+ if(!S?.casino||raidBench||(!DEV&&(!cloudReady||cloudSigningOut)))return;
+ const on=TAB==='casino'&&SUB==='race'&&casinoOpen(),agenda=$('#dbAgenda')&&!$('#modal').hidden;
+ if(!on&&!agenda&&!S.casino.race.ticket)return;
+ if(!dbReady()||S.casino.race.ticket?.no<dbLeague.next){dbSync();return}
+ if(on&&!RACE&&!dbBusy){render();return}
+ if(on&&RACE){
+  if(dbLive()&&RACE.phase!=='run'||!dbLive()&&RACE.phase==='card'&&RACE.no!==dbLeague.next)render();
+  else if(!dbLive()&&RACE.phase==='run')raceFinish(RACE);
+ }
+ document.querySelectorAll('[data-dbclock]').forEach(e=>e.textContent=dbCountdown(+e.dataset.dbclock))
+},500);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&!DEV&&cloudReady){dbAnchor=0;dbRetry=0;if(S?.casino?.race?.ticket||TAB==='casino'&&SUB==='race')dbSync()}
+});
+const dbTabs=k=>'<div class="row" style="margin:12px 0">'+[['cal','アビスダービー'],['day','日間ポイント'],['week','週間ポイント']].map(([id,title])=>`<button class="btn sm ${k===id?'pri':''}" data-a="dbagenda" data-k="${id}">${title}</button>`).join('')+'</div>';
+const dbWait=()=>`<section class="card">${esc(dbError||'発走時刻とレース結果を同期中…')}</section>`;
+function dbRanks(k){
+ const pts=k==='day'?dbLeague.days:dbLeague.weeks;
+ return `<p class="mut">${k==='day'?'毎日0時更新 ／ G1 上位12体・G2 14体・G3 16体':'月曜0時更新 ／ GP 上位10体'}（日本時間）</p>`+dbRank(pts).map((d,i)=>
+ `<div class="dbRank"><b>${i+1}</b>${dbSprite(dbMask(d,i+1))}<span>${S.units[d.id]?esc(d.name):'未所持'} ${dbLeague.wins[d.id]?'🏆×'+dbLeague.wins[d.id]:''}</span><b>${fmt(pts[d.id]||0)} pt</b></div>`).join('')
+}
+function dbCalendar(){
+ const mon=(dbWeek(dbSlot())*7-3)*288-108,next=dbSlot()+1;
+ let html=`<section class="card">次走　<b style="color:var(--gold)">${dbTime(next)}　${dbGrade(next)}</b>　あと <b data-dbclock="${next}">${dbCountdown(next)}</b>
+ <p class="mut">日本時間・毎時00分から55分まで5分ごとに発走。下記以外は通常戦。確定した重賞を押すと全着順を確認できます。</p></section>`;
+ for(let i=0;i<7;i++){
+  const n=mon+i*288,d=dbDate(n);
+  html+=`<h3 class="sec">${d.getUTCMonth()+1}/${d.getUTCDate()}（${'月火水木金土日'[i]}）${dbDay(n)===dbDay(dbSlot())?'　今日':''}</h3>`;
+  for(const h of [3,9,12,15,18,21,22]){
+   const no=n+h*12,g=dbGrade(no);if(g==='通常')continue;
+   const a=dbLeague.grades.find(v=>v.no===no),label=`<b style="color:${g==='GP'?'#ffcf54':g==='G1'?'#ff9090':'#86dace'}">${dbTime(no)}　${g}</b>`;
+   html+=a?`<details class="dbLine"><summary>${label}　確定　1着 ${a.rows[0].num}番</summary>${a.rows.map(({id,num,pt},j)=>`<div class="dbRank"><b>${j+1}着</b>${dbSprite(dbMask(DEFS[id],num))}<span>${num}番　${esc(dbMask(DEFS[id],num).name)}</span><b>+${pt} pt</b></div>`).join('')}</details>`:`<div class="dbLine">${label}　${no<DB_FIRST?'開催前':no===dbSlot()?'レース中':'発走予定'}</div>`;
+  }
+ }
+ return html
+}
+A.dbagenda=({k='cal'}={})=>{
+ modal(`<div id="dbAgenda" data-k="${k}"><div class="mh"><h2>イベント</h2><button class="btn sm" data-a="close">閉じる</button></div><button class="btn sm" data-a="events">レイドボス</button>${dbTabs(k)}${!dbReady()?dbWait():k==='cal'?dbCalendar():dbRanks(k)}</div>`,true);
+ if(!dbReady())dbSync()
+};
+function dbInfo(R){
+ const t=S.casino.race.receipt;
+ return dbTabs('')+`<div class="dbLine">発走まで <b style="color:var(--gold)" data-dbclock="${R.no}">${dbCountdown(R.no)}</b>　日本時間・5分間隔　馬券確定後は自動精算
+ ${t?`<p>前回購入分　${dbDate(t.no).toISOString().slice(5,10)} ${dbTime(t.no)}　上位 ${t.order.slice(0,3).join(' → ')}番　払戻 ${coin(t.pay)}　収支 ${t.pay>=t.stake?'+':''}${fmt(t.pay-t.stake)}</p>`:''}</div>`
+}
+
 function raceOddsAsync(R){
   R.loading=true;const a=oddsAcc(R.card);
   const step=()=>{if(RACE!==R)return;oddsRun(a,R.card,160);R.prog=a.N/ODDS_N;const b=$('#oddsbar');if(b)b.style.width=`${R.prog*100}%`;
@@ -6331,14 +6526,17 @@ function oddsRange(R,b){const v=b.keys.map(k=>oddsOf(R,b.t,k));if(!v.length)retu
 const fmtO=v=>v>=1000?fmt(Math.floor(v)):v.toFixed(1);
 function raceHead(R,compact){
   const c=R.card;
-  return `<div class="czh"><button class="btn sm" data-a="cz">← カジノ</button><div><h2>アビス・ダービー <span class="mut">第${R.no}レース</span></h2>
+  return `<div class="czh"><button class="btn sm" data-a="cz">← カジノ</button><div><h2>アビス・ダービー <span class="mut">${dbTime(c.no)} 発走　${c.g}・第${c.no-dbDay(c.no)*288+109}R</span></h2>
    <p class="rinf"><span class="tag">${RVEN[c.venue].n}・砂${c.dist.m}m（${c.dist.n}）</span><span class="tag">${c.dir==='L'?'左回り':'右回り'}</span><span class="tag">${c.n}頭立て</span><span class="tag">コース：${c.ground.n}</span><span class="tag">${elChip(c.venue)} ${EL[c.venue].n}属性のダンジョン</span>${compact?'':`<span class="tag">${PACE[c.pace]}</span>`}</p></div></div>`;
 }
 function raceView(){
+  if(!dbReady()){if(!dbBusy)queueMicrotask(dbSync);return '<div class="wrap cz"><button class="btn sm" data-a="cz">← カジノ</button>'+dbWait()+'</div>'}
+  if(RACE?.phase==='run'&&!dbLive())RACE.phase='result';
   const R=raceGet();
+  if(R.phase==='run')requestAnimationFrame(()=>{if(RACE===R&&R.phase==='run'&&$('#rcv')){cancelAnimationFrame(RACE_RAF);raceAnim(R)}});
   if(R.phase==='run')return `<div class="wrap cz">${raceHead(R,1)}${raceRunHTML(R)}</div>`;
   if(R.phase==='result')return `<div class="wrap cz">${raceHead(R,1)}${raceResult(R)}</div>`;
-  return `<div class="wrap cz">${raceHead(R)}${derbyPanel(R.card)}<div class="rgrid"><div>${markCard(R)}</div><div>${slipHTML(R)}</div></div></div>`;
+  return `<div class="wrap cz">${raceHead(R)}${dbInfo(R)}${derbyPanel(R.card)}<div class="rgrid"><div>${markCard(R)}</div><div>${slipHTML(R)}</div></div></div>`;
 }
 // マークカード（券種・方式・列ごとの選択）
 function markCard(R){
@@ -6347,12 +6545,12 @@ function markCard(R){
   const units=wk?Object.keys(wakN(c)).map(Number):c.runners.map(r=>r.i);
   const mark=(ci)=>cols.length===1?'✓':R.m==='nag'?(ci?'相':'軸'):String(ci+1);
   const btns=u=>cols.map((col,ci)=>{const on=R.cols[ci].includes(u);return `<button class="mkc ${on?'on':''}" data-a="mk" data-c="${ci}" data-u="${u}" aria-pressed="${on}" aria-label="${col.n} ${u+(wk?0:1)}番">${on?mark(ci):''}</button>`}).join('');
-  const head=`<div class="mkh"><span>${wk?'枠':'馬番・馬名'}</span><span class="mkhr">${O&&!wk?(R.t==='plc'?'複勝':'単勝'):''}</span><span class="mkcs">${cols.map((col,ci)=>`<button class="mka" data-a="mkall" data-c="${ci}" ${col.max===1?'disabled':''} title="${col.max===1?'':'この列をすべて選ぶ／外す'}">${col.n}</button>`).join('')}</span></div>`;
+  const head=`<div class="mkh"><span>${wk?'枠':'馬番・馬名 ／ オッズ下は直近5走（左が前走）'}</span><span class="mkhr">${O&&!wk?(R.t==='plc'?'複勝':'単勝'):''}</span><span class="mkcs">${cols.map((col,ci)=>`<button class="mka" data-a="mkall" data-c="${ci}" ${col.max===1?'disabled':''} title="${col.max===1?'':'この列をすべて選ぶ／外す'}">${col.n}</button>`).join('')}</span></div>`;
   const rows=wk?units.map(w=>{const hs=c.runners.filter(r=>r.waku===w);return `<div class="mkr wkr">${wkTag(w)}<span class="rnm">${hs.map(r=>`${hn(r)} ${r.d.name}`).join('<br>')}</span><span class="mkcs">${btns(w)}</span></div>`}).join('')
    :c.runners.map(r=>{const cd=COND[r.cond],od=O?(R.t==='plc'?O.plc[r.i]:O.win[r.i]):null;
-    return `<div class="mkr">${hn(r)}<span class="rsp">${sprite(r.d)}</span><span class="rnm"><b>${r.d.name}</b> ${elChip(r.d.el)} ${stars(r.d.rar)}<br>
+    return `<div class="mkr">${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><span class="rnm"><b>${r.d.name}</b> ${elChip(r.d.el)} ${stars(r.d.rar)} <small style="color:var(--gold)">GP ${r.wins}勝</small><br>
      <span class="rmeta"><span class="sty s-${r.sty}">${STY[r.sty]}</span><span style="color:${cd.c}">${cd.a}${cd.n}</span><span>速さ<b>${grade(r.s)}</b> 持久<b>${grade(r.t)}</b> 末脚<b>${grade(r.p)}</b></span></span></span>
-     <span class="rod">${od!=null?`<b>${fmtO(od)}</b><small>${O.rank[r.i]}番人気</small>`:'<small>集計中</small>'}</span><span class="mkcs">${btns(r.i)}</span></div>`}).join('');
+     <span class="rod">${od!=null?`<b>${fmtO(od)}</b><small>${O.rank[r.i]}番人気</small>`:'<small>集計中</small>'}<small class="dbPast" title="前走から順に5走の着順">${Array.from({length:5},(_,i)=>r.past[i]||'–').join('·')}</small></span><span class="mkcs">${btns(r.i)}</span><div class="dbForm">調教 <b>${['微妙','やや重い','普通','良好','絶好'][r.train]}</b>　疲労 <meter min="0" max="100" low="30" high="65" optimum="0" value="${r.fat}"></meter> ${r.fat}%<small>陣営「${r.note}」</small></div></div>`}).join('');
   return `<div class="bty">${BTK.map(t=>`<button class="${R.t===t?'on':''}" data-a="rtype" data-k="${t}">${BTY[t].n}</button>`).join('')}</div>
    <div class="row" style="margin:8px 0 4px;gap:6px">${meths.map(m=>`<button class="btn sm ${R.m===m?'pri':''}" data-a="rmeth" data-k="${m}">${METH[m]}</button>`).join('')}
     ${R.m==='nag'&&ord?`<label class="ck"><input type="checkbox" data-cz="rmulti" ${R.multi?'checked':''}> マルチ（軸が何着でも）</label>`:''}<button class="btn sm" data-a="mkclr" style="margin-left:auto">選択をクリア</button></div>
@@ -6366,6 +6564,8 @@ function methDesc(R){
 }
 function curKeys(R){return R.odds?combos(R.t,R.m,R.cols.slice(0,colsOf(R.t,R.m).length),R.multi,R.card):[]}
 function slipHTML(R){
+ const t=S.casino.race.ticket;
+ if(t)return `<div class="card slip"><h3>購入確定　${coin(t.stake)}</h3>${t.bets.map(b=>`<p>${BTY[b.t].n}　${ticketLabel(R,{...b,keys:combos(b.t,b.m,b.cols,b.multi,R.card)})}　各${coin(b.amt)}</p>`).join('')}<p class="mut">発走時に自動で観戦できます。別画面でも精算されます。</p></div>`;
   if(!R.odds)return `<div class="card slip"><h3>オッズ集計中…</h3><p class="mut" style="font-size:14px">このレースを${fmt(ODDS_N)}回走らせて、全券種のオッズを計算しています。</p><div class="bar"><i id="oddsbar" style="width:${R.prog*100}%"></i></div></div>`;
   const keys=curKeys(R),amt=S.casino.amt,cost=keys.length*amt,tot=R.bets.reduce((a,b)=>a+ticketCost(b),0);
   const pv=keys.map(k=>[k,oddsOf(R,R.t,k)]).sort((a,b)=>a[1]-b[1]),show=pv.slice(0,30);
@@ -6377,7 +6577,7 @@ function slipHTML(R){
    <button class="btn" data-a="radd" ${keys.length&&keys.length<=4000&&R.bets.length<30?'':'disabled'} style="width:100%">${keys.length>4000?'点数が多すぎます（4,000点まで）':`この馬券を追加（${keys.length}点・${coin(cost)}）`}</button>
    <div class="blist">${R.bets.length?R.bets.map((x,k)=>`<div class="bi"><span class="bt2">${BTY[x.t].n}</span><span class="bl">${x.m!=='norm'&&BTY[x.t].k>1?METH[x.m]+' ':''}${ticketLabel(R,x)}<small> ${x.keys.length}点×${fmt(x.amt)} ${oddsRange(R,x)}</small></span><span>${fmt(ticketCost(x))}</span><button class="btn sm" data-a="rdel" data-k="${k}" aria-label="取り消す">✕</button></div>`).join(''):'<p class="mut" style="margin:0;font-size:14px">まだ馬券がありません</p>'}</div>
    <div class="row" style="justify-content:space-between;margin:10px 0 6px"><span>合計 <b>${coin(tot)}</b></span><span class="mut">所持 ${coin(S.coins)}</span></div>
-   <button class="btn pri big" data-a="rgo" ${S.coins<tot?'disabled':''} style="width:100%">${R.bets.length?'出走！':'賭けずに観戦する'}</button></div>`;
+   <button class="btn pri big" data-a="rgo" ${!tot||S.coins<tot?'disabled':''} style="width:100%">馬券を確定する</button></div>`;
 }
 // レース中の画面
 function raceRunHTML(R){
@@ -6385,7 +6585,7 @@ function raceRunHTML(R){
    <div class="rcvw"><canvas id="rcv" class="px"></canvas><div class="rtags" id="rtags" aria-hidden="true"></div><div class="rslow" id="rslow" hidden>SLOW</div><div class="rphoto" id="rphoto" hidden>写真判定</div></div>
    <div class="tinfo"><span id="trem">スタート前</span><span id="tseg"></span><span id="ttime">0:00.0</span></div></div>
    <div class="rcom" id="rcom" aria-live="polite">各キャラ、ゲートに入りました</div>
-   <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" data-a="rfast" id="rfast">${RACE_SPD>1?'通常の速さ':'早送り ×3'}</button><button class="btn" data-a="rskip">結果へ</button></div>
+
    ${R.res.tix.length?`<div class="card myb"><h3>あなたの馬券</h3><div id="mybets">${myBetsHTML(R,null)}</div></div>`:''}`;
 }
 function myBetsHTML(R,order){
@@ -6400,8 +6600,8 @@ function raceResult(R){
   const payRow=t=>{const ks=hitKeys(t,o,c);return `<div class="prow"><span class="bt2">${BTY[t].n}</span><span class="pk">${ks.map(k=>`<span><b>${keyLabel(t,k)}</b> ×${fmtO(oddsOf(R,t,k))}<small>${R.odds.rank&&BTY[t].k>1?'':''}</small></span>`).join('')}</span></div>`};
   const mine=res.tix.length?`<div class="blist">${res.tix.map(b=>`<div class="bi ${b.pay?'hit':''}"><span class="bt2">${BTY[b.t].n}</span><span class="bl">${b.m!=='norm'&&BTY[b.t].k>1?METH[b.m]+' ':''}${ticketLabel(R,b)}<small> ${b.keys.length}点</small></span><span>${fmt(ticketCost(b))}</span><b>${b.pay?`的中 +${fmt(b.pay)}`:'はずれ'}</b></div>`).join('')}</div>
    <p class="rsum">賭け金 ${coin(res.stake)} → 払い戻し <b>${coin(res.pay)}</b>（<span class="${net>=0?'up':'dn2'}">${net>=0?'+':''}${fmt(net)}</span>）</p>`:'<p class="mut">今回は観戦のみ</p>';
-  return `<div class="rwin"><div class="bg">${scene(c.venue,'goal'+R.no)}</div><div class="rws">${sprite(w.d)}</div><div class="rwt"><p class="mut">1着　タイム ${tfmt(res.fin[o[0]])}${res.photo?'　写真判定':''}</p><b>${hn(w)} ${w.d.name}</b><p>${R.odds.rank[o[0]]}番人気・単勝 ×${fmtO(R.odds.win[o[0]])}</p>${res.stake?`<p class="rwn ${res.pay?'hit':''}">${res.pay?`的中！ 払い戻し ${coin(res.pay)}`:'はずれ…'}（収支 ${net>=0?'+':''}${fmt(net)}）</p>`:''}</div></div>
-  ${derbyPanel(c,o)}<div class="rgrid res"><div class="card"><h3>着順</h3><ol class="ord">${o.map((i,k)=>{const r=c.runners[i];return `<li class="${k<3?'p'+(k+1):''}"><span class="ok">${k+1}</span>${hn(r)}<span class="rsp">${sprite(r.d)}</span><b>${r.d.name}</b><span class="mut">${R.odds.rank[i]}番人気</span><span class="tm">${k?margin(res.fin[i]-res.fin[o[k-1]]):tfmt(res.fin[i])}</span></li>`}).join('')}</ol></div>
+  return `<div class="rwin"><div class="bg">${scene(c.venue,'goal'+R.no)}</div><div class="rws">${dbSprite(w.d)}</div><div class="rwt"><p class="mut">1着　タイム ${tfmt(res.fin[o[0]])}${res.photo?'　写真判定':''}</p><b>${hn(w)} ${w.d.name}</b><p>${R.odds.rank[o[0]]}番人気・単勝 ×${fmtO(R.odds.win[o[0]])}</p>${res.stake?`<p class="rwn ${res.pay?'hit':''}">${res.pay?`的中！ 払い戻し ${coin(res.pay)}`:'はずれ…'}（収支 ${net>=0?'+':''}${fmt(net)}）</p>`:''}</div></div>
+  ${derbyPanel(c,o)}<div class="rgrid res"><div class="card"><h3>着順</h3><ol class="ord">${o.map((i,k)=>{const r=c.runners[i];return `<li class="${k<3?'p'+(k+1):''}"><span class="ok">${k+1}</span>${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><b>${r.d.name}</b><span class="mut">${R.odds.rank[i]}番人気</span><span class="tm">${k?margin(res.fin[i]-res.fin[o[k-1]]):tfmt(res.fin[i])}</span></li>`}).join('')}</ol></div>
    <div class="card"><h3>払い戻し</h3><div class="pays">${BTK.map(payRow).join('')}</div><h3 style="margin-top:14px">あなたの馬券</h3>${mine}
    <button class="btn pri big" data-a="rnext" style="width:100%;margin-top:10px">次のレースへ</button></div></div>`;
 }
@@ -6416,20 +6616,8 @@ A.ramt=d=>{S.casino.amt=amtOp(S.casino.amt,d,S.coins);save();render(true)};
 A.radd=()=>{const R=raceGet(),keys=curKeys(R);if(!keys.length)return;const amt=S.casino.amt,t=R.bets.reduce((a,b)=>a+ticketCost(b),0);
   if(t+keys.length*amt>S.coins)return toast('コインが足りません');R.bets.push({t:R.t,m:R.m,cols:R.cols.slice(0,colsOf(R.t,R.m).length).map(c=>[...c]),multi:R.multi,keys,amt});R.cols=[[],[],[]];render(true);toast(`${BTY[R.t].n}を${keys.length}点追加しました`)};
 A.rdel=d=>{raceGet().bets.splice(+d.k,1);render(true)};
-A.rgo=()=>{
-  const R=raceGet();if(!R.odds)return;const stake=R.bets.reduce((a,b)=>a+ticketCost(b),0);if(stake>S.coins)return toast('コインが足りません');
-  const res=raceSim(R.card,Math.random,true),o=res.order;
-  res.tix=R.bets.map(b=>{const H=new Set(hitKeys(b.t,o,R.card));let pay=0;for(const k of b.keys)if(H.has(k))pay+=Math.floor(b.amt*oddsOf(R,b.t,k));return {...b,pay}});
-  res.stake=stake;res.pay=res.tix.reduce((a,b)=>a+b.pay,0);res.photo=res.fin[o[1]]-res.fin[o[0]]<.05;
-  S.coins+=res.pay-stake;if(stake)czRecord(stake,res.pay);S.casino.race.no++;S.casino.stats.races++;save(); // 払い戻しは出走時に確定（途中で画面を離れても受け取れる）
-  R.res=res;R.phase='run';R.hold=res.pay;RACE_SPD=1;render();raceAnim(R);
-};
-A.rfast=()=>{RACE_SPD=RACE_SPD>1?1:3;const b=$('#rfast');if(b)b.textContent=RACE_SPD>1?'通常の速さ':'早送り ×3'};
-A.rskip=()=>{if(RACE?.phase==='run')raceFinish(RACE)};
-A.rnext=()=>{RACE=null;render()};
+
 document.addEventListener('change',e=>{if(e.target.dataset?.cz==='rmulti'){const R=raceGet();R.multi=e.target.checked;render(true)}});
-function raceFinish(R){cancelAnimationFrame(RACE_RAF);if(R.phase!=='run')return;R.phase='result';R.hold=0;if(TAB==='casino'&&SUB==='race'){render();if(R.res.stake)toast(R.res.pay?`的中！ 払い戻し ${coin(R.res.pay)}`:'はずれ…')}}
-function raceLeave(){if(RACE?.phase==='run'){cancelAnimationFrame(RACE_RAF);RACE.phase='result';RACE.hold=0}}
 
 // ---------------- レース演出（地下迷宮のコースを3Dで。カメラは斜め上から集団を追う） ----------------
 // 属性ごとのダンジョン：床・コース・壁の色と、内馬場の仕掛け（溶岩・地底湖・風穴・水晶・神殿・深淵）
@@ -6498,7 +6686,7 @@ function raceAnim(R){
     const a=Math.floor(k),ta=(a+1)*dt,p0=tr[Math.min(a,tr.length-1)][i],p1=tr[Math.min(a+1,tr.length-1)][i];
     if(p1>=D)return p0+(D-p0)*clamp((t-ta)/Math.max(1e-3,fin[i]-ta),0,1);
     return p0+(p1-p0)*(k-a)};
-  const name=i=>`${c.runners[i].num}番${c.runners[i].d.name}`,say=t=>{const e=$('#rcom');if(e)e.textContent=t};
+  const name=i=>`${i+1}番${c.runners[i].d.masked?"":c.runners[i].d.name}`,say=t=>{const e=$('#rcom');if(e)e.textContent=t};
   const prefS={nige:1.3,senko:3.4,sashi:5.6,oikomi:7.8};
   const dust=[];
   // 番号の丸（枠の色）：キャンバスの上にHTMLで重ねるので、拡大してもくっきり見える
@@ -6518,9 +6706,13 @@ function raceAnim(R){
     const inSlow=close&&st>=slowA&&st<=slowB;let sp=inSlow?.45:SPB*RACE_SPD;
     if(hold>0){hold-=el;sp=0;if(hold<=0){const e=$('#rphoto');if(e)e.textContent='確定';say(`確定！ 1着は${name(o[0])}、2着${name(o[1])}`);hold=-1}}
     if(res.photo&&!photoDone&&st>fin[o[1]]+.15){photoDone=true;hold=1.6;const e=$('#rphoto');if(e)e.hidden=false;say('写真判定…')}
-    st+=el*sp;bob+=el*(inSlow?.35:1);const t=Math.max(0,st),dtS=el*sp;
+    const elapsed=(dbNow()-R.no*DB_STEP)/1000;
+    const clip=close?Math.min(3,slowB-slowA):0,rate=(end+1.8+clip*2)/28;
+    const raw=elapsed*rate-1.8;
+    st=raw-Math.min(clip*2,Math.max(0,raw-slowA)*2/3);
+    bob+=el*(inSlow?.35:1);const t=Math.max(0,st),dtS=el*sp;
     const P=new Array(n);for(let i=0;i<n;i++)P[i]=posAt(i,t);
-    const ix=[...Array(n).keys()].sort((a,b)=>P[b]-P[a]);
+    const ix=[...Array(n).keys()].sort((a,b)=>P[b]-P[a]||fin[a]-fin[b]);
     // 横の位置：逃げは内ラチ沿い、追込は外。終盤は差し・追込が外へ持ち出して伸びる。すぐ前に馬がいれば1頭分外へ
     const fz=D*.42;
     ix.forEach((i,rk)=>{const r=c.runners[i],d=P[i],rem=D-d;let pf=prefS[r.sty];
@@ -6615,7 +6807,7 @@ function raceAnim(R){
     $('#tseg').textContent=st<0?'':rem>0?(rem<F+5&&crsSeg(s0+lead)==='直線'?'最後の直線':crsSeg(s0+lead)):'';$('#ttime').textContent=tfmt(Math.min(t,fin[o[0]]));
     if(now-betT>300){betT=now;const e=$('#mybets');if(e&&st>0)e.innerHTML=myBetsHTML(R,ix)}
     commentary(ix,lead,rem,t);
-    if(st>end+1.6&&hold<=0)return raceFinish(R);
+    if(elapsed>=30)return dbSync();
     RACE_RAF=requestAnimationFrame(frame);
   }
   const hexA=h=>{const v=parseInt(h.slice(1),16);return `rgba(${v>>16&255},${v>>8&255},${v&255},`};
@@ -6626,7 +6818,9 @@ function raceAnim(R){
     if(X<-sz||X>W+sz||Y<-sz*2||Y>H+sz)return;
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(X,Y,sz*.34,sz*.1,0,0,Math.PI*2);ctx.fill();
     if(runng&&Math.random()<.35)dust.push({p:[p[0]+(Math.random()-.5)*.8,p[1]+(Math.random()-.5)*.8,.2],l:.5+Math.random()*.4});
+    if(r.d.masked)ctx.filter='brightness(0)';
     ctx.drawImage(spr[i],X-sz/2,Y-sz+2-b,sz,sz);
+    if(r.d.masked)ctx.filter='none';
     tagAt[i]=[X,Y-sz-b,z]; // 番号の丸は画面の上に重ねたHTMLで表示（下の placeTags）
   }
   // 内馬場（属性ごと）
@@ -6653,16 +6847,21 @@ function raceAnim(R){
   }
   // 実況
   function commentary(ix,lead,rem,t){
-    if(st>0&&!ev.said.go){ev.said.go=1;const lt=c.runners.filter(r=>res.late[r.i]>0);say(lt.length?`スタート！ ${name(lt[0].i)}が出遅れた！`:'スタートしました！ 各キャラきれいなスタート')}
-    const li=ix[0],p=lead/D;
-    if(!ev.said.early&&p>.16){ev.said.early=1;const ng=ix.slice(0,2).map(i=>c.runners[i]),last=c.runners[ix[n-1]];say(`${ng[0].sty==='nige'?'ハナを切ったのは':'先頭は'}${name(ng[0].i)}、${name(ng[1].i)}が2番手。${STY[last.sty]}の${name(last.i)}は最後方から`)}
-    if(!ev.said.mid&&p>.42){ev.said.mid=1;const gap=Math.round((lead-posAt(ix[n-1],t))/2.4);say(`隊列は縦長、先頭から最後方まで約${gap}馬身。${name(li)}が逃げる`)}
-    if(!ev.said.move&&p>PH2+.02){ev.said.move=1;const cl=ix.filter(i=>['sashi','oikomi'].includes(c.runners[i].sty)).slice(0,2);say(cl.length?`${name(cl[0])}が外から上がってきた！ ${cl[1]!=null?name(cl[1])+'も動く！':''}`:`${name(li)}、まだ脚色は衰えない`)}
-    if(p>.5&&rem>60){for(const i of ix.slice(0,6)){const b=res.blk[i];if(b>0&&!ev.said['b'+i]&&P_(i,t)/D>b){ev.said['b'+i]=1;say(`${name(i)}、前が壁！ 行き場がない！`);break}}}
-    if(li!==ev.lead&&t-ev.leadT>2.5&&p>.3&&rem>20){const prev=ev.lead;ev.lead=li;ev.leadT=t;if(prev>=0)say(p>PH2?`${name(li)}がかわして先頭！ ${STY[c.runners[li].sty]}が決まるか！`:`先頭が替わって${name(li)}`)}
-    if(!ev.said.str&&rem<F+5&&rem>150&&crsSeg(s0+lead)==='直線'&&st>2){ev.said.str=1;say(`最後の直線！ 先頭${name(li)}、外から${name(ix[1])}が迫る！`)}
-    if(!ev.said.r100&&rem<=100&&rem>0){ev.said.r100=1;say(`残り100！ ${name(ix[0])}か、${name(ix[1])}か、${name(ix[2])}も来た！`)}
-    if(!ev.said.fin&&t>=fin[o[0]]){ev.said.fin=1;if(!res.photo)say(close?`${name(o[0])}と${name(o[1])}、並んでゴールイン！ ${name(o[0])}がわずかに先着！`:`${name(o[0])}、1着でゴールイン！`)}
+    if(st<0||photoDone)return;
+    const p=lead/D,a=ix[0],b=ix[1],gap=Math.floor((lead-posAt(b,t))/2.4),j=res.surge;
+    const call=(k,msg)=>{if(ev.said[k])return false;ev.said[k]=1;ev.at=t;say(msg);return true};
+    if(t>=fin[o[0]])return call('goal',close?`${name(o[0])}、わずかに出た！ 大接戦を制しました！`:`${name(o[0])}、堂々のゴールイン！ ${c.g==='GP'?'グランプリの栄冠をつかんだ！':''}`);
+    if(j>=0)ev.back=Math.max(ev.back||0,ix.indexOf(j));
+    if(!ev.said.go){const l=res.late.findIndex(x=>x>0);return call('go','一斉にスタート！ '+(l<0?'きれいにそろった！':name(l)+'が出遅れた！'))}
+    if(t-ev.at<1.8)return;
+    if(j>=0&&ev.back-ix.indexOf(j)>=4&&call('surge',`一気に来た！ ${name(j)}、怒涛の${ev.back-ix.indexOf(j)}頭ごぼう抜きだ！`))return;
+    if(ev.said.front&&a!==res.front&&call('fade',`ついに捕まった！ ${name(a)}が逃げ馬をかわして先頭だ！`))return;
+    if(rem<45)return call('dash',gap<1?`並んだ、並んだ！ ${name(a)}か、${name(b)}か！`:`${name(a)}、残りわずか！ 押し切れるか！`);
+    if(rem<100)return call('last',`残り100を切った！ ${name(a)}が先頭、追うのは${name(b)}！`);
+    if(a===res.front&&gap>=3&&call('front',`これは大逃げだ！ ${name(a)}、後続を${gap}馬身突き放した！`))return;
+    if(p>.59)return call('move',`勝負どころだ！ ${name(b)}、先頭の${name(a)}を射程に入れたい！`);
+    if(p>.38)return call('mid',gap?`${name(a)}、リードは${gap}馬身！ このまま行けるか！`:`譲らない！ ${name(a)}と${name(b)}が競り合っています！`);
+    if(p>.13)call('start',`先手を取ったのは${name(a)}！ ${name(b)}が続く！`)
   }
   const P_=(i,t)=>posAt(i,t);
   if(st<0)ev.lead=-1;
@@ -8663,11 +8862,11 @@ const rpRaidOpen=A.raidopen;A.raidopen=(d={})=>{rpRaidOpen(d);if(BT||!raidAvaila
 
 let presenceAdmin=false,presenceBusy=false,presenceListBusy=false;
 const presenceEscape=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function presenceActivity(){if(BT)return ({raid:'レイド挑戦中',san:'神域戦闘中',tower:'深淵の塔'})[BT.cfg?.kind]||'戦闘中';return ({adv:'冒険',san:'神域ダンジョン',team:'編成',units:'ユニット',gear:'装備',gacha:'召喚',codex:'図鑑',casino:'カジノ',online:'ランキング',presence:'オンライン'})[TAB]||'ゲーム内';}
+function presenceActivity(){if(!BT&&TAB==='casino')return ({race:RACE?.phase==='run'?'ダービー観戦中':'アビスダービー',roulette:'ルーレット',blackjack:'ブラックジャック',rocket:'ロケットクラッシュ'})[SUB]||'カジノ';if(BT)return ({raid:'レイド挑戦中',san:'神域戦闘中',tower:'深淵の塔'})[BT.cfg?.kind]||'戦闘中';return ({adv:'冒険',san:'神域ダンジョン',team:'編成',units:'ユニット',gear:'装備',gacha:'召喚',codex:'図鑑',casino:'カジノ',online:'ランキング',presence:'オンライン'})[TAB]||'ゲーム内';}
 async function presencePing(){if(!cloudReady||DEV||cloudSigningOut||presenceBusy)return;presenceBusy=true;try{const c=await cloudClient();const {data,error}=await c.rpc('abyss_presence_ping',{p_activity:presenceActivity(),p_version:GAME_VER});if(error)throw error;if(!cloudReady||DEV||cloudSigningOut)return;presenceAdmin=data===true;presenceNav();if(TAB==='presence')presenceRefresh();}catch(e){presenceAdmin=false;presenceNav();if(TAB==='presence')presenceRefresh();console.warn('presence',e.message)}finally{presenceBusy=false}}
 const presenceDuration=s=>Math.floor(Math.max(0,s||0)/3600)+'時間 '+Math.floor(Math.max(0,s||0)%3600/60)+'分';
 VIEWS.presence=()=>`<div class="wrap"><section class="card"><h2>オンライン</h2><p class="mut">15秒更新 / 45秒でオフライン判定</p><button class="btn" data-a="presenceRefresh">更新</button><div id="presence-data">取得中…</div></section></div>`;
-async function presenceRefresh(){if(!cloudReady||DEV||cloudSigningOut||presenceListBusy)return;presenceListBusy=true;try{const owner=cloudUid,admin=presenceAdmin;const {data,error}=await (await cloudClient()).rpc(admin?'abyss_presence_list':'abyss_presence_public');if(error)throw error;if(owner!==cloudUid||admin!==presenceAdmin||DEV||!cloudReady||cloudSigningOut||TAB!=='presence')return;const e=$('#presence-data');if(!e)return;const p=data.players||[],n=p.filter(x=>x.online).length;if(!admin){e.innerHTML=`<h3 style="color:#51ddc5">オンライン ${n}人</h3>${p.map(x=>`<div class="card" style="margin:8px 0">● ${presenceEscape(x.name)}</div>`).join('')||'<p class="mut">オンラインのプレイヤーはいません</p>'}`;return;}e.innerHTML=`<h3>登録 ${p.length}人 ／ <span style="color:#51ddc5">オンライン ${n}人</span> ／ オフライン ${p.length-n}人</h3><p>最大同時接続 ${Number(data.peak)||0}人</p>${p.map(x=>`<div class="card" style="margin:8px 0"><b style="color:${x.online?'#51ddc5':'#aaa'}">● ${x.online?'オンライン':'オフライン'}</b>　<b>${presenceEscape(x.name)}</b> (${presenceEscape(x.login)})<p>${x.online?presenceEscape(x.activity):'—'} ／ 版 ${presenceEscape(x.version)}</p><p class="mut">最終通信 ${x.last_seen?presenceEscape(new Date(x.last_seen).toLocaleString('ja-JP')):'未計測'} ／ 今回 ${x.online&&x.started?presenceDuration((Date.now()-new Date(x.started))/1000):'—'} ／ 累計 ${presenceDuration(x.seconds)}</p></div>`).join('')}`;}catch(e){const el=$('#presence-data');if(el)el.textContent='取得失敗：'+e.message;}finally{presenceListBusy=false}}
+async function presenceRefresh(){if(!cloudReady||DEV||cloudSigningOut||presenceListBusy)return;presenceListBusy=true;try{const owner=cloudUid,admin=presenceAdmin;const {data,error}=await (await cloudClient()).rpc(admin?'abyss_presence_list':'abyss_presence_public');if(error)throw error;if(owner!==cloudUid||admin!==presenceAdmin||DEV||!cloudReady||cloudSigningOut||TAB!=='presence')return;const e=$('#presence-data');if(!e)return;const p=data.players||[],n=p.filter(x=>x.online).length;if(!admin){e.innerHTML=`<h3 style="color:#51ddc5">オンライン ${n}人</h3>${p.map(x=>`<div class="card" style="margin:8px 0">● ${presenceEscape(x.name)}　<span class="tag">${presenceEscape(x.activity||"ゲーム内")}</span></div>`).join('')||'<p class="mut">オンラインのプレイヤーはいません</p>'}`;return;}e.innerHTML=`<h3>登録 ${p.length}人 ／ <span style="color:#51ddc5">オンライン ${n}人</span> ／ オフライン ${p.length-n}人</h3><p>最大同時接続 ${Number(data.peak)||0}人</p>${p.map(x=>`<div class="card" style="margin:8px 0"><b style="color:${x.online?'#51ddc5':'#aaa'}">● ${x.online?'オンライン':'オフライン'}</b>　<b>${presenceEscape(x.name)}</b> (${presenceEscape(x.login)})<p>${x.online?presenceEscape(x.activity):'—'} ／ 版 ${presenceEscape(x.version)}</p><p class="mut">最終通信 ${x.last_seen?presenceEscape(new Date(x.last_seen).toLocaleString('ja-JP')):'未計測'} ／ 今回 ${x.online&&x.started?presenceDuration((Date.now()-new Date(x.started))/1000):'—'} ／ 累計 ${presenceDuration(x.seconds)}</p></div>`).join('')}`;}catch(e){const el=$('#presence-data');if(el)el.textContent='取得失敗：'+e.message;}finally{presenceListBusy=false}}
 A.presenceRefresh=presenceRefresh;
 function presenceNav(){const b=$('#presence-nav');const show=cloudReady&&!DEV&&!cloudSigningOut;if(b){b.hidden=!show;b.style.display=show?'':'none'}}
 const presenceRender=render;render=function(keep){presenceNav();if(TAB==='presence'&&(DEV||!cloudReady))TAB='adv';presenceRender(keep);if(TAB==='presence')presenceRefresh()};
@@ -8687,7 +8886,12 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>アビス・ダービー</b><p>出走しない所持キャラが最大3体、予想家として登場します。本命と対抗を出走前に確認できます。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>アビスダービー大型アップデート</b><details class="dbDetail"><summary class="btn sm">詳細</summary>
+<p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。各レース1回の購入で、発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
+<p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
+<p>1〜8着に30・18・12・8・5・3・2・1pt。G3は3倍、G2は5倍、G1は10倍、GPは20倍です。同点はキャラ固有の固定順で決定。</p>
+<p>G3は3・9・15時に当日上位16体、G2は12・18時に14体、G1は21時に12体。水・日曜22時のGPは週間上位10体。日間は毎日0時、週間は月曜0時に更新。GP勝利数は累積します。イベントで今週の重賞結果を確認できます。</p>
+<p>オンライン一覧に現在のゲーム内活動を追加しました。</p></details></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
 };
 setInterval(()=>{
   if(qolNotesShown||!cloudReady||!S||BT||!$('#modal').hidden||!$('#battle').hidden||liveApplying)return;
