@@ -1438,6 +1438,46 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 @keyframes acBeam{0%,16%,45%,100%{opacity:0;transform:scaleX(0)}24%{opacity:1;transform:scaleX(1.15)}36%{opacity:.4;transform:scaleX(1.45) scaleY(.15)}}
 @keyframes acScatter{0%{top:4%;opacity:0;transform:scale(.4)}26%{top:34%;opacity:.85}32%{top:35%;opacity:1}75%{opacity:.95}100%{top:calc(50% - var(--r));transform:rotate(135deg) scale(.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){.acBurst{display:none}}
+</style><style>/* Pixel HUD. Keep the actor, ring and effects locked together on entry. */
+.ucut.acArt{--dir:1;--ink:#080617;--px:clamp(2px,.36cqw,5px)}
+.ucut.acArt.e{--dir:-1}
+.acTrack{position:absolute;inset:0;overflow:hidden;animation:acRide var(--d) both}
+.ucut.acArt .acRibbon{animation:none}
+.ucut.acArt:is(.e,.p) .ucs{animation:none;transform:translateY(-50%);filter:drop-shadow(4px 5px var(--ink))}
+.ucut.acArt:is(.e,.p) .uct{animation:acCaption var(--d) both;gap:clamp(4px,1.5cqh,12px);isolation:isolate}
+@keyframes acRide{
+ 0%{transform:translateX(calc(-102% * var(--dir)));animation-timing-function:cubic-bezier(.13,.67,.23,1)}
+ 20%,85%{transform:translateX(0);animation-timing-function:cubic-bezier(.6,0,.96,.58)}
+ 100%{transform:translateX(calc(102% * var(--dir)))}
+}
+@keyframes acCaption{
+ 0%,6%{transform:translate(calc(112% * var(--dir)),-50%);animation-timing-function:cubic-bezier(.12,.68,.23,1)}
+ 25%,85%{transform:translate(0,-50%);animation-timing-function:ease-in}
+ 100%{transform:translate(calc(-200% * var(--dir)),-50%)}
+}
+.ucut.acArt .acLand{transform:none;border-block:3px solid var(--metal);outline:0;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--c),0 0 0 9px var(--ink)}
+.ucut.acArt .acScene{--tone:var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 30%,var(--ink)) 12%,color-mix(in srgb,var(--tone) 55%,var(--ink)) 12% 34%,color-mix(in srgb,var(--tone) 32%,var(--ink)) 34% 38%,color-mix(in srgb,var(--tone) 19%,var(--ink)) 38% 41%,var(--ink) 41% 96%,color-mix(in srgb,var(--tone) 26%,var(--ink)) 96%)}
+.ucut.acArt.acOrigin .acScene{--tone:#9f86ff}
+.ucut.acArt .acLand:after{background:repeating-conic-gradient(#08061740 0 25%,transparent 25% 50%) 0 0 / 8px 8px;border-block:4px solid #080617}
+.ucut.acArt .acLand i{box-shadow:0 3px var(--ink);height:4px}
+.ucut.acArt .acSig,.ucut.acArt .acBurst svg{shape-rendering:crispEdges;filter:drop-shadow(2px 2px var(--ink))}
+.ucut.acArt .uct em,.ucut.acArt .uct small,.ucut.acArt .uct b{font-family:'DotGothic16',monospace;font-style:normal;color:white;text-shadow:2px 2px var(--ink),-1px -1px var(--ink),1px -1px var(--ink),-1px 1px var(--ink);letter-spacing:.02em}
+.ucut.acArt .uct em{display:flex;align-items:center;gap:.7em;color:var(--metal);letter-spacing:.09em}
+.ucut.acArt .uct em span{color:#fff;background:color-mix(in srgb,var(--c) 56%,var(--ink));border:2px solid var(--c);padding:1px .6em 3px;box-shadow:0 0 0 2px var(--ink)}
+.ucut.acArt .uct small{color:#eeeaff;border:none;padding:0}
+.ucut.acArt .uct b{max-width:100%;box-sizing:border-box;line-height:1.24;position:relative;padding:4px 0 8px;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 -2px var(--ink),0 2px var(--ink),3px 4px color-mix(in srgb,var(--c) 65%,var(--ink))}
+.ucut.acArt.t6 .uct b{color:#fff1b6}
+.ucut.acArt .uct b:after{background:repeating-linear-gradient(var(--way),var(--metal) 0 6px,transparent 6px 9px);height:4px;box-shadow:0 2px var(--ink)}
+.ucut.acArt .uct:before{height:5px;background:white;filter:none}
+@media(prefers-reduced-motion:reduce){.ucut.acArt .uct{transform:translateY(-50%)}}
+</style><style>.acArt .acPixel{position:absolute;left:var(--at);top:50%;translate:-50% -50%;width:min(62cqw,114cqh,520px);height:auto;aspect-ratio:1;image-rendering:pixelated;pointer-events:none}
+.acArt.t3 .acPixel{width:min(58cqw,108cqh,480px)}
+.acArt.t6 .acPixel{width:min(67cqw,122cqh,583px)}
+.acTrack .acRay{position:absolute;left:var(--at);top:50%;translate:-50% -50%;width:110%;height:clamp(3px,1.2cqh,7px);background:linear-gradient(90deg,transparent,var(--c) 18%,white 43% 57%,var(--c) 82%,transparent);box-shadow:0 5px var(--c),0 -6px var(--metal);animation:acStrike var(--d) both}
+.acTrack .acRay:nth-of-type(2){rotate:-32deg;animation-delay:calc(.045 * var(--d));width:70%}
+.acTrack .acRay:nth-of-type(3){rotate:32deg;animation-delay:calc(.08 * var(--d));width:70%}
+@keyframes acStrike{0%,20%{transform:scaleX(0);opacity:0}26%{transform:scaleX(1);opacity:1}43%,100%{transform:scale(1.35,.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){.acTrack .acRay{display:none}}
 </style></head>
 <body>
 <style>
@@ -3483,7 +3523,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612172200'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612172220'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -6827,46 +6867,93 @@ function fxEvade(t){const p=fxPos(t);if(!p)return;for(let q=0;q<5;q++)fxAdd({k:'
 // カットイン：画面を暗くし、属性色の帯の上を使い手が大きく横切り、技名と決め台詞を表示する（DOM）
 // 専用エフェクト：戦闘画面の低解像度キャンバス（fxAdd の粒子）で、必殺技ごとの「演出の種類」を描く
 const ultDur=()=>RM_MOTION()?800:Math.max(700,1900/Math.sqrt(S.set.speed||1));
-function acBurst(rank,key,origin){
- const shapes={
- fire:'M0 -10L3 -1L6 -3L5 4L0 7L-5 4L-4 -3L-2 0Z',
- water:'M0 -10L5 1L4 5L0 7L-4 5L-5 1Z',
- wind:'M-10 4Q-2 -8 10 -4Q2 6 -10 4Z',
- earth:'M-6 -3L1 -7L6 -2L3 6L-4 4Z',
- light:'M0 -10L2 -2L8 0L2 2L0 10L-2 2L-8 0L-2 -2Z',
- dark:'M6 -8Q-3 0 6 8Q-14 0 6 -8Z',none:'M0 -9L6 0L0 9L-6 0Z'
- };
- const count=(rank-1)*6;
- return '<div class="acBurst">'+Array.from({length:count},(_,i)=>{
-  const k=origin?ELS[i%6]:key,a=(360*i/count+((i*7)%11)-5),r=52+i*13%36;
-  return `<span style="--a:${a}deg;--r:${r}%;--lag:${(i%5)*.024};--tone:${EL[k].c};--sz:${2+i%4}%"><svg viewBox="-10 -10 20 20"><path fill="currentColor" d="${shapes[k]}"/></svg></span>`;
- }).join('')+'</div>';
+// Draw directly on the pixel grid so the rings stay sharp even as they turn.
+const acRunes={
+ fire:[4,6,14,29,31,27,14], water:[4,4,14,14,31,29,14],
+ wind:[2,1,30,0,31,2,4], earth:[4,14,17,21,17,14,4],
+ light:[4,4,14,31,14,4,4],dark:[6,12,24,24,25,15,6],none:[4,10,17,4,17,10,4]
+};
+function acDraw(g,t,rank,key,origin){
+ const tau=2*Math.PI,white='#ffffed',ink='#0a0620',gold=['','','','#ffbb81','#b4f5ff','#ffdb69','#fff1bc'][rank];
+ const tone=i=>EL[origin?ELS[i%6]:key].c,base=origin?'#bb83ff':tone(0);
+ const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-sat(x))**3;
+ const outer=t*1.65+.8*ease(t/.23),inner=-t*2.2-.9*ease(t/.28);
+ const size=(.56+.44*ease(t/.22))*(1+.06*Math.max(0,1-Math.abs(t-.26)*12));
+ const xy=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
+ g.clearRect(0,0,193,193);
+ const dot=(x,y,c,w=1)=>{g.fillStyle=c;g.fillRect(96+Math.round(x)-Math.floor(w/2),96+Math.round(y)-Math.floor(w/2),w,w)};
+ function line([x,y],[u,v],c,w=1){
+  const n=Math.max(1,Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-y))));
+  for(let j=0;j<=n;j++)dot(x+(u-x)*j/n,y+(v-y)*j/n,c,w);
+ }
+ function ring(r,c,w=1){
+  r=Math.round(r);
+  for(let x=0;x<=r*.71;x++){
+   const y=Math.round(Math.sqrt(r*r-x*x));
+   for(const a of [-1,1])for(const b of [-1,1]){dot(a*x,b*y,c,w);dot(a*y,b*x,c,w)}
+  }
+ }
+ function star(x,y,r,c){
+  line([x-r,y],[x+r,y],c);line([x,y-r],[x,y+r],c);
+  dot(x,y,white,3);dot(x,y,white);
+ }
+ // Delayed shockwaves and outward streaks
+ for(let j=0;j<(rank>=5?2:1);j++){
+  const q=(t-.21-j*.09)/.35;
+  if(q>=0&&q<1){g.globalAlpha=(1-q)*.9;ring(38+57*ease(q),j?gold:white,q<.22?3:1)}
+ }
+ g.globalAlpha=1;
+ for(let i=0;i<rank*8;i++){
+  const a=i*2.39996,q=(t-.205-(i%7)*.013)/(.32+.05*(i%4)),c=tone(i);
+  if(q<0||q>1)continue;
+  const r=35+(53+i%9)*ease(q);
+  g.globalAlpha=1-q*q;
+  line(xy(r-(1-q)*(9+i%13),a),xy(r,a),c,i%3?1:2);
+  const [x,y]=xy(r,a);if(i%5===0)star(x,y,3,gold);else dot(x,y,white,2);
+ }
+ g.globalAlpha=1;
+ const R=65*size,N=[0,0,0,3,4,6,12][rank];
+ ring(R,ink,5);ring(R,base,3);ring(R,white);ring(R-5,gold);
+ if(rank>=5){ring(R+6,ink,3);ring(R+6,gold)}
+ for(let i=0;i<48;i++){
+  const a=outer+tau*i/48;line(xy(R+1,a),xy(R+(i%4?3:8),a),i%4?base:white);
+ }
+ ring(R-12,base,2);ring(R-14,white);
+ const sides=rank===4?4:3;
+ for(let j=0;j<rank-2;j++)for(let i=0;i<sides;i++){
+  const a=inner+i*tau/sides+j*Math.PI/(rank-2);
+  line(xy(R-6,a),xy(R-6,a+tau/sides),j%2?base:gold);
+ }
+ if(rank===6)for(let i=0;i<16;i++){
+  const a=inner+i*tau/16;
+  line(xy(R-12,a-.09),xy(R-3,a),white);line(xy(R-3,a),xy(R-12,a+.09),base);
+ }
+ for(let i=0;i<N;i++){
+  const [x,y]=xy(R,outer+tau*i/N),k=origin?ELS[i%6]:key,c=tone(i);
+  for(let v=-9;v<=9;v++)for(let u=-9+Math.abs(v);u<=9-Math.abs(v);u++){
+   const d=Math.abs(u)+Math.abs(v);dot(x+u,y+v,d===9?ink:d===8?gold:d===7?c:ink);
+  }
+  acRunes[k].forEach((bits,v)=>{for(let u=0;u<5;u++)if(bits&(16>>u))dot(x+u-2,y+v-3,origin?c:white)});
+  if(rank>=4&&Math.cos(t*16+i*2.4)>.58)star(x,y-9,4,c);
+ }
+ for(let i=0;i<rank*3;i++){
+  const q=(t*1.8+i*.618)%1,[x,y]=xy(75+13*q,i*2.4+t*.38);
+  g.globalAlpha=Math.sin(q*Math.PI);if(i%3===0)star(x,y,3,tone(i));else dot(x,y,gold,2);
+ }
+ g.globalAlpha=1;
 }
-const acMarks=new Map();
-function acSigil(rank,origin,key){
- const id=rank+'-'+origin+'-'+key;
- if(acMarks.has(id))return acMarks.get(id);
- const glyph={
- fire:'M0 -6Q1 -2 4 0Q6 6 0 6Q-6 6 -4 0L-2 2Z',
- water:'M0 -6Q-9 5 0 6Q9 5 0 -6ZM-2 2L0 4',
- wind:'M-6 -2H2C7 -2 5 -7 2 -5M-6 1H5M-4 4H0Q4 4 2 6',
- earth:'M0 -6L5 -2V3L0 6L-5 3V-2ZM-5 -2L0 1L5 -2M0 1V6',
- light:'M0 -7L1 -1L6 0L1 1L0 7L-1 1L-6 0L-1 -1Z',
- dark:'M3 -5A6 6 0 1 0 4 5Q-5 3 3 -5Z',none:'M0 -6L5 0L0 6L-5 0Z'};
- const repeat=(n,fn)=>Array.from({length:n},(_,i)=>'<g transform="rotate('+360*i/n+')">'+fn(i)+'</g>').join('');
- const ring=(r,w,d='')=>`<circle r="${r}" stroke-width="${w}" stroke-dasharray="${d||'none'}"/>`;
- const n=[0,0,0,3,4,6,12][rank];
- let outer=ring(85,1.4)+ring(81,.65,'11 2')+repeat(48,i=>`<path d="M0 -85V-${i%4?88:91}"/>`);
- if(rank>=5)outer+=ring(93,.65)+repeat(12,()=>'<path d="M-7 -91L0 -99L7 -91L0 -87Z" fill="var(--c)"/>');
- outer+=repeat(n,i=>{
-  const k=origin?ELS[i%6]:key,c=origin?EL[k].c:'var(--c)';
-  return `<g transform="translate(0 -82)"><path d="M0 -13L11 0L0 13L-11 0Z" fill="#100e26" stroke="${c}" stroke-width="2"/><path d="${glyph[k]}" stroke="${origin?c:'currentColor'}" stroke-width="1.5"/></g>`;
- });
- let inner=ring(68,1.1)+ring(64,.9,'2 3');
- if(rank>=4)inner+=repeat(rank===4?2:3,()=>'<path d="M0 -70L61 35H-61Z"/>');
- if(rank===6)inner+=ring(73,1.6,'23 6')+repeat(8,()=>'<path d="M-16 -67L0 -53L16 -67L0 -47Z" fill="var(--c)" fill-opacity=".45"/>');
- const svg=`<svg class="acSig" viewBox="-102 -102 204 204" stroke="currentColor" stroke-width=".9" fill="none"><circle r="83" fill="#090724" fill-opacity=".42"/><g class="acOuter">${outer}</g><g class="acInner">${inner}</g></svg>`;
- acMarks.set(id,svg);return svg;
+function acAnimate(el,D,rank,key,origin){
+ const g=el.querySelector('.acPixel')?.getContext('2d');
+ if(!g)return;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){acDraw(g,.72,rank,key,origin);return}
+ const start=performance.now();let last=-1;
+ function frame(now){
+  if(!el.isConnected)return;
+  const elapsed=Math.max(0,now-start),tick=Math.floor(elapsed/33);
+  if(tick!==last){last=tick;acDraw(g,Math.min(1,elapsed/D),rank,key,origin)}
+  if(elapsed<D)requestAnimationFrame(frame);
+ }
+ frame(start);
 }
 async function ultCut(u,sk,host){
  const f=host||$('#battle .bf');if(!f)return;
@@ -6880,9 +6967,10 @@ async function ultCut(u,sk,host){
  const len=Array.from(sk.name).length;
  for(const [k,v] of Object.entries({d:D+'ms',c:EL[key].c,fs:Math.max(3.3,Math.min(7,50/(len>13?Math.ceil(len/2):len)))+'cqw'}))el.style.setProperty('--'+k,v);
  const sparks=Array.from({length:4*(rank-2)},(_,i)=>`<i style="--x:${(i*37)%110-5}%;--y:${(i%2?96:3)+(i%5-2)*1.3}%;--w:${3+i%6*5}px"></i>`).join('');
- el.innerHTML=`<div class="ucd"></div><div class="acRibbon"><div class="acLand"><div class="acScene" data-row="${row}"></div>${sparks}</div>${acSigil(rank,origin,key)}</div>${acBurst(rank,key,origin)}<div class="acPulse"></div><div class="ucs">${sprite(u.def)}</div>
- <div class="uct"><em>${origin?'全属性':EL[key].n+'属性'}　${'★'.repeat(rank)}</em><small>${u.isE?'敵の':''}${esc(u.name)}</small><b>${esc(sk.name)}</b></div>`;
+ el.innerHTML=`<div class="ucd"></div><div class="acTrack"><div class="acRibbon"><div class="acLand"><div class="acScene" data-row="${row}"></div>${sparks}</div></div><canvas class="acPixel" width="193" height="193"></canvas>${'<i class="acRay"></i>'.repeat(Math.max(1,rank-3))}<div class="ucs">${sprite(u.def)}</div></div>
+ <div class="uct"><em><span>${origin?'全属性':EL[key].n+'属性'}</span>${'★'.repeat(rank)}</em><small>${u.isE?'敵の':''}${esc(u.name)}</small><b>${esc(sk.name)}</b></div>`;
  f.appendChild(el);vib(u.isE?20:[30,20,60]);
+ try{acAnimate(el,D,rank,key,origin)}catch(err){console.warn(err)}
  await sleep(D);el.remove();
  fxAdd({k:'flash',x:0,y:0,l:.22,c:'#ffffff'});
 }
@@ -8548,7 +8636,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>神域ダンジョン</b><p>クリア時に経験値が入らない不具合を修正しました。周回時も控えを含む出撃ユニットに毎回3,000〜7,000 EXPが入ります。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>必殺技カットイン</b><p>回転する魔法陣をドット絵に変更し、属性ごとの紋章、光の粒子、衝撃波と閃光を追加しました。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
 };
 setInterval(()=>{
   if(qolNotesShown||!cloudReady||!S||BT||!$('#modal').hidden||!$('#battle').hidden||liveApplying)return;
