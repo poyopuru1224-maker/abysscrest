@@ -1586,7 +1586,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
     <button data-a="tab" data-t="gacha">召喚</button>
     <button data-a="tab" data-t="codex">図鑑</button>
     <button data-a="tab" data-t="casino">カジノ</button><button data-a="tab" data-t="online">ランキング</button>
-  <button id="presence-nav" data-a="tab" data-t="presence" hidden style="display:none">プレイヤー管理</button></nav>
+  <button id="presence-nav" data-a="tab" data-t="presence" hidden style="display:none">オンライン</button></nav>
 </div>
 
 <style>
@@ -3345,7 +3345,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612171410'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612171430'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -8096,15 +8096,15 @@ const rpRaidOpen=A.raidopen;A.raidopen=(d={})=>{rpRaidOpen(d);if(BT||!raidAvaila
 
 let presenceAdmin=false,presenceBusy=false,presenceListBusy=false;
 const presenceEscape=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function presenceActivity(){if(BT)return ({raid:'レイド挑戦中',san:'神域戦闘中',tower:'深淵の塔'})[BT.cfg?.kind]||'戦闘中';return ({adv:'冒険',san:'神域ダンジョン',team:'編成',units:'ユニット',gear:'装備',gacha:'召喚',codex:'図鑑',casino:'カジノ',online:'ランキング',presence:'プレイヤー管理'})[TAB]||'ゲーム内';}
-async function presencePing(){if(!cloudReady||DEV||cloudSigningOut||presenceBusy)return;presenceBusy=true;try{const c=await cloudClient();const {data,error}=await c.rpc('abyss_presence_ping',{p_activity:presenceActivity(),p_version:GAME_VER});if(error)throw error;if(!cloudReady||DEV||cloudSigningOut)return;presenceAdmin=data===true;presenceNav();if(!presenceAdmin&&TAB==='presence')go('adv');if(presenceAdmin&&TAB==='presence')presenceRefresh();}catch(e){presenceAdmin=false;presenceNav();if(TAB==='presence')go('adv');console.warn('presence',e.message)}finally{presenceBusy=false}}
+function presenceActivity(){if(BT)return ({raid:'レイド挑戦中',san:'神域戦闘中',tower:'深淵の塔'})[BT.cfg?.kind]||'戦闘中';return ({adv:'冒険',san:'神域ダンジョン',team:'編成',units:'ユニット',gear:'装備',gacha:'召喚',codex:'図鑑',casino:'カジノ',online:'ランキング',presence:'オンライン'})[TAB]||'ゲーム内';}
+async function presencePing(){if(!cloudReady||DEV||cloudSigningOut||presenceBusy)return;presenceBusy=true;try{const c=await cloudClient();const {data,error}=await c.rpc('abyss_presence_ping',{p_activity:presenceActivity(),p_version:GAME_VER});if(error)throw error;if(!cloudReady||DEV||cloudSigningOut)return;presenceAdmin=data===true;presenceNav();if(TAB==='presence')presenceRefresh();}catch(e){presenceAdmin=false;presenceNav();if(TAB==='presence')presenceRefresh();console.warn('presence',e.message)}finally{presenceBusy=false}}
 const presenceDuration=s=>Math.floor(Math.max(0,s||0)/3600)+'時間 '+Math.floor(Math.max(0,s||0)%3600/60)+'分';
-VIEWS.presence=()=>`<div class="wrap"><section class="card"><h2>プレイヤー管理</h2><p class="mut">15秒更新 / 45秒でオフライン判定</p><button class="btn" data-a="presenceRefresh">更新</button><div id="presence-data">取得中…</div></section></div>`;
-async function presenceRefresh(){if(!presenceAdmin||!cloudReady||DEV||presenceListBusy)return;presenceListBusy=true;try{const {data,error}=await (await cloudClient()).rpc('abyss_presence_list');if(error)throw error;if(!presenceAdmin||DEV||!cloudReady||TAB!=='presence')return;const e=$('#presence-data');if(!e)return;const p=data.players||[],n=p.filter(x=>x.online).length;e.innerHTML=`<h3>登録 ${p.length}人 ／ <span style="color:#51ddc5">オンライン ${n}人</span> ／ オフライン ${p.length-n}人</h3><p>最大同時接続 ${Number(data.peak)||0}人</p>${p.map(x=>`<div class="card" style="margin:8px 0"><b style="color:${x.online?'#51ddc5':'#aaa'}">● ${x.online?'オンライン':'オフライン'}</b>　<b>${presenceEscape(x.name)}</b> (${presenceEscape(x.login)})<p>${x.online?presenceEscape(x.activity):'—'} ／ 版 ${presenceEscape(x.version)}</p><p class="mut">最終通信 ${x.last_seen?presenceEscape(new Date(x.last_seen).toLocaleString('ja-JP')):'未計測'} ／ 今回 ${x.online&&x.started?presenceDuration((Date.now()-new Date(x.started))/1000):'—'} ／ 累計 ${presenceDuration(x.seconds)}</p></div>`).join('')}`;}catch(e){const el=$('#presence-data');if(el)el.textContent='取得失敗：'+e.message;}finally{presenceListBusy=false}}
+VIEWS.presence=()=>`<div class="wrap"><section class="card"><h2>オンライン</h2><p class="mut">15秒更新 / 45秒でオフライン判定</p><button class="btn" data-a="presenceRefresh">更新</button><div id="presence-data">取得中…</div></section></div>`;
+async function presenceRefresh(){if(!cloudReady||DEV||cloudSigningOut||presenceListBusy)return;presenceListBusy=true;try{const owner=cloudUid,admin=presenceAdmin;const {data,error}=await (await cloudClient()).rpc(admin?'abyss_presence_list':'abyss_presence_public');if(error)throw error;if(owner!==cloudUid||admin!==presenceAdmin||DEV||!cloudReady||cloudSigningOut||TAB!=='presence')return;const e=$('#presence-data');if(!e)return;const p=data.players||[],n=p.filter(x=>x.online).length;if(!admin){e.innerHTML=`<h3 style="color:#51ddc5">オンライン ${n}人</h3>${p.map(x=>`<div class="card" style="margin:8px 0">● ${presenceEscape(x.name)}</div>`).join('')||'<p class="mut">オンラインのプレイヤーはいません</p>'}`;return;}e.innerHTML=`<h3>登録 ${p.length}人 ／ <span style="color:#51ddc5">オンライン ${n}人</span> ／ オフライン ${p.length-n}人</h3><p>最大同時接続 ${Number(data.peak)||0}人</p>${p.map(x=>`<div class="card" style="margin:8px 0"><b style="color:${x.online?'#51ddc5':'#aaa'}">● ${x.online?'オンライン':'オフライン'}</b>　<b>${presenceEscape(x.name)}</b> (${presenceEscape(x.login)})<p>${x.online?presenceEscape(x.activity):'—'} ／ 版 ${presenceEscape(x.version)}</p><p class="mut">最終通信 ${x.last_seen?presenceEscape(new Date(x.last_seen).toLocaleString('ja-JP')):'未計測'} ／ 今回 ${x.online&&x.started?presenceDuration((Date.now()-new Date(x.started))/1000):'—'} ／ 累計 ${presenceDuration(x.seconds)}</p></div>`).join('')}`;}catch(e){const el=$('#presence-data');if(el)el.textContent='取得失敗：'+e.message;}finally{presenceListBusy=false}}
 A.presenceRefresh=presenceRefresh;
-function presenceNav(){const b=$('#presence-nav');const show=presenceAdmin&&cloudReady&&!DEV&&!cloudSigningOut;if(b){b.hidden=!show;b.style.display=show?'':'none'}}
-const presenceRender=render;render=function(keep){presenceNav();if(TAB==='presence'&&(!presenceAdmin||DEV||!cloudReady))TAB='adv';presenceRender(keep);if(TAB==='presence')presenceRefresh()};
-const presenceGo=go;go=function(t,sub=null){if(t==='presence'&&(!presenceAdmin||DEV||!cloudReady))return;presenceGo(t,sub)};
+function presenceNav(){const b=$('#presence-nav');const show=cloudReady&&!DEV&&!cloudSigningOut;if(b){b.hidden=!show;b.style.display=show?'':'none'}}
+const presenceRender=render;render=function(keep){presenceNav();if(TAB==='presence'&&(DEV||!cloudReady))TAB='adv';presenceRender(keep);if(TAB==='presence')presenceRefresh()};
+const presenceGo=go;go=function(t,sub=null){if(t==='presence'&&(DEV||!cloudReady))return;presenceGo(t,sub)};
 setInterval(presencePing,15000);window.addEventListener('online',presencePing);document.addEventListener('visibilitychange',()=>{if(!document.hidden)presencePing()});
 
 
@@ -8120,33 +8120,13 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>ライブ観戦</b><p>初回の同意後、運営が個別承認なしで観戦できます。設定から撤回可能です。</p><b>状態異常詳細</b><p>戦闘中の状態異常アイコンを押すと、効果と残りターンを確認できます。</p><b>更新内容表示</b><p>新バージョンの初回起動時に更新内容を表示します。設定からいつでも再確認できます。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>オンライン一覧</b><p>全プレイヤーがオンライン人数とプレイヤー名を確認できます。観戦機能は廃止しました。</p></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
 };
 setInterval(()=>{
   if(qolNotesShown||!cloudReady||!S||BT||!$('#modal').hidden||!$('#battle').hidden||liveApplying)return;
   try{if(localStorage.getItem(QOL_NOTES_KEY)===GAME_VER){qolNotesShown=true;return}}catch(e){}
   A.qolnotes();
 },1000);
-
-
-// Read-only spectator: explicit opt-in, bounded structured snapshots.
-let specAllow=false,specOwner=null,specTarget=null,specBusy=false,specEpoch=0;
-const specRPC=async(name,args={})=>{const {data,error}=await (await cloudClient()).rpc(name,args);if(error)throw error;return data};
-const specBar=document.createElement('div');specBar.style.cssText='position:fixed;bottom:75px;right:12px;z-index:9999;background:#17151f;color:#eee;padding:8px;border:1px solid #b89a60;display:none';document.body.append(specBar);
-async function specConsent(allow){const owner=cloudUid; await specRPC('abyss_spec_consent',{p_allow:allow});if(owner!==cloudUid)return;specAllow=allow;specEpoch++;specBar.style.display='none';toast(allow?'運営観戦に同意しました':'観戦共有を停止しました')}
-function specNotice(){modal(`<div class="mh"><h2>運営による観戦について</h2></div><p>不具合調査のため、登録済み管理者がゲーム内のメニュー名・戦闘状態を確認することがあります。同意後は毎回の承認なしで観戦できます。観戦中は画面に表示されます。パスワード・ゲーム外の画面は共有されません。設定からいつでも撤回できます。同意しなくてもプレイできます。</p><div class="row"><button class="btn pri" data-a="specAccept">同意する</button><button class="btn" data-a="specDecline">同意しない</button></div>`,true)}
-A.specAccept=async()=>{try{await specConsent(true);closeM()}catch(e){toast('設定失敗：'+e.message)}};
-A.specDecline=async()=>{try{await specConsent(false);closeM()}catch(e){toast('設定失敗：'+e.message)}};
-specBar.onclick=()=>A.specDecline();
-const specSettings=A.settings;A.settings=()=>{specSettings();const e=$('#modal .mb');if(e){const b=document.createElement('button');b.className='btn';b.textContent=specAllow?'運営観戦への同意を撤回':'運営観戦への同意設定';b.dataset.a=specAllow?'specDecline':'specNotice';e.append(b)}};A.specNotice=specNotice;
-let specConsentLoaded=false;
-function specSnapshot(){const unit=u=>({id:String(u.id),name:String(u.name),hp:Math.round(u.hp),max:Math.round(u.mhp),shield:Math.round(u.shield||0),status:u.status?String(u.status.s):'',turns:u.status?.t||0,gauge:Math.round(u.ug||0)});return {activity:presenceActivity(),tab:String(TAB),version:GAME_VER,battle:BT?{title:String(BT.cfg?.title||'戦闘'),ally:BT.p.front.map(i=>BT.p.team[i]).filter(Boolean).map(unit),enemy:BT.e.front.map(i=>BT.e.team[i]).filter(Boolean).map(unit)}:null}}
-function specDraw(f){const e=$('#spec-frame');if(!e)return;if(!f){e.textContent='共有待ち：同意済みプレイヤーの同期を待っています。';return}const card=u=>`<div class="card" style="flex:1;min-width:100px;text-align:center">${DEFS[u.id]?sprite(DEFS[u.id]):''}<b>${presenceEscape(u.name)}</b><p>HP ${Number(u.hp)} / ${Number(u.max)}</p><progress max="${Math.max(1,Number(u.max))}" value="${Math.max(0,Number(u.hp))}"></progress><p>盾 ${Number(u.shield)} ／ 必殺 ${Number(u.gauge)}%</p><p>${presenceEscape(STN[u.status]?.n||u.status||'')} ${Number(u.turns)||''}</p></div>`;e.innerHTML=`<p>LIVE / ${presenceEscape(f.activity)} ／ ${presenceEscape(f.version)}</p>`+(f.battle?`<h3>${presenceEscape(f.battle.title)}</h3><h4>敵</h4><div class="row">${f.battle.enemy.map(card).join('')}</div><h4>味方</h4><div class="row">${f.battle.ally.map(card).join('')}</div>`:'<p>メニュー閲覧中（戦闘開始を待機）</p>')}
-A.specWatch=async d=>{if(!presenceAdmin||!cloudReady||DEV)return;specTarget=d.login;specEpoch++;modal(`<div class="mh"><h2>LIVE 観戦：${presenceEscape(specTarget)}</h2><button class="btn" data-a="specStop">終了</button></div><div id="spec-frame">接続中…</div>`,true);};
-A.specStop=()=>{specTarget=null;specEpoch++;specRPC('abyss_spec_stop').catch(()=>{});closeM()};
-const specList=presenceRefresh;presenceRefresh=async()=>{await specList();if(TAB!=='presence'||!presenceAdmin)return;document.querySelectorAll('#presence-data .card').forEach(e=>{if(e.querySelector('[data-a=specWatch]'))return;const b=e.querySelectorAll('b');if(b.length<2||!b[0].textContent.includes('● オンライン'))return;const m=b[1].nextSibling?.textContent?.match(/\(([a-z0-9_]{4,24})\)/);if(!m)return;const x=document.createElement('button');x.className='btn sm';x.dataset.a='specWatch';x.dataset.login=m[1];x.textContent='観戦';e.append(x)})};
-A.presenceRefresh=presenceRefresh;
-setInterval(async()=>{if(specBusy)return;if(!cloudReady||DEV||cloudSigningOut||specOwner!==cloudUid){specAllow=false;specConsentLoaded=false;specTarget=null;specOwner=cloudUid;specBar.style.display='none';specEpoch++;return}if(specTarget&&!$('#spec-frame')){specTarget=null;specRPC('abyss_spec_stop').catch(()=>{})}if(!specConsentLoaded){specBusy=true;try{const owner=cloudUid;const c=await specRPC('abyss_spec_consent_status');if(owner!==cloudUid)return; if(c===null&&($('#modal').classList.contains('open')||BT))return;specConsentLoaded=true;specAllow=c===true;if(c===null)specNotice()}catch(e){}finally{specBusy=false}return}if(!specAllow&&!specTarget)return;specBusy=true;const epoch=specEpoch;try{if(specTarget){const f=await specRPC('abyss_spec_watch',{p_login:specTarget});if(epoch===specEpoch)specDraw(f)}if(specAllow&&epoch===specEpoch){const active=await specRPC('abyss_spec_requested');if(active&&specAllow&&epoch===specEpoch){specBar.style.display='block';await specRPC('abyss_spec_publish',{p_frame:specSnapshot()});specBar.textContent='● 観戦共有中（クリックで停止）'}else specBar.style.display='none'}}catch(e){if(epoch===specEpoch){const el=$('#spec-frame');if(el)el.textContent='観戦通信エラー：'+e.message;specBar.textContent='観戦通信エラー（クリックで停止）'}}finally{specBusy=false}},1000);
 
 cloudBoot();
 })();
