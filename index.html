@@ -1610,7 +1610,19 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .cz .dbGrid .mkr .trackBio details[open]{padding:4px 8px;background:#110f20;border-left:2px solid #a17c4a}
 .cz .dbGrid .mkr.wkr .rnm{white-space:normal;overflow-wrap:anywhere}
 </style>
-</head>
+<style>.derbyStream{display:grid;grid-template-columns:minmax(0,1fr) clamp(155px,18vw,220px);gap:10px;margin-bottom:4px}
+.derbyStream>.rv{min-width:0}
+#raceStands{display:flex;flex-direction:column;min-height:0;min-width:0;margin:3px;background:#151220;border:2px solid #b99254;box-shadow:0 0 0 3px #100c15;color:#fff1d6}
+.standHead{padding:8px 9px 5px;display:flex;justify-content:space-between;align-items:center;color:#ffda83;font-size:16px;background:#362234}
+.standInfo{font-size:12px;padding:6px;color:#acdcd1;text-align:center;border-bottom:1px solid #654734}
+.standList{overflow:auto;flex:1 1 0;height:0;padding:5px;scrollbar-width:thin;scrollbar-color:#aa8659 #191222}
+.standName{padding:6px;margin-bottom:4px;background:#241d30;border:1px solid #57425a;font-size:14px;overflow-wrap:anywhere;line-height:1.35}
+.standName i{display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;background:#766d85}
+.standName .lit{background:#69eeb7;box-shadow:0 0 5px #6bf6bd80}
+.standName span{display:block;font-size:12px;color:#84edcc;margin-top:3px}
+.standName b,.standMe small{color:#ffda82}.standMe{border-color:#e0ba69;background:#372a2a}
+@media(max-width:650px){.derbyStream{grid-template-columns:minmax(0,1fr) 102px;gap:5px}.standName{padding:3px;font-size:12px}.standName span,.standInfo{font-size:10px}.standList{padding:2px}.standHead{font-size:12px;padding:5px}.standInfo{padding:3px}.derbyStream .tinfo{flex-wrap:wrap;font-size:12px}.derbyStream .rord{gap:2px;padding:4px}.derbyStream .rord .oc{min-width:19px;font-size:12px}}
+</style></head>
 <body>
 <style>
 /* 共通：四角い窓と押せるボタン */
@@ -3655,7 +3667,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612181740'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612181745'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -7167,7 +7179,7 @@ setInterval(()=>{
 
 function dbInfo(R){
  const t=S.casino.race.receipt;
- return dbTabs(R.card.g==='GP'?'gp':'')+(gpActive()?'<button class="btn sm" data-a="gpBack">← 現在のレースへ</button> ':'')+(R.card.g==='GP'?'<p class="mut">GP前売り　馬番・オッズは0時に固定。内側の荒れは発走まで変化します。疲労・経験は発走時に反映します。</p>':'')+dbPeerBtn()+`<div class="dbLine">発走まで <b style="color:var(--gold)" data-dbclock="${R.no}">${dbCountdown(R.no)}</b>　日本時間・5分間隔　馬券確定後は自動精算
+ return dbTabs(R.card.g==='GP'?'gp':'')+(gpActive()?'<button class="btn sm" data-a="gpBack">← 現在のレースへ</button> ':'')+(R.card.g==='GP'?'<p class="mut">GP前売り　馬番・オッズは0時に固定。内側の荒れは発走まで変化します。疲労・経験は発走時に反映します。</p>':'')+dbPeerBtn()+`<div class="dbLine">発走まで <b style="color:var(--gold)" data-dbclock="${R.no}">${dbCountdown(R.no)}</b>　日本時間・5分間隔　馬券確定後は自動精算<br><small>レース中は馬券購入者と観戦者のプレイヤー名が表示されます。</small>
  ${t?`<p>前回購入分　${dbDate(t.no).toISOString().slice(5,10)} ${dbTime(t.no)}　上位 ${t.order.slice(0,3).map((v,j)=>place(j,t.tie)+'着 '+v).join(' ／ ')}番　払戻 ${coin(t.pay)}　収支 ${t.pay>=t.stake?'+':''}${fmt(t.pay-t.stake)}</p>`:''}</div>`
 }
 
@@ -7202,7 +7214,7 @@ function raceView(){
   if(!dbReady()){if(!dbBusy)queueMicrotask(dbSync);return '<div class="wrap cz"><button class="btn sm" data-a="cz">← カジノ</button>'+dbWait()+'</div>'}
   if(RACE?.phase==='run'&&!dbLive())RACE.phase='result';
   const R=raceGet();
-  if(R.phase==='run')requestAnimationFrame(()=>{if(RACE===R&&R.phase==='run'&&$('#rcv')){cancelAnimationFrame(RACE_RAF);raceAnim(R)}});
+  if(R.phase==='run')requestAnimationFrame(()=>{if(RACE===R&&R.phase==='run'&&$('#rcv')){cancelAnimationFrame(RACE_RAF);standsPoll();raceAnim(R)}});
   if(R.phase==='run')return `<div class="wrap cz">${raceHead(R,1)}${raceRunHTML(R)}</div>`;
   if(R.phase==='result')return `<div class="wrap cz">${raceHead(R,1)}${raceResult(R)}</div>`;
   return `<div class="wrap cz">${raceHead(R)}${dbInfo(R)}${parade(R.card)}${dailyNews(R.card)}${derbyPanel(R.card)}<div class="dbGrid"><div>${markCard(R)}</div><div>${slipHTML(R)}</div></div></div>`;
@@ -7292,12 +7304,48 @@ A.dbCall=({k})=>{
 };
 setInterval(()=>{if(!DEV&&watching(RACE))cheerSync(RACE)},850);
 
+function standsBody(R,list,note){
+ const mine=list.find(p=>p.mine);
+ const rows=[{mine:true,name:DEV?'開発者':mine?.name||onlineName()||'冒険者',paid:!!R.res.tix.length||!!mine?.paid,live:true},...list.filter(p=>!p.mine&&(p.live||p.paid))];
+ const count=rows.filter(p=>p.live).length;
+ return '<div class="standHead">参加者 <b>'+(note?'―':rows.length+'人')+'</b></div><div class="standInfo">'+(note||('観戦中 '+count+'人　／　購入 '+rows.filter(p=>p.paid).length+'人'))+'</div><div class="standList">'+rows.map(p=>
+ '<div class="standName'+(p.mine?' standMe':'')+'"><div><i class="'+(p.live?'lit':'')+'"></i>'+esc(p.name)+(p.mine?' <small>自分</small>':'')+'</div><span>'+(p.paid?'<b>馬券購入</b>':'')+(p.live?' 観戦中':'')+'</span></div>').join('')+'</div>'
+}
+function standPanel(R){
+ return '<aside id="raceStands" aria-label="レース参加者">'+standsBody(R,R.audience||[],DEV?'開発者モード':R.audience?'':'同期中…')+'</aside>'
+}
+async function standsPoll(){
+ const R=RACE,box=$('#raceStands');
+ if(!box||DEV||!watching(R)||R.standBusy)return;
+ const owner=cloudUid,active=()=>owner===cloudUid&&watching(R)&&box===$('#raceStands');
+ function paint(rows,note){
+  if(!active())return;
+  R.audience=note?null:rows;
+  const html=standsBody(R,rows,note);
+  if(box.standMarkup===html)return;
+  const y=box.querySelector('.standList')?.scrollTop||0;
+  box.innerHTML=html;box.standMarkup=html;
+  box.querySelector('.standList').scrollTop=y
+ }
+ R.standBusy=true;
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),4500);
+ try{
+  const c=await cloudClient();if(!active())return;
+  const {data,error}=await c.rpc('abyss_derby_roster',{p_no:R.no}).abortSignal(abort.signal);
+  if(error||!Array.isArray(data))throw error||Error();
+  paint(data,'')
+ }catch(e){paint([],e?.code==='PGRST202'?'参加者用SQLが未設定です':'通信を再試行中…')}
+ finally{clearTimeout(timer);R.standBusy=false}
+}
+setInterval(standsPoll,2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)standsPoll()});
+
 function raceRunHTML(R){
-  return `<div class="rv"><div class="rord" id="rord"></div>
+  return `<div class="derbyStream"><div class="rv"><div class="rord" id="rord"></div>
    <div class="rcvw"><div id="broadcast"></div>
 <div id="gpAir" aria-hidden="true"></div><canvas id="rcv" class="px"></canvas><div class="rtags" id="rtags" aria-hidden="true"></div><div class="rslow" id="rslow" hidden>SLOW</div><div class="rphoto" id="rphoto" hidden>写真判定</div></div>
    <div class="tinfo"><span id="trem">スタート前</span><span id="tseg"></span><span id="ttime">0:00.0</span></div></div>
-   <div class="rcom" id="rcom" aria-live="polite">各キャラ、ゲートに入りました</div>
+   ${standPanel(R)}</div><div class="rcom" id="rcom" aria-live="polite">各キャラ、ゲートに入りました</div>
 
    ${callBar()} ${dbPeerBtn()} <button class="btn sm" data-a="dbagenda" data-k="gp">GP</button>
    ${R.res.tix.length?`<div class="card myb"><h3>あなたの馬券</h3><div id="mybets">${myBetsHTML(R,null)}</div></div>`:''}`;
@@ -9761,8 +9809,8 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
-<b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
+<b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
 <p>1〜8着に30・18・12・8・5・3・2・1pt。G3は3倍、G2は5倍、G1は10倍、GPは20倍です。同点はキャラ固有の固定順で決定。</p>
