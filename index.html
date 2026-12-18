@@ -1561,6 +1561,37 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 #dbFlash .dbFlashPlaces b{font-size:17px;color:#fff}
 #dbFlash .dbFlashPlaces span:first-child b{color:#ffda86}
 #dbFlash .dbFlashMoney{font-size:13px}
+</style><style>.gpCalls{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0 5px}
+.gpCalls button{flex:1 0 auto;color:#ffe5a2}
+#gpAir{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#gpAir span{position:absolute;border:2px solid #2a1932;color:#271832;background:#fff6dd;padding:4px 7px;font-size:clamp(12px,2vw,19px);font-weight:900;line-height:1.15;white-space:nowrap;box-shadow:2px 3px #190e26;animation:gpShout 1.85s both;transform:translate(-50%,-50%)}
+#gpAir span:after{content:"";position:absolute;left:25%;bottom:-7px;width:7px;height:7px;background:inherit;border:solid #271832;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#gpAir .mine{background:#ffda64}
+@keyframes gpShout{0%{opacity:0;transform:translate(-50%,5%) scale(.65)}12%{opacity:1;transform:translate(-50%,-25%) scale(1.08)}75%{opacity:1}100%{transform:translate(-50%,-85%);opacity:0}}
+</style><style>.gpNews{margin:14px 0;padding:clamp(10px,2vw,21px);background:repeating-linear-gradient(0deg,#65421a09 0 1px,transparent 1px 4px),#f2e8cf;color:#251c16;font:15px/1.55 "Yu Mincho","Hiragino Mincho ProN",serif;box-shadow:inset 0 0 0 3px #bfa981;text-align:left}
+.gpNews header,.gpLead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.gpNews header{border-block:4px double #241b16;padding:6px 0}
+.gpNews header strong{font-size:clamp(24px,4vw,38px);letter-spacing:.06em;font-weight:900}
+.gpNews header span,.gpNews footer,.gpEntry small{font:12px/1.6 sans-serif;display:block}
+.gpDateline{background:#30241d;color:#fff4d3;text-align:center;padding:4px;font:bold 13px/1.5 sans-serif}
+.gpLead{padding:14px 0;flex-wrap:nowrap}
+.gpLead>div:first-child{width:24%;max-width:108px;display:grid;place-items:center}
+.gpLead>div:first-child>*{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.gpLead>div+div{flex:1}
+.gpLead strong{color:#911d16;font-size:clamp(19px,3vw,28px);line-height:1.25}
+.gpLead p{margin:6px 0 0;color:#251c16}
+.gpNews section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:0 12px}
+.gpEntry{display:flex;gap:6px;border-bottom:1px solid #948568;padding:8px 0;font-size:14px}
+.gpEntry strong{color:#9c2417;font-size:20px}.gpEntry b{font-size:16px}.gpNews footer{padding-top:8px}
+#gradeIntro{--ink:#75ebc2;position:fixed;top:23%;left:50%;transform:translateX(-50%);isolation:isolate;z-index:99990;pointer-events:none;text-align:center;width:min(95vw,620px);animation:fanFade 4s both}
+#gradeIntro[data-g=G2]{--ink:#7dcfff}#gradeIntro[data-g=G1]{--ink:#ff826c}#gradeIntro[data-g=GP]{--ink:#ffdc66}
+#gradeIntro div{background:linear-gradient(90deg,transparent,#120d25ed 18% 82%,transparent);border-block:4px double var(--ink);color:#fff3ce;padding:9px 0;animation:fanIn .45s steps(10) both}
+#gradeIntro strong{display:block;font:bold clamp(50px,10vw,90px)/1.08 Georgia,serif;color:var(--ink);text-shadow:0 4px #733526,0 6px #000,0 0 20px var(--ink)}
+#gradeIntro small{font-weight:900;letter-spacing:.25em}
+#gradeIntro i{position:absolute;left:50%;top:50%;background:var(--ink);width:6px;height:6px;box-shadow:0 0 9px var(--ink);animation:fanSpark 1.25s steps(18) var(--d) 3 both}
+@keyframes fanSpark{from{transform:rotate(var(--a)) translateX(50px)}to{transform:rotate(var(--a)) translateX(min(40vw,235px));opacity:0}}
+@keyframes fanFade{0%,100%{opacity:0}10%,83%{opacity:1}}
+@keyframes fanIn{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
 </style></head>
 <body>
 <style>
@@ -3606,7 +3637,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612180700'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612181000'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -5081,7 +5112,7 @@ VIEWS.team=()=>{
     <div class="sle">${eq}</div></div>
     <div class="sbt"><button class="btn sm" data-a="tmv" data-i="${i}" data-d="-1" ${i===0?'disabled':''} aria-label="前へ">←</button><button class="btn sm" data-a="trm" data-i="${i}" aria-label="外す">外す</button><button class="btn sm" data-a="tmv" data-i="${i}" data-d="1" ${i>=S.team.length-1?'disabled':''} aria-label="後ろへ">→</button></div></div>`};
   return `<div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="font-size:28px">編成</h2><span class="row" style="gap:14px"><span>編成戦力 <b style="font-size:22px">${fmt(teamPower())}</b></span><button class="btn sm pri" data-a="autoteam">おまかせ装備（${S.team.length}体）</button></span></div>
-  <h3 class="sec">前衛 <span class="mut" style="font-size:15px">場に出て戦う3体。枠をドラッグして入れ替え、一覧へ戻すと外れる</span></h3><div class="slots">${[0,1,2].map(slot).join('')}</div>
+  <h3 class="sec">前衛 <span class="mut" style="font-size:15px">場に出て戦う3体。編成から外すと装備も外れます。並べ替えでは装備を維持します。</span></h3><div class="slots">${[0,1,2].map(slot).join('')}</div>
   <h3 class="sec">控え <span class="mut" style="font-size:15px">交代要員。控えにいる間だけ効くパッシブもある</span></h3><div class="slots">${[3,4,5].map(slot).join('')}</div>
   <h3 class="sec">相性チェック</h3><div class="card"><p class="mut" style="margin-top:0">数字：その属性の攻撃を2倍で受ける仲間の数 ／ 下：その属性の敵に2倍を出せる技があるか（6体全体）</p>
   <div class="wk">${ELS.map(e=>{const w=T.filter(d=>tmul(e,d.el)===2).length,c=T.some(d=>d.sk.some(k=>SK[k].pow>0&&tmul(SK[k].el,e)===2));
@@ -5513,8 +5544,9 @@ A.loopset=d=>{S.set.loop=!S.set.loop;save();stageModal(cfgFromKey(d.k))};
 A.drop=d=>catDetail(d.id,d.k);
 A.cat=d=>catDetail(d.id,null);
 A.unit=d=>go('units',d.id);
-A.tadd=d=>{const i=S.team.indexOf(d.id);if(i>=0){if(S.team.length<=1)return toast('最低1体は編成が必要です');S.team.splice(i,1)}else{if(S.team.length>=TEAM_MAX)return toast(`編成は${TEAM_MAX}体までです`);S.team.push(d.id)}save();render(true)};
-A.trm=d=>{if(S.team.length<=1)return toast('最低1体は編成が必要です');S.team.splice(+d.i,1);save();render(true)};
+function dropTeamGear(id){if(S.units[id]?.gear)for(const sl of SLOT_KEYS)unequip(id,sl)}
+A.tadd=d=>{const i=S.team.indexOf(d.id);if(i>=0){if(S.team.length<=1)return toast('最低1体は編成が必要です');dropTeamGear(d.id);S.team.splice(i,1)}else{if(S.team.length>=TEAM_MAX)return toast(`編成は${TEAM_MAX}体までです`);S.team.push(d.id)}save();render(true)};
+A.trm=d=>{if(S.team.length<=1)return toast('最低1体は編成が必要です');dropTeamGear(S.team[+d.i]);S.team.splice(+d.i,1);save();render(true)};
 A.tmv=d=>{const i=+d.i,j=i+ +d.d;if(j<0||j>=S.team.length)return;[S.team[i],S.team[j]]=[S.team[j],S.team[i]];save();render(true)};
 function costLv(id,n){const o=S.units[id];let c=0;for(let l=o.lv;l<Math.min(LV_CAP,o.lv+n);l++)c+=Math.max(10,Math.round((expNeed(l)-(l===o.lv?o.exp:0))*lvCoin(l)));return c}
 A.lvup=d=>{const o=S.units[d.id],c=lvCost(d.id);if(S.coins<c||o.lv>=LV_CAP)return;S.coins-=c;o.lv++;o.exp=0;save();render(true)};
@@ -5888,7 +5920,7 @@ function dndPlan(id,to){
   if(to==='out'){
     if(j<0)return null;
     if(T.length<=1)return {txt:'最低1体は必要',bad:true};
-    return {txt:'編成から外す',out:true,run:()=>{T.splice(j,1);return `${nm}を編成から外した`}};
+    return {txt:'編成から外す',out:true,run:()=>{dropTeamGear(id);T.splice(j,1);return `${nm}を編成から外した`}};
   }
   const i=+to,occ=T[i];
   if(occ===id)return null;
@@ -5897,7 +5929,7 @@ function dndPlan(id,to){
     if(j===T.length-1)return null; // すでに最後尾
     return {txt:'最後尾へ移動',run:()=>{T.splice(j,1);T.push(id);return `${nm}を${slotName(T.length-1)}へ移動した`}};
   }
-  if(occ)return {txt:`${DEFS[occ].name}と交代`,run:()=>{T[i]=id;return `${nm}を${slotName(i)}に入れた（${DEFS[occ].name}は編成から外れた）`}};
+  if(occ)return {txt:`${DEFS[occ].name}と交代`,run:()=>{dropTeamGear(occ);T[i]=id;return `${nm}を${slotName(i)}に入れた（${DEFS[occ].name}は編成から外れた）`}};
   if(T.length>=TEAM_MAX)return {txt:`編成は${TEAM_MAX}体まで`,bad:true};
   return {txt:`${slotName(T.length)}に入れる`,run:()=>{T.push(id);return `${nm}を${slotName(T.length-1)}に入れた`}};
 }
@@ -6290,7 +6322,7 @@ const dbAll=()=>[...POOL,...POOL6];
 // The new performance modifier takes effect only on races at/after this slot.
 const DB_POWER=Date.parse('2026-12-18T06:30:00+09:00')/DB_STEP;
 const DB_DAILY=Date.parse('2026-12-18T06:45:00+09:00')/DB_STEP;
-const DB_CACHE='derby.league.3';
+const DB_CACHE='derby.league.5';
 function dbDailyPower(id,no){
  const u=mulberry(hash('derby.daily.v1/'+dbDay(no)+'/'+id))();
  return u<.05?.15:u<.20?.08:u<.80?0:u<.95?-.08:-.15;
@@ -6302,10 +6334,88 @@ function dbPaceBonus(l,id,no){
  const xp=l.day===dbDay(no)?l.xp[id]||0:0;
  return .10*(dbDailyPower(id,no)+(no>=DB_DAILY?dbGrowth(xp):.15*xp/(xp+12000)));
 }
-function dbState(){return {next:DB_FIRST,days:{},weeks:{},wins:{},past:{},last:{},load:{},grades:[],xp:{}}}
+// Freeze editorial information before the first race of the JST day.
+// Only public form data goes into the report; mask names at reading time.
+function gpIssue(l){
+ const c=dbCard(l,l.gp.no),ids=l.gp.ids;
+ const field=c.runners.map(r=>{
+  const id=r.d.id,rank=ids.indexOf(id)+1,pts=l.weeks[id]||0;
+  const top3=r.past.filter(p=>p<=3).length,first=r.past.filter(p=>p===1).length;
+  const turn={nige:'先手を奪って後続を引き離したい',senko:'好位から早めに抜け出す構え',sashi:'中団で脚を温存し直線勝負',oikomi:'最後方からの一気に懸ける'}[r.sty];
+  const key=r.s>=r.t&&r.s>=r.p?'速さ':r.t>=r.p?'持久力':'末脚';
+  const recent=first>=2?'近走で'+first+'勝の勢い':r.past[0]===1?'前走を制して参戦':top3>=3?'近走で'+top3+'回の馬券圏内':r.d.el===c.venue?'得意属性の舞台で浮上も':r.train>=3?'追い切りの反応良し':r.train<2?'追い切りは重め、変わり身に期待':'展開がかみ合えば上位も';
+  const score=(11-rank)*.48+top3*.45+first*.6+r.train*.5+r.s*.55+r.t*(c.dist.m===500?.85:.15)+r.p*.5+(PACE_F[c.pace][r.sty]||0)*95+(r.d.el===c.venue?.8:0);
+  return {id,num:r.num,rank,pts,sty:r.sty,score,past:r.past.slice(),copy:key+'が持ち味。'+turn+'。'+recent+'。'}
+ });
+ const picks=field.slice().sort((a,b)=>b.score-a.score||a.rank-b.rank).map(a=>a.num);
+ const pace={high:'先手争いは激化必至。前が競り合えば、直線で差し・追込勢に勝機。',mid:'平均ペースを想定。最終コーナーでの位置取りが勝負を分ける。',slow:'序盤は落ち着きそうだ。後方勢は早めに動かないと前を残す。'}[c.pace];
+ const title={nige:'逃走劇の幕が開く',senko:'好位から王座を狙う',sashi:'直線一閃、差し切りへ',oikomi:'大外一気で頂点へ'}[field[picks[0]-1].sty];
+ return {field,picks,pace,title,course:RVEN[c.venue].n+'・砂'+c.dist.m+'m・'+c.ground.n}
+}
+function gpNewspaper(gp){
+ const {field,picks,pace,title,course}=gp.issue;
+ const who=r=>r.num+'番'+(S.units[r.id]?' '+esc(DEFS[r.id].name):'');
+ const best=field[picks[0]-1],other=field[picks[1]-1];
+ return `<article class="gpNews">
+ <header><strong>深淵競馬新聞</strong><span>${dbDate(gp.no).toISOString().slice(0,10).replaceAll('-','.')}<br>午前0時発行　GP特別号</span></header>
+ <div class="gpDateline">22:00 発走　${course}　10頭</div>
+ <div class="gpLead"><div>${dbSprite(dbMask(DEFS[best.id],best.num))}</div><div><strong>${who(best)}<br>${title}</strong><p>対抗は${STY[other.sty]}の${who(other)}。 ${pace}</p></div></div>
+ <div class="gpDateline">本紙の印　◎ 本命　○ 対抗　▲ 単穴　△ 連下</div>
+ <section>${field.map(r=>`<div class="gpEntry"><strong>${['◎','○','▲','△'][picks.indexOf(r.num)]||'　'}</strong><div><b>${who(r)}〈${STY[r.sty]}〉</b><small>週間${r.rank}位　${fmt(r.pts)}pt　近走 ${r.past.join('・')||'―'}</small>${r.copy}</div></div>`).join('')}</section>
+ <footer>近走は左から新しい順。順位・戦績は発行時点の記録です。</footer></article>`
+}
+const preRaceGrade=(no,ms)=>no*DB_STEP>ms&&no*DB_STEP-ms<=5000&&dbGrade(no)!=='通常'?dbGrade(no):'';
+let fanLast=0;
+function gradeIntro(){
+ const no=dbSlot()+1,g=preRaceGrade(no,dbNow()),el=document.getElementById('gradeIntro');
+ const visible=TAB==='casino'&&SUB==='race'&&!BT&&!document.hidden&&dbReady()&&RACE?.no===no;
+ if(!g||!visible){el?.remove();return}
+ if(fanLast===no)return;
+ fanLast=no;
+ const b=document.createElement('div');b.id='gradeIntro';b.dataset.g=g;b.setAttribute('role','status');
+ b.innerHTML=`<div><small>◆　重賞発走　◆</small><strong>${g}</strong><span>${dbTime(no)}　${RACE.card.dist.m}m</span></div>`+
+ Array.from({length:24},(_,i)=>`<i style="--a:${i*15}deg;--d:${i%3*.12}s"></i>`).join('');
+ document.body.appendChild(b);setTimeout(()=>b.remove(),Math.min(4100,no*DB_STEP-dbNow()))
+}
+setInterval(gradeIntro,200);
+
+let gpView=0;
+const gpNo=n=>dbDay(n)*288-108+264;
+const gpTicketKey=n=>dbGrade(n)==='GP'?'gpTicket':'ticket';
+const gpActive=()=>gpView&&gpView===dbLeague.gp?.no&&gpView>dbSlot();
+function gpPanel(){
+ const slot=dbSlot(),gp=dbLeague.gp;
+ let next=gpNo(slot);
+ while(dbGrade(next)!=='GP'||next<slot||next===slot&&!dbLive())next+=288;
+ const open=gp&&gp.no>slot,live=gp&&gp.no===slot&&dbLive(),t=S.casino.race.gpTicket;
+ return `<section class="card"><h3 style="color:var(--gold)">GP　水・日曜 22:00 発走</h3>
+ <p>開催日0時の週間ポイント上位10体が出走。馬番とオッズは固定です。当日の経験値と疲労は発走時に反映されます。</p>
+ ${open||live?`<button class="btn pri big" data-a="gpOpen">${live?'GPを観戦する':'GP前売り馬券を購入する'}</button>
+ ${t?.no===gp.no?`<p>購入済み ${t.bets.length}件　${coin(t.stake)}</p>`:''}
+`:
+ `<p>次の前売り開始　${dbDate(next).toISOString().slice(5,10).replace('-','/')} 0:00（日本時間）</p>`}${gp?gpNewspaper(gp):''}</section>`
+}
+A.gpOpen=()=>{
+ const no=dbLeague.gp?.no;
+ if(!dbReady()||!casinoOpen()||!no||no<dbLeague.next)return toast('現在はGPの受付時間外です');
+ closeM();raceLeave();gpView=no;RACE=null;go('casino','race')
+};
+A.gpBack=()=>{gpView=0;RACE=null;render()};
+function gpOddsCard(c){
+ if(c.g!=='GP')return c;
+ // GP odds use the same zero-fatigue, zero-experience baseline for every buyer.
+ return {...c,runners:c.runners.map(r=>({...r,fat:0,form:(r.train-2)*.003+.004,edge:r.gpEdge}))}
+}
+
+function dbState(){return {next:DB_FIRST,days:{},weeks:{},wins:{},past:{},last:{},load:{},grades:[],xp:{},gpResults:{}}}
 function dbReset(l,n){
- if(l.day!==dbDay(n)){l.day=dbDay(n);l.days={};l.xp={}}
+ const changed=l.day!==dbDay(n);if(changed){l.day=dbDay(n);l.days={};l.xp={}}
  if(l.week!==dbWeek(n)){l.week=dbWeek(n);l.weeks={};l.grades=[]}
+ if(changed){
+  const no=gpNo(n);
+  l.gp=dbGrade(no)==='GP'?{no,ids:dbRank(l.weeks).slice(0,10).map(d=>d.id)}:null;
+  if(l.gp)l.gp.issue=gpIssue(l);
+ }
 }
 function dbRank(points){
  return dbAll().sort((a,b)=>(points[b.id]||0)-(points[a.id]||0)||hash(a.id)-hash(b.id))
@@ -6313,7 +6423,7 @@ function dbRank(points){
 function dbCard(l,no){
  RZ??=derbyStats();
  const R=mulberry(hash('race'+no)),g=dbGrade(no),daily=l.day===dbDay(no)?l.days:{},weekly=l.week===dbWeek(no)?l.weeks:{};
- const ranked=dbRank(g==='GP'?weekly:daily),n=Math.min(ranked.length,g==='通常'?pick([10,12,14,16],R):({G3:16,G2:14,G1:12,GP:10})[g]);
+ const ranked=g==='GP'&&l.gp?.no===no?l.gp.ids.map(id=>DEFS[id]):dbRank(g==='GP'?weekly:daily),n=Math.min(ranked.length,g==='通常'?pick([10,12,14,16],R):({G3:16,G2:14,G1:12,GP:10})[g]);
  const pool=g==='通常'?ranked.filter((d,i)=>{
   if(l.last[d.id]!==no-1)return true;
   return i>=9&&i<=18?R()<.28:i>18&&R()<.035;
@@ -6327,7 +6437,7 @@ function dbCard(l,no){
   const note=rest?'次走へ疲れを取りたい。今日は無理をさせません。':gap===1?(g==='通常'?'連闘でもポイントを積みたい。勝負です！':'連闘ですが、この大一番に懸けます。'):attack?'勝負仕上げ。最後まで出し切ります！':train<2?'追い切りの動きが重い。展開に期待します。':train>2?'反応は上々。いい脚を使えそうです。':'いつもの走りで、流れに乗りたいですね。';
   runners.push({d,i,num:i+1,cond,...RZ[id],train,fat,rest,attack,note,past:l.past[id]||[],wins:l.wins[id]||0,
     form:(train-2)*.003-fat*.00024+(rest?-.009:attack?.004:0),
-    ...(no>=DB_POWER?{edge:dbPaceBonus(l,id,no)}:{})});
+    ...(g==='GP'?{gpEdge:.10*dbDailyPower(id,no)}:{}),...(no>=DB_POWER?{edge:dbPaceBonus(l,id,no)}:{})});
  }
   const dbl=Math.max(0,n-8);let k=0;for(let w=1;w<=8&&k<n;w++){const m=w>8-dbl?2:1;for(let j=0;j<m&&k<n;j++)runners[k++].waku=w} // 頭数が8を超えたら外の枠から2頭ずつ
   const dist=pick(DIST,R),ground=GROUND[R()<.62?0:R()<.6?1:2],venue=pick(ELS,R),dir=R()<.5?'L':'R';
@@ -6346,6 +6456,7 @@ function dbApply(l,c,o){
   l.load[id]=clamp(r.fat+(r.rest?-8:r.attack?44:32),0,100);
   return {id,num:i+1,pt}
  });
+ if(c.g==='GP')l.gpResults[c.no]=o.slice();
  if(c.g!=='通常')l.grades.push({no:c.no,rows});
  l.next=c.no+1;
 }
@@ -6374,7 +6485,7 @@ async function dbSync(){
   RACE=null;
   if(!mode)try{const v=JSON.parse(localStorage.getItem(DB_CACHE));if(v?.next>=DB_FIRST&&v.next%288===180&&v.xp&&typeof v.xp==='object')dbLeague=v}catch{}
  }
- const pending=S.casino.race.ticket;
+ const pending=[S.casino.race.ticket,S.casino.race.gpTicket].filter(Boolean).sort((a,b)=>a.no-b.no)[0];
  if(!mode&&(!dbAnchor||dbUntil<dbSlot()||(pending&&pending.no<=dbSlot()&&dbDraw[pending.no]==null))){
   const client=await cloudClient();
   let start=Math.min(dbLeague.next,pending?.no||Infinity);
@@ -6398,7 +6509,7 @@ async function dbSync(){
   if(l.next%288===180&&!mode)try{localStorage.setItem(DB_CACHE,JSON.stringify(l))}catch{}
   if(l.next%100===0){await new Promise(r=>setTimeout(r,0));if(mode!==DEV)return}
  }
- dbReset(l,dbSlot());dbSettle();
+ dbReset(l,dbSlot());dbSettle();dbSettle('gpTicket');
  }catch(e){dbError=e.message;dbRetry=performance.now()+8000}
  finally{dbBusy=false;dbSyncUI()}
 }
@@ -6565,17 +6676,18 @@ const raceS0=card=>CRS.F-card.dist.m; // スタート地点（コース上の位
 
 // ---------------- 画面 ----------------
 let RACE=null,RACE_SPD=1,RACE_RAF=0;
-const dbOdds=raceOddsSync;
+const dbOdds=c=>raceOddsSync(gpOddsCard(c));
 function dbResult(c,odds,ticket,rec){
- const res=dbSim(c,rec),o=res.order;
+ const order=!rec&&c.g==='GP'&&dbLeague.gpResults[c.no];
+ const res=order?{order}:dbSim(c,rec),o=res.order;
  res.tix=(ticket?.bets||[]).map(b=>{
   const keys=combos(b.t,b.m,b.cols,b.multi,c),hits=hitKeys(b.t,o,c);
   return {...b,keys,pay:hits.reduce((s,k)=>s+(keys.includes(k)?Math.floor(b.amt*odds[b.t][k]):0),0)}
  });
- res.stake=ticket?.stake||0;res.pay=res.tix.reduce((s,b)=>s+b.pay,0);res.photo=res.fin[o[1]]-res.fin[o[0]]<.05;return res
+ res.stake=ticket?.stake||0;res.pay=res.tix.reduce((s,b)=>s+b.pay,0);res.photo=!!res.fin&&res.fin[o[1]]-res.fin[o[0]]<.05;return res
 }
 function dbFlash(x){
- if(TAB==='casino'&&SUB==='race'&&!BT)return;
+ if(TAB==='casino'&&SUB==='race'&&!BT&&RACE?.no===x.no)return;
  const net=x.pay-x.stake,sign=net>0?'+':'',who=cloudUid,dev=DEV;
  const btn=document.createElement('button');
  btn.type='button';btn.id='dbFlash';btn.setAttribute('aria-live','polite');
@@ -6590,62 +6702,65 @@ function dbFlash(x){
  },400)
 }
 
-function dbSettle(){
- const a=S.casino.race,t=a.ticket;
+function dbSettle(key='ticket'){
+ const a=S.casino.race,t=a[key];
  if(!t||raidBench||cloudSigningOut||(!DEV&&!cloudReady))return;
- if(t.no>=DB_POWER&&t.card?.power!==(t.no>=DB_DAILY?2:1)){
-  delete a.ticket;S.coins+=t.stake;save();cloudSchedule(0);renderCur();
+ if((key==='ticket'&&dbGrade(t.no)==='GP')||t.no>=DB_POWER&&t.card?.power!==(t.no>=DB_DAILY?2:1)){
+  delete a[key];S.coins+=t.stake;save();cloudSchedule(0);renderCur();
   toast('ダービー仕様更新前の馬券を返金しました　'+fmt(t.stake)+' コイン');return;
  }
  if(t.no>=dbLeague.next||(!DEV&&dbDraw[t.no]==null))return;
  const c=t.card,res=dbResult(c,dbOdds(c),t,false);
- delete a.ticket;a.receipt={no:t.no,stake:t.stake,pay:res.pay,order:res.order.map(i=>i+1)};
+ delete a[key];a.receipt={no:t.no,stake:t.stake,pay:res.pay,order:res.order.map(i=>i+1)};
  S.coins+=res.pay;czRecord(t.stake,res.pay);S.casino.stats.races++;save();renderCur();
  dbFlash(a.receipt)
 }
 function raceGet(){
- const no=dbLeague.next;
+ const no=gpActive()?gpView:dbLeague.next;
  if(!RACE||RACE.owner!==S||RACE.card.runners.some(r=>!!r.d.masked===!!S.units[r.d.id])||RACE.no!==no&&!(RACE.phase==='result'&&RACE.no===dbSlot())){
   const card=raceCard(no);RACE={owner:S,no,card,odds:null,prog:0,bets:[],t:'win',m:'norm',cols:[[],[],[]],multi:false,phase:'card'}
  }
  const R=RACE;
  if(dbLive()&&R.phase==='card'&&R.no===dbSlot()&&dbReady()){
-  R.odds??=dbOdds(R.card);R.res=dbResult(R.card,R.odds,S.casino.race.ticket?.no===no?S.casino.race.ticket:null,true);R.phase='run';
+  if(R.card.g==='GP'){R.card=raceCard(no);gpView=0}
+  const paid=S.casino.race[gpTicketKey(no)];
+  R.odds??=dbOdds(R.card);R.res=dbResult(R.card,R.odds,paid?.no===no?paid:null,true);R.phase='run';
  }
  if(!R.odds&&!R.loading)raceOddsAsync(R);
  return R
 }
 A.rgo=()=>{
- const R=RACE,a=S.casino.race;
- if((a.ticket&&a.ticket.no!==R?.no)||!R?.odds||R.phase!=='card'||R.owner!==S||!dbReady()||R.no!==dbSlot()+1||dbNow()>=R.no*DB_STEP)return toast('受付を終了しました');
+ const R=RACE,a=S.casino.race;if(!R)return;
+ const key=gpTicketKey(R.no),isGP=key==='gpTicket';
+ if((a[key]&&a[key].no!==R?.no)||!R?.odds||R.phase!=='card'||R.owner!==S||!dbReady()||(isGP?R.no!==dbLeague.gp?.no:R.no!==dbSlot()+1)||dbNow()>=R.no*DB_STEP)return toast('受付を終了しました');
  const stake=R.bets.reduce((s,b)=>s+ticketCost(b),0);
  if(!stake||stake>S.coins)return toast('馬券と所持コインを確認してください');
  const {tips,...card}=R.card;
  const extra=R.bets.map(({keys,...b})=>b);
- if(a.ticket)a.ticket={...a.ticket,stake:a.ticket.stake+stake,bets:a.ticket.bets.concat(extra)};
- else a.ticket={no:R.no,stake,bets:extra,card:{...card,runners:card.runners.map(r=>({...r,d:{el:r.d.el}}))}};
- R.bets=[];R.cols=[[],[],[]];S.coins-=stake;save();cloudSchedule(0);render(true);toast('購入確定　今回 '+fmt(stake)+' ／ 累計 '+fmt(a.ticket.stake)+' コイン')
+ if(a[key])a[key]={...a[key],stake:a[key].stake+stake,bets:a[key].bets.concat(extra)};
+ else a[key]={no:R.no,stake,bets:extra,card:{...card,runners:card.runners.map(r=>({...r,d:{el:r.d.el}}))}};
+ R.bets=[];R.cols=[[],[],[]];S.coins-=stake;save();cloudSchedule(0);render(true);toast('購入確定　今回 '+fmt(stake)+' ／ 累計 '+fmt(a[key].stake)+' コイン')
 };
 A.rnext=()=>{RACE=null;render()};
 function raceFinish(R){cancelAnimationFrame(RACE_RAF);R.phase='result';R.hold=0;render()}
-function raceLeave(){cancelAnimationFrame(RACE_RAF);if(RACE?.phase==='run')RACE=null}
+function raceLeave(){gpView=0;cancelAnimationFrame(RACE_RAF);if(RACE?.phase==='run')RACE=null}
 const dbCountdown=no=>{const t=Math.max(0,Math.ceil((no*DB_STEP-dbNow())/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 setInterval(()=>{
  if(!S?.casino||raidBench||(!DEV&&(!cloudReady||cloudSigningOut)))return;
  const on=TAB==='casino'&&SUB==='race'&&casinoOpen(),agenda=$('#dbAgenda')&&!$('#modal').hidden;
- if(!on&&!agenda&&!S.casino.race.ticket)return;
- if(!dbReady()||S.casino.race.ticket?.no<dbLeague.next){dbSync();return}
+ if(!on&&!agenda&&!S.casino.race.ticket&&!S.casino.race.gpTicket)return;
+ if(!dbReady()||S.casino.race.ticket?.no<dbLeague.next||S.casino.race.gpTicket?.no<dbLeague.next){dbSync();return}
  if(on&&!RACE&&!dbBusy){render();return}
- if(on&&RACE){
+ if(on&&RACE&&!gpActive()){
   if(dbLive()&&RACE.phase!=='run'||!dbLive()&&RACE.phase==='card'&&RACE.no!==dbLeague.next)render();
   else if(!dbLive()&&RACE.phase==='run')raceFinish(RACE);
  }
  document.querySelectorAll('[data-dbclock]').forEach(e=>e.textContent=dbCountdown(+e.dataset.dbclock))
 },500);
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&!DEV&&cloudReady){dbAnchor=0;dbRetry=0;if(S?.casino?.race?.ticket||TAB==='casino'&&SUB==='race')dbSync()}
+ if(!document.hidden&&!DEV&&cloudReady){dbAnchor=0;dbRetry=0;if(S?.casino?.race?.ticket||S?.casino?.race?.gpTicket||TAB==='casino'&&SUB==='race')dbSync()}
 });
-const dbTabs=k=>'<div class="row" style="margin:12px 0">'+[['cal','アビスダービー'],['day','日間ポイント'],['week','週間ポイント']].map(([id,title])=>`<button class="btn sm ${k===id?'pri':''}" data-a="dbagenda" data-k="${id}">${title}</button>`).join('')+'</div>';
+const dbTabs=k=>'<div class="row" style="margin:12px 0">'+[['cal','アビスダービー'],['gp','GP'],['day','日間ポイント'],['week','週間ポイント']].map(([id,title])=>`<button class="btn sm ${k===id?'pri':''}" data-a="dbagenda" data-k="${id}">${title}</button>`).join('')+'</div>';
 const dbWait=()=>`<section class="card">${esc(dbError||'発走時刻とレース結果を同期中…')}</section>`;
 // Projection uses only published standings. Never simulate future finishes.
 function dbOutlook(l,slot){
@@ -6653,14 +6768,14 @@ function dbOutlook(l,slot){
  for(let no=l.next;no<=slot+3;no++){
   const c=dbCard(view,no),field=new Map();
   for(const r of c.runners){view.last[r.d.id]=no;field.set(r.d.id,r.num)}
-  if(no>slot)races.push({no,g:c.g,field,fixed:no===l.next})
+  if(no>slot)races.push({no,g:c.g,field,fixed:no===l.next||no===l.gp?.no})
  }
  return races
 }
 function dbRanks(k){
  const pts=k==='day'?dbLeague.days:dbLeague.weeks,slot=dbSlot(),plan=dbOutlook(dbLeague,slot);
  const heads=plan.map(({no,g,fixed})=>`<span class="dbSlot ${fixed?'locked':''}"><strong>${dbDay(no)!==dbDay(slot)?'翌':''}${dbTime(no)}</strong><small>${g}・${fixed?'確定':'仮'}</small></span>`).join('');
- return `<p class="mut">${k==='day'?'毎日0時更新 ／ G1 上位12体・G2 14体・G3 16体':'月曜0時更新 ／ GP 上位10体'}（日本時間）</p>
+ return `<p class="mut">${k==='day'?'毎日0時更新 ／ G1 上位12体・G2 14体・G3 16体':'月曜0時更新 ／ GPは開催日0時の上位10体'}（日本時間）</p>
  <h3>次走予定　<span class="mut">直近3レース</span></h3>
  <p class="mut">確定欄は馬番、○ は出走見込み、― は出走予定なし。仮の予定は現在の順位と連闘条件に基づき、レース結果で変わります。</p>
  <div class="dbPlan"><div class="dbPlanTop"><span>順位・キャラ ／ pt</span>${heads}</div>`+dbRank(pts).map((d,i)=>
@@ -6685,7 +6800,7 @@ function dbCalendar(){
  return html
 }
 A.dbagenda=({k='cal'}={})=>{
- modal(`<div id="dbAgenda" data-k="${k}"><div class="mh"><h2>イベント</h2><button class="btn sm" data-a="close">閉じる</button></div><button class="btn sm" data-a="events">レイドボス</button>${dbTabs(k)}${!dbReady()?dbWait():k==='cal'?dbCalendar():dbRanks(k)}</div>`,true);
+ modal(`<div id="dbAgenda" data-k="${k}"><div class="mh"><h2>イベント</h2><button class="btn sm" data-a="close">閉じる</button></div><button class="btn sm" data-a="events">レイドボス</button>${dbTabs(k)}${!dbReady()?dbWait():k==='gp'?gpPanel():k==='cal'?dbCalendar():dbRanks(k)}</div>`,true);
  if(!dbReady())dbSync()
 };
 const dbPeerBtn=()=>DEV?'':'<button class="btn sm" data-a="dbPeers">みんなの馬券</button>';
@@ -6742,13 +6857,13 @@ setInterval(()=>{
 
 function dbInfo(R){
  const t=S.casino.race.receipt;
- return dbTabs('')+dbPeerBtn()+`<div class="dbLine">発走まで <b style="color:var(--gold)" data-dbclock="${R.no}">${dbCountdown(R.no)}</b>　日本時間・5分間隔　馬券確定後は自動精算
+ return dbTabs(R.card.g==='GP'?'gp':'')+(gpActive()?'<button class="btn sm" data-a="gpBack">← 現在のレースへ</button> ':'')+(R.card.g==='GP'?'<p class="mut">GP前売り　馬番・オッズは0時に固定。疲労・経験は発走時に反映します。</p>':'')+dbPeerBtn()+`<div class="dbLine">発走まで <b style="color:var(--gold)" data-dbclock="${R.no}">${dbCountdown(R.no)}</b>　日本時間・5分間隔　馬券確定後は自動精算
  ${t?`<p>前回購入分　${dbDate(t.no).toISOString().slice(5,10)} ${dbTime(t.no)}　上位 ${t.order.slice(0,3).join(' → ')}番　払戻 ${coin(t.pay)}　収支 ${t.pay>=t.stake?'+':''}${fmt(t.pay-t.stake)}</p>`:''}</div>`
 }
 
 function raceOddsAsync(R){
-  R.loading=true;const a=oddsAcc(R.card);
-  const step=()=>{if(RACE!==R)return;oddsRun(a,R.card,160);R.prog=a.N/ODDS_N;const b=$('#oddsbar');if(b)b.style.width=`${R.prog*100}%`;
+  R.loading=true;const target=gpOddsCard(R.card),a=oddsAcc(target);
+  const step=()=>{if(RACE!==R)return;oddsRun(a,target,160);R.prog=a.N/ODDS_N;const b=$('#oddsbar');if(b)b.style.width=`${R.prog*100}%`;
     if(a.N<ODDS_N)return setTimeout(step,0);
     R.odds=oddsFinal(a,R.card);R.loading=false;if(TAB==='casino'&&SUB==='race'&&R.phase==='card')render(true)};
   setTimeout(step,30);
@@ -6791,7 +6906,7 @@ function markCard(R){
   const head=`<div class="mkh"><span>${wk?'枠':'馬番・馬名 ／ 近5走は左が最新'}</span><span class="mkhr">${O&&!wk?(R.t==='plc'?'複勝':'単勝'):''}</span><span class="mkcs">${cols.map((col,ci)=>`<button class="mka" data-a="mkall" data-c="${ci}" ${col.max===1?'disabled':''} title="${col.max===1?'':'この列をすべて選ぶ／外す'}">${col.n}</button>`).join('')}</span></div>`;
   const rows=wk?units.map(w=>{const hs=c.runners.filter(r=>r.waku===w);return `<div class="mkr wkr">${wkTag(w)}<span class="rnm">${hs.map(r=>`${hn(r)} ${r.d.name}`).join('<br>')}</span><span class="mkcs">${btns(w)}</span></div>`}).join('')
    :c.runners.map(r=>{const cd=COND[r.cond],od=O?(R.t==='plc'?O.plc[r.i]:O.win[r.i]):null;
-    return `<div class="mkr">${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><span class="rnm"><b>${r.d.name}</b> ${elChip(r.d.el)} ${stars(r.d.rar)} <small style="color:var(--gold)">GP ${r.wins}勝</small><br>
+    return `<div class="mkr">${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><span class="rnm"><b>${r.d.name}</b> ${elChip(r.d.el)} ${stars(r.d.rar)} ${r.wins>0?`<small style="color:var(--gold)">GP ${r.wins}勝</small>`:""}<br>
      <span class="rmeta"><span class="sty s-${r.sty}">${STY[r.sty]}</span><span style="color:${cd.c}">${cd.a}${cd.n}</span><span>速さ<b>${grade(r.s)}</b> 持久<b>${grade(r.t)}</b> 末脚<b>${grade(r.p)}</b></span></span></span>
      <span class="rod">${od!=null?`<b>${fmtO(od)}</b><small>${O.rank[r.i]}番人気</small>`:'<small>集計中</small>'}<small class="dbPast" title="前走から順に5走の着順">${Array.from({length:5},(_,i)=>r.past[i]||'–').join('·')}</small></span><span class="mkcs">${btns(r.i)}</span><div class="dbForm"><span>調教 <b>${['微妙','やや重い','普通','良好','絶好'][r.train]}</b>　疲労 <meter min="0" max="100" low="30" high="65" optimum="0" value="${r.fat}"></meter> ${r.fat}%</span><details><summary>陣営</summary><small>「${r.note}」</small></details></div></div>`}).join('');
   return `<div class="bty">${BTK.map(t=>`<button class="${R.t===t?'on':''}" data-a="rtype" data-k="${t}">${BTY[t].n}</button>`).join('')}</div>
@@ -6807,7 +6922,7 @@ function methDesc(R){
 }
 function curKeys(R){return R.odds?combos(R.t,R.m,R.cols.slice(0,colsOf(R.t,R.m).length),R.multi,R.card):[]}
 function slipHTML(R){
- const t=S.casino.race.ticket;
+ const t=S.casino.race[gpTicketKey(R.no)];
  const paid=t&&t.no===R.no?`<details class="dbPaid"><summary>購入済み ${t.bets.length}件　${coin(t.stake)}</summary>${t.bets.map(b=>{const keys=combos(b.t,b.m,b.cols,b.multi,R.card);return `<p>${BTY[b.t].n}　${ticketLabel(R,{...b,keys})}<br>${keys.length}点 × ${fmt(b.amt)} ＝ ${coin(keys.length*b.amt)}</p>`}).join('')}</details>`:'';
   if(!R.odds)return `<div class="card slip">${paid}<h3>オッズ集計中…</h3><p class="mut" style="font-size:14px">このレースを${fmt(ODDS_N)}回走らせて、全券種のオッズを計算しています。</p><div class="bar"><i id="oddsbar" style="width:${R.prog*100}%"></i></div></div>`;
   const keys=curKeys(R),amt=S.casino.amt,cost=keys.length*amt,tot=R.bets.reduce((a,b)=>a+ticketCost(b),0);
@@ -6823,13 +6938,56 @@ function slipHTML(R){
    <button class="btn pri big" data-a="rgo" ${!tot||S.coins<tot?'disabled':''} style="width:100%">${paid?'追加購入を確定する':'馬券を確定する'}</button>${DEV?'':'<p class="mut" style="font-size:13px">確定後、表示名・買い目・金額が同じレースの「みんなの馬券」に公開されます。</p>'}</div>`;
 }
 // レース中の画面
+const derbyCalls=['差せ！','粘れ！','行けー！','そのまま！','まくれ！','逃げ切れ！'];
+function callBar(){
+ return `<div class="gpCalls">${derbyCalls.map((s,k)=>`<button class="btn sm" data-a="dbCall" data-k="${k}">${s}</button>`).join('')}</div><div class="mut" id="gpCallInfo" style="font-size:13px;text-align:center" role="status">${DEV?'開発モード・自分のみ':'野次は観戦中の全員に表示されます（2秒に1回）'}</div>`
+}
+function watching(R){
+ return R&&R===RACE&&R.owner===S&&R.phase==='run'&&TAB==='casino'&&SUB==='race'&&R.no===dbSlot()&&dbLive()&&!document.hidden&&$('#gpAir')&&(DEV||cloudReady&&!cloudSigningOut)
+}
+function cheerPop(R,k,mine){
+ if(!watching(R)||!Number.isInteger(k)||!derbyCalls[k])return;
+ const air=$('#gpAir'),b=document.createElement('span');
+ R.callIndex=((R.callIndex??-1)+1)%4;
+ air.querySelector('[data-lane="'+R.callIndex+'"]')?.remove();
+ b.dataset.lane=R.callIndex;b.className=mine?'mine':'';
+ b.style.left=[19,77,39,59][R.callIndex]+'%';b.style.top=[26,35,49,22][R.callIndex]+'%';
+ b.textContent=derbyCalls[k];air.appendChild(b);setTimeout(()=>b.remove(),1900)
+}
+async function cheerSync(R,k=-1){
+ if(!watching(R)||DEV||k<0&&R.polling)return;
+ if(k<0)R.polling=true;
+ try{
+  const c=await cloudClient();if(!watching(R))return;
+  const {data,error}=await c.rpc('abyss_derby_cheer',{p_no:R.no,p_call:k});
+  if(!watching(R))return;
+  if(error||!data)throw Error();
+  if(k>=0&&data.sent)cheerPop(R,k,true);
+  R.seenCalls??=new Set();
+  for(const entry of data.calls||[]){
+   if(R.seenCalls.has(entry.id))continue;
+   R.seenCalls.add(entry.id);cheerPop(R,entry.k,false)
+  }
+  const info=$('#gpCallInfo');
+  if(info)info.textContent=k>=0&&!data.sent?'少し待ってから送信してください':'野次は観戦中の全員に表示されます（2秒に1回）'
+ }catch{
+  if(watching(R)&&$('#gpCallInfo'))$('#gpCallInfo').textContent='野次を同期できません。通信とGP用SQLの設定を確認してください。'
+ }finally{if(k<0)R.polling=false}
+}
+A.dbCall=({k})=>{
+ const R=RACE;if(!watching(R)||!derbyCalls[+k]||performance.now()<R.callNext)return;
+ R.callNext=performance.now()+2000;
+ if(DEV)cheerPop(R,+k,true);else cheerSync(R,+k)
+};
+setInterval(()=>{if(!DEV&&watching(RACE))cheerSync(RACE)},850);
+
 function raceRunHTML(R){
   return `<div class="rv"><div class="rord" id="rord"></div>
-   <div class="rcvw"><canvas id="rcv" class="px"></canvas><div class="rtags" id="rtags" aria-hidden="true"></div><div class="rslow" id="rslow" hidden>SLOW</div><div class="rphoto" id="rphoto" hidden>写真判定</div></div>
+   <div class="rcvw"><div id="gpAir" aria-hidden="true"></div><canvas id="rcv" class="px"></canvas><div class="rtags" id="rtags" aria-hidden="true"></div><div class="rslow" id="rslow" hidden>SLOW</div><div class="rphoto" id="rphoto" hidden>写真判定</div></div>
    <div class="tinfo"><span id="trem">スタート前</span><span id="tseg"></span><span id="ttime">0:00.0</span></div></div>
    <div class="rcom" id="rcom" aria-live="polite">各キャラ、ゲートに入りました</div>
 
-   ${dbPeerBtn()}
+   ${callBar()} ${dbPeerBtn()} <button class="btn sm" data-a="dbagenda" data-k="gp">GP</button>
    ${R.res.tix.length?`<div class="card myb"><h3>あなたの馬券</h3><div id="mybets">${myBetsHTML(R,null)}</div></div>`:''}`;
 }
 function myBetsHTML(R,order){
@@ -9146,11 +9304,11 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>編成と装備</b><p>編成から外れたユニットの装備を自動で外します。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
 <p>1〜8着に30・18・12・8・5・3・2・1pt。G3は3倍、G2は5倍、G1は10倍、GPは20倍です。同点はキャラ固有の固定順で決定。</p>
-<p>G3は3・9・15時に当日上位16体、G2は12・18時に14体、G1は21時に12体。水・日曜22時のGPは週間上位10体。日間は毎日0時、週間は月曜0時に更新。GP勝利数は累積します。イベントで今週の重賞結果を確認できます。</p>
+<p>G3は3・9・15時に当日上位16体、G2は12・18時に14体、G1は21時に12体。水・日曜22時のGPは開催日0時の週間上位10体で確定。GPタブで前売り馬券を購入できます。日間は毎日0時、週間は月曜0時に更新。GP勝利数は累積します。イベントで今週の重賞結果を確認できます。</p>
 <p>オンライン一覧に現在のゲーム内活動を追加しました。</p></details></div><div class="row"><button class="btn pri" data-a="close">確認しました</button></div>`);
 };
 setInterval(()=>{
