@@ -2855,7 +2855,16 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 @media(max-width:700px){.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.seg button{padding:0 6px}}
 /* 属性限定・ミシックの絵は384pxの画像を縮小して描く（ドットの大きさがそろう） */
 .pxi.lim>img,.tce img.hd{image-rendering:auto}
-</style>
+
+/* 設定：サウンド */
+.snd-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.snd-row label{flex:0 0 5.5em}
+.snd-row input[type=range]{flex:1 1 0;min-width:60px;accent-color:var(--gold);height:28px}
+.snd-row output{flex:0 0 3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.snd-row select{flex:1 1 0;min-width:0}
+.snd-row .btn{flex:0 0 auto}
+.snd-sub{margin-top:-2px}.snd-sub>span:first-child{flex:0 0 5.5em}.snd-sub .mut{font-size:13px}
+@media(max-width:560px){.snd-row{flex-wrap:wrap;gap:6px 8px}.snd-row label{flex:1 0 100%;margin-bottom:-2px}.snd-sub>span:first-child{display:none}}</style>
 
 <div id="battle" hidden></div>
 <div id="modal" hidden></div>
@@ -3709,7 +3718,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612190047'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612190328'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -5801,6 +5810,7 @@ A.mile=d=>{const i=+d.i,[n,g]=MILESTONES[i];if(ownedCount()<n||S.codex.cl.includ
 A.events=()=>{if(!raidUnlocked()){modal(`<div class="mh"><h2 style="margin:0">イベント</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">レイドボスは未解放です。</p>${dbTabs("")}<p></p>`);return;}const now=Date.now(),day=new Date(now);day.setHours(0,0,0,0);const r=raidWindow(now);const fmt=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});const rows=Array.from({length:24},(_,i)=>{const d=new Date(day);d.setHours(i,0,0,0);const t=d.getTime(),w=raidWindow(t),live=now>=t&&now<w.deadline;return `<div class="event-slot${live?' live':''}"><b>${fmt(t)}～${fmt(w.deadline)}</b>${live?' <span>開催中</span>':''}<small>${esc(w.boss.title)}</small></div>`}).join('');modal(`<div class="mh"><h2 style="margin:0">イベント</h2><button class="btn sm" data-a="close">閉じる</button></div>${dbTabs("")}<h3>レイドボス開催スケジュール</h3><p>${day.toLocaleDateString('ja-JP')}・端末の現地時刻</p><p>${r.active?'開催中：'+esc(r.boss.title)+' ／ '+fmt(r.deadline)+'まで':'次回開催：'+fmt((r.slot+1)*3600000)}${DEV?' ／ 開発者モード：常時挑戦可能':''}</p><div class="event-grid">${rows}</div><p class="mut">毎時00分～30分開催。30分～次の00分は休止。</p><button class="btn sm" data-a="events">表示を更新</button>`)};
 A.settings=()=>modal(`<div class="mh"><h2 style="margin:0">設定</h2><button class="btn sm" data-a="close">閉じる</button></div>
   <h3 class="sec" style="margin-top:8px">バトル速度</h3><div class="row">${[1,2].map(v=>`<button class="btn sm ${S.set.speed===v?'pri':''}" data-a="spd" data-v="${v}">×${v}</button>`).join('')}</div>
+  ${bgmSettingsHtml()}
   <h3 class="sec">ゲーム更新</h3><div class="row"><button class="btn sm" data-a="livecheck">更新確認</button><button class="btn sm" data-a="qolnotes">更新内容</button></div><p class="mut" style="font-size:13px">60秒ごとに更新を確認します。戦闘・演出中は適用できません。</p>
   <h3 class="sec">アカウント</h3><p>ユーザーID：${esc(cloudLoginId)}　${esc(cloudStatus)}</p><button class="btn sm" data-a="cloudmenu">クラウドセーブ・ログアウト</button><h3 class="sec">セーブデータ</h3><p class="mut" style="font-size:14px">通常プレイはクラウドと端末に自動保存されます。セーブコードもバックアップに使用できます。</p>
   <textarea id="expc" readonly aria-label="セーブコード">${exportSave()}</textarea><div class="row" style="margin-top:6px"><button class="btn sm" data-a="copy">コードをコピー</button></div>
@@ -9304,6 +9314,7 @@ async function liveApply(){if(!liveSafe()||liveApplying||!liveManifest)return;li
   const backup=JSON.stringify({normal:localStorage.getItem(SAVE_KEY),dev:localStorage.getItem(DEV_KEY),devMax:localStorage.getItem(DEV_MAX_KEY),mode:localStorage.getItem(MODE_KEY),version:GAME_VER});localStorage.setItem('abysscrest_update_backup',backup);
   // No navigation to a different origin: preserve localStorage and the existing window.
   for(const id of liveTimers)window.clearTimeout(id);for(const id of liveIntervals)window.clearInterval(id);for(const id of liveFrames)window.cancelAnimationFrame(id);
+  try{bgmStopAll()}catch(e){}
   document.open();document.write(html);document.close();
 }catch(e){liveApplying=false;liveBanner();liveNotice('更新失敗：'+String(e?.message||e).slice(0,180));console.warn('live update',e);}}
 
@@ -9420,6 +9431,144 @@ const SAN_ENEMY_ART=Object.fromEntries(SAN_ENEMY_ROWS.map(([g,j,n,a])=>['san_ene
 function sanGemReward(recommended){return 10+Math.max(0,Math.min(10,Math.floor((recommended-45000)*10/56500)));}
 // Keep the top sanctuary reward below the first EXP cave (8,650).
 function sanExpReward(req){return 3000+100*Math.round(40*Math.max(0,Math.min(1,(req-45000)/56500)))}
+//@@file js/74_bgm.js
+// ---------- BGM（レイドボス戦）と音量 ----------
+// 曲ファイルは index.html に入れず、GitHub の bgm/ フォルダー（GitHub Pages）に置く。
+// 読み込み先：同じ場所の bgm/…（GitHub Pages・アーティファクト）→ だめなら LIVE_BASE の bgm/…（ランチャーなど）。
+// 音量は端末ごとに localStorage に保存（クラウドセーブには入れない）。
+const BGM_TRACKS={
+  bone1:{f:'bgm/raid_bone_1.mp4',n:'終身の骸骨・第1形態',t:'Fragile Husk'},
+  bone2:{f:'bgm/raid_bone_2.mp4',n:'終身の骸骨・第2形態',t:'Awakened Death'},
+  chronos:{f:'bgm/raid_chronos.mp4',n:'永劫の時神',t:'時間神の歯車'},
+  ark1:{f:'bgm/raid_ark_1.mp4',n:'万物の起源・第1形態',t:'Phase I_Awakening'},
+  ark2:{f:'bgm/raid_ark_2.mp4',n:'万物の起源・第2形態',t:'Sacred Despair'},
+  ark3:{f:'bgm/raid_ark_3.mp4',n:'万物の起源・第3形態',t:'Phase III'}};
+const BGM_VOL_KEY='abysscrest_bgm_vol',BGM_MUTE_KEY='abysscrest_bgm_mute',BGM_FADE_IN=900,BGM_FADE_OUT=1400;
+let bgmVol=(()=>{try{const v=localStorage.getItem(BGM_VOL_KEY);if(v!==null&&/^\d{1,3}$/.test(v))return Math.min(100,+v)}catch(e){}return 70})();
+let bgmMuted=(()=>{try{return localStorage.getItem(BGM_MUTE_KEY)==='1'}catch(e){return false}})();
+const BGM={ready:false,ctx:null,decks:[],cur:null,preview:null,previewSel:'bone1',timer:0,last:0,pending:false};
+
+// いま流すべき曲（なければ null）
+function bgmWant(){
+  if(BT){
+    if(raidBench||BT.over||BT.cfg?.kind!=='raid')return null;
+    const id=BT.cfg.enemies?.[0]?.id;
+    if(id==='raid_bone')return BT.raidPhase===2?'bone2':'bone1';
+    if(id==='raid_chronos')return 'chronos';
+    if(id==='raid_ark1')return 'ark'+Math.min(3,Math.max(1,BT.ar?.phase||1));
+    return null;
+  }
+  return BGM.preview&&document.getElementById('bgm-vol')?BGM.preview:null;
+}
+const bgmGain=()=>bgmMuted?0:Math.pow(bgmVol/100,2);
+function bgmUrls(f){
+  const out=[];
+  try{if(/^https?:$/.test(location.protocol)&&!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname))out.push(new URL(f,location.href).href)}catch(e){}
+  const g=LIVE_BASE+f;if(!out.includes(g))out.push(g);return out;
+}
+// iPhone などは audio.volume が効かないので、そのときだけ Web Audio の音量つまみを通す
+function bgmNeedsCtx(){try{const a=new Audio();a.volume=.5;return Math.abs(a.volume-.5)>.01}catch(e){return false}}
+function bgmSilent(){
+  const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+  for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+function bgmDeck(){
+  const el=new Audio(),d={el,id:null,key:null,urls:[],ui:0,fade:0,target:0,stop:false,gain:null,hidden:false};
+  el.loop=true;el.preload='auto';el.setAttribute('playsinline','');
+  if(BGM.ctx){try{el.crossOrigin='anonymous';const s=BGM.ctx.createMediaElementSource(el);d.gain=BGM.ctx.createGain();d.gain.gain.value=0;s.connect(d.gain);d.gain.connect(BGM.ctx.destination)}catch(e){d.gain=null}}
+  el.addEventListener('error',()=>{
+    if(!d.id||el.src!==d.urls[d.ui])return;
+    if(d.ui+1<d.urls.length){d.ui++;el.src=d.urls[d.ui];bgmPlay(d);return}
+    console.warn('BGM を読み込めませんでした',d.urls);
+    if(BGM.preview===d.id){BGM.preview=null;bgmPrevLabel();toast('BGMを読み込めませんでした（通信または bgm フォルダーを確認）')}
+    d.key=null;
+  });
+  return d;
+}
+// 最初のタップ・キー入力で音を出せる状態にする（ブラウザーの自動再生の制限のため）
+function bgmUnlock(){
+  if(BGM.ctx&&BGM.ctx.state!=='running')BGM.ctx.resume().catch(()=>{});
+  if(BGM.pending&&BGM.cur){BGM.pending=false;bgmPlay(BGM.cur)}
+  if(BGM.ready)return;BGM.ready=true;
+  try{const C=bgmNeedsCtx()&&(window.AudioContext||window.webkitAudioContext);if(C){BGM.ctx=new C();BGM.ctx.resume?.().catch(()=>{})}}catch(e){BGM.ctx=null}
+  BGM.decks=[bgmDeck(),bgmDeck()];
+  let url=null;try{url=bgmSilent()}catch(e){}
+  if(url)for(const d of BGM.decks){d.el.src=url;const p=d.el.play();p?.then?.(()=>{if(!d.id)d.el.pause()}).catch(()=>{})}
+  bgmTick();
+}
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,bgmUnlock,true));
+function bgmPlay(d){
+  if(document.hidden){d.hidden=true;return}
+  const p=d.el.play();p?.catch?.(e=>{if(e?.name==='NotAllowedError')BGM.pending=true});
+}
+function bgmApply(d){const g=Math.max(0,Math.min(1,bgmGain()*d.fade));if(d.gain)d.gain.gain.value=g;else d.el.volume=g}
+function bgmFadeRun(){if(!BGM.timer){BGM.last=performance.now();BGM.timer=setInterval(bgmStep,50)}}
+function bgmStep(){
+  const now=performance.now(),dt=Math.min(250,now-BGM.last);BGM.last=now;let busy=false;
+  for(const d of BGM.decks){
+    if(d.fade!==d.target){const up=d.target>d.fade,r=dt/(up?BGM_FADE_IN:BGM_FADE_OUT);d.fade=up?Math.min(d.target,d.fade+r):Math.max(d.target,d.fade-r);busy=true}
+    if(d.stop&&d.fade===0){d.stop=false;d.id=null;d.hidden=false;d.el.pause()}
+    bgmApply(d);
+  }
+  if(!busy){clearInterval(BGM.timer);BGM.timer=0}
+}
+function bgmSwitch(id){
+  const old=BGM.cur;if((old?.id||null)===id)return;
+  if(old){old.target=0;old.stop=true}
+  BGM.cur=null;
+  if(id&&BGM_TRACKS[id]){
+    const d=BGM.decks.find(x=>x!==old&&!x.id)||BGM.decks.find(x=>x!==old)||BGM.decks[0];
+    d.id=id;d.stop=false;d.hidden=false;d.fade=0;d.target=1;bgmApply(d);
+    if(d.key===id){try{d.el.currentTime=0}catch(e){}}
+    else{d.key=id;d.urls=bgmUrls(BGM_TRACKS[id].f);d.ui=0;d.el.src=d.urls[0]}
+    bgmPlay(d);BGM.cur=d;
+  }
+  bgmFadeRun();
+}
+function bgmTick(){
+  if(!BGM.ready)return;
+  if(document.hidden){for(const d of BGM.decks)if(d.id&&!d.el.paused){d.el.pause();d.hidden=true}return}
+  for(const d of BGM.decks)if(d.id&&d.hidden){d.hidden=false;if(d.stop){d.stop=false;d.id=null;d.fade=0;bgmApply(d)}else bgmPlay(d)}
+  if(BGM.preview&&(BT||!document.getElementById('bgm-vol'))){BGM.preview=null}
+  bgmSwitch(bgmWant());
+}
+function bgmStopAll(){BGM.preview=null;for(const d of BGM.decks){d.id=null;d.stop=false;d.fade=d.target=0;try{d.el.pause()}catch(e){}}BGM.cur=null}
+setInterval(bgmTick,250);
+document.addEventListener('visibilitychange',bgmTick);
+addEventListener('pagehide',bgmStopAll);
+
+// ---------- 設定画面 ----------
+function bgmSettingsHtml(){
+  return `<h3 class="sec">サウンド</h3>
+  <div class="snd-row"><label for="bgm-vol">BGM音量</label><input id="bgm-vol" type="range" min="0" max="100" step="1" value="${bgmVol}" aria-valuetext="${bgmVol}%"><output id="bgm-vol-n" for="bgm-vol">${bgmVol}%</output><button class="btn sm ${bgmMuted?'warn':''}" id="bgm-mute" data-a="bgmmute" aria-pressed="${bgmMuted}">${bgmMuted?'消音中':'消音'}</button></div>
+  <div class="snd-row"><label for="bgm-prev-sel">試聴</label><select id="bgm-prev-sel" aria-label="試聴する曲">${Object.entries(BGM_TRACKS).map(([k,t])=>`<option value="${k}" ${k===BGM.previewSel?'selected':''}>${esc(t.n)}</option>`).join('')}</select><button class="btn sm" id="bgm-prev" data-a="bgmprev">${BGM.preview?'■ 停止':'▶ 再生'}</button></div>
+  <div class="snd-row snd-sub"><span aria-hidden="true"></span><span class="mut" id="bgm-prev-title">曲名：${esc(BGM_TRACKS[BGM.previewSel].t)}</span></div>
+  <p class="mut" style="font-size:13px">レイドボス戦で流れます。音量はこの端末に保存されます。</p>`;
+}
+function bgmPrevLabel(){const b=document.getElementById('bgm-prev');if(b)b.textContent=BGM.preview?'■ 停止':'▶ 再生'}
+function bgmSetVol(v){
+  bgmVol=Math.max(0,Math.min(100,Math.round(+v||0)));try{localStorage.setItem(BGM_VOL_KEY,String(bgmVol))}catch(e){}
+  const n=document.getElementById('bgm-vol-n');if(n)n.textContent=bgmVol+'%';const r=document.getElementById('bgm-vol');if(r)r.setAttribute('aria-valuetext',bgmVol+'%');
+  for(const d of BGM.decks)bgmApply(d);
+}
+document.addEventListener('input',e=>{if(e.target?.id==='bgm-vol')bgmSetVol(e.target.value)});
+document.addEventListener('change',e=>{
+  if(e.target?.id==='bgm-vol')bgmSetVol(e.target.value);
+  if(e.target?.id==='bgm-prev-sel'&&BGM_TRACKS[e.target.value]){BGM.previewSel=e.target.value;const t=document.getElementById('bgm-prev-title');if(t)t.textContent='曲名：'+BGM_TRACKS[BGM.previewSel].t;if(BGM.preview){BGM.preview=BGM.previewSel;bgmTick()}}
+});
+A.bgmmute=()=>{
+  bgmMuted=!bgmMuted;try{localStorage.setItem(BGM_MUTE_KEY,bgmMuted?'1':'0')}catch(e){}
+  const b=document.getElementById('bgm-mute');if(b){b.textContent=bgmMuted?'消音中':'消音';b.classList.toggle('warn',bgmMuted);b.setAttribute('aria-pressed',String(bgmMuted))}
+  for(const d of BGM.decks)bgmApply(d);
+};
+A.bgmprev=()=>{
+  if(BT)return;bgmUnlock();
+  const sel=document.getElementById('bgm-prev-sel')?.value;if(sel&&BGM_TRACKS[sel])BGM.previewSel=sel;
+  BGM.preview=BGM.preview?null:BGM.previewSel;bgmPrevLabel();bgmTick();
+  if(BGM.preview&&bgmMuted)toast('消音中です（「消音中」を押すと解除）');
+};
 //@@file js/75_sanctum.js
 function sanCfg(n){const g=Math.floor((n-1)/10),f=(n-1)%10+1,el=SAN_EL[g],req=45000+3500*(f-1)+5000*g;const pool=SAN_ENEMIES.filter(d=>d.el===el),count=f>=6?6:3;const enemies=Array.from({length:count},(_,i)=>({id:pool[((f-1)*3+i)%pool.length].id,lv:100,boss:false}));let lo=.05,hi=100;for(let i=0;i<28;i++){const m=(lo+hi)/2,p=enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],100,m,false)),0);if(p<req)lo=m;else hi=m}return {kind:'san',key:'Q'+n,title:SAN_NAMES[g]+' '+f,el,enemies,mul:(lo+hi)/2,turnLimit:30,drops:[],coins:0,exp:sanExpReward(req),req:0,recommended:req,gemReward:sanGemReward(req),rules:SAN_RULES[g].slice(0,f>=9?3:f>=5?2:1),sanGroup:g};}
 function sanOpen(n){return DEV||(n-1)%10===0||!!S.prog.dg['Q'+(n-1)];}
@@ -9982,7 +10131,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量・消音・試聴ができます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
 <b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
