@@ -1298,6 +1298,8 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 #raid-phase-info.raid-folded{padding:3px 4px;max-height:100%;width:100%}
 .raid-battle .brow.e{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);align-items:start}
 @media(max-width:900px),(max-height:720px){#raid-phase-info{max-height:24vh;padding:3px 4px}.raid-battle .bf{min-height:0;overflow-y:auto;justify-content:flex-start}.raid-battle .brow{flex-shrink:0}.raid-battle #uc-e-0 .us{width:clamp(60px,13vh,120px);height:clamp(60px,13vh,120px)}.raid-battle.raid-phase2 #uc-e-0 .us{width:clamp(75px,16vh,150px);height:clamp(75px,16vh,150px)}}
+/* レイド：fitRaidLayout（30_ui.js）がボスの絵（味方と同じ大きさ）・味方の絵の上限・ギミック欄の高さを決める。ボスの札（HP）は常に絵の上 */
+#battle.raid-battle #uc-e-0 .us{width:var(--rbs,128px);height:var(--rbs,128px)}.raid-battle .brow.p .us{max-width:var(--rps,none);max-height:var(--rps,none)}.raid-battle #raid-phase-info{max-height:var(--rim,32vh)}.raid-battle .bhead,.raid-battle .brow{zoom:var(--rz,1)}
 </style><style>/*@@css 20@@*/
 .san-rule-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.san-battle-rules{position:relative;z-index:8;max-width:100%;align-self:center}.san-battle-rules summary{cursor:pointer;list-style:none;background:#302639;border:2px solid #b99b60;color:#ffe6a7;padding:4px 12px;font-size:13px}.san-battle-rules summary::-webkit-details-marker{display:none}.san-rule-pop{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:min(460px,85vw);max-height:55vh;overflow:auto;background:var(--p1);border:2px solid #b99b60;box-shadow:0 4px 20px #000b;padding:12px;text-align:left}.san-rule-pop h3{margin:0 0 8px}.san-rule-pop .btn{margin-top:8px;width:100%}.san-rule-pop .myrules span{white-space:normal}
 </style><style>/*@@css 21@@*/.san-scene{position:relative;aspect-ratio:3/2;overflow:hidden;background:#304c78;isolation:isolate}.san-scene canvas{width:100%;height:100%;display:block;image-rendering:pixelated}.san-hit{position:absolute;inset:0;background:transparent;border:0;cursor:pointer;z-index:4}.san-apparition{position:absolute;left:35%;top:25%;width:30%;height:43%;display:grid;place-items:center;opacity:0;transform:scale(.25);pointer-events:none}.san-apparition img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.san-scene.summoning .san-apparition{animation:sanappear 2.5s forwards}.san-scene.surge canvas{animation:sanpulse 1.2s steps(12)}@keyframes sanappear{0%{opacity:0;transform:scale(.25);filter:brightness(0)}45%{opacity:1;transform:scale(.75);filter:brightness(0)}75%,100%{opacity:1;transform:scale(1);filter:brightness(1)}}@keyframes sanpulse{0%,100%{filter:brightness(1)}20%{filter:brightness(1.35);transform:scale(1.025)}65%{filter:brightness(1.12);transform:scale(1.01)}}@media(prefers-reduced-motion:reduce){.san-scene.summoning .san-apparition{opacity:1;transform:none;animation:none}.san-scene.surge canvas{animation:none}}</style><style>/*@@css 22@@*/.rou-pixel .card,.rou-pixel .btn{border-radius:0;box-shadow:3px 3px 0 #080e0c}.rou-pixel button[data-a=roupick]:hover{outline:1px solid #f5d78b;outline-offset:-1px}.rou-pixel button[data-a=roupick]{box-shadow:none}.rou-pixel canvas{image-rendering:pixelated}</style><style>/*@@css 23@@*/.rlayout{display:grid;grid-template-columns:minmax(0,1fr) 204px;gap:14px;margin:10px 0}
@@ -3707,7 +3709,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612182341'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612190024'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -5387,7 +5389,34 @@ function openBattleUI(){
   <div class="bb"><div class="bmsg" id="bMsg" aria-live="polite"></div><div id="bCmd"></div></div>`;
   for(const side of[BT.e,BT.p])for(let i=0;i<FRONT_N;i++)drawSlot(side,i);
   B.querySelectorAll('[data-iw]').forEach(e=>{fitPixelBg(e);pixelBgRO?.observe(e)});
+  B._raidFit='';if(BT.cfg.kind==='raid'){fitRaidLayout();if(raidFitRO){raidFitRO.disconnect();for(const q of['.bf','.bhead','.brow.p','#uc-e-0 .ui'])B.querySelector(q)&&raidFitRO.observe(B.querySelector(q))}}
   logShow();renderCmd('wait');
+}
+// ---- レイドの配置：味方の列がコマンド欄に隠れないようにする ----
+// ・ボスの札（名前・HP）は必ずボスの絵の上。
+// ・ボスの絵は味方の絵と同じ大きさ（第2形態は1.35倍）。画面が狭いときは、ボスも味方も同じ割合で小さくする（--rbs / --rps）。
+// ・絵が72pxまで縮んでも入らないときは、行動順・敵の列・味方の列をまとめて同じ倍率で縮小する（--rz、最小0.5倍）。
+// ・ギミック欄（--rim）は敵の列（ボスの札＋絵）より高くしない。
+const raidFitRO=typeof ResizeObserver==='function'?new ResizeObserver(()=>fitRaidLayout()):null;
+function fitRaidLayout(){
+  const B=$('#battle');if(!B||B.hidden||!B.classList.contains('raid-battle'))return;
+  const bf=B.querySelector('.bf'),head=B.querySelector('.bhead'),pr=B.querySelector('.brow.p'),boss=B.querySelector('#uc-e-0'),us=boss?.querySelector('.us'),ui=boss?.querySelector('.ui'),info=B.querySelector('#raid-phase-info'),pu=pr?.querySelector('.us');
+  if(!bf||!head||!pr||!us||!ui||!pu)return;
+  // 前回合わせた後から何も変わっていなければ何もしない（味方の列は能力上昇の札などで高さが変わる）
+  const sigOf=()=>[bf.clientWidth,bf.clientHeight,B.className,head.offsetHeight,ui.offsetHeight,pr.offsetHeight,info?.className].join('|');if(B._raidFit===sigOf())return;
+  for(const v of['--rps','--rim','--rz'])B.style.removeProperty(v);
+  const cs=getComputedStyle(bf),gap=parseFloat(cs.rowGap)||0,inner=bf.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-gap*2-2;
+  const na=pu.offsetHeight,allyFixed=pr.offsetHeight-na;                       // 味方の絵の本来の大きさ／味方の列の絵以外（札）
+  const nb=Math.round(na*(B.classList.contains('raid-phase2')?1.35:1)),bossFixed=boss.offsetHeight-us.offsetHeight;   // ボスの絵／ボスの札
+  const fixed=head.offsetHeight+bossFixed+allyFixed;
+  let k=Math.min(1,(inner-fixed)/(na+nb)),z=1;                                // k：絵の倍率（ボスも味方も同じ）
+  const kMin=Math.min(1,72/Math.min(na,nb));
+  if(k<kMin){k=kMin;z=Math.max(.5,Math.min(1,inner/(fixed+k*(na+nb))));}   // z：全体の縮小
+  const sa=Math.round(na*k),sb=Math.round(nb*k);
+  B.style.setProperty('--rbs',sb+'px');if(sa<na)B.style.setProperty('--rps',sa+'px');if(z<1)B.style.setProperty('--rz',z.toFixed(3));
+  const small=matchMedia('(max-width:900px),(max-height:720px)').matches;
+  B.style.setProperty('--rim',Math.max(40,Math.min(bossFixed+sb,Math.round(innerHeight*(small?.24:.32)/z)))+'px');
+  B._raidFit=sigOf();
 }
 // ---- ドット絵の背景（data-iw/data-ih に元画像の大きさ）----
 // 引き延ばさない：縦横比はそのまま、1ドットを画面の整数ピクセルにそろえる（ドットの大きさが揃う）。下揃え・左右中央。
@@ -5475,6 +5504,7 @@ function raidPhaseInfo(){
  if(!el.querySelector('.raid-fold-toggle')){el.innerHTML='<button type="button" class="raid-fold-toggle" aria-controls="raid-fold-body"></button><div class="raid-fold-summary"></div><div class="raid-fold-body" id="raid-fold-body"></div>';el.querySelector('button').addEventListener('click',()=>{raidFoldPref=!el.classList.contains('raid-folded');try{localStorage.setItem('abysscrest_raid_fold',raidFoldPref?'1':'0')}catch(e){}raidFoldApply(el);raidHoverUpdate();});}
  if(el._raidHtml!==html){el._raidHtml=html;el.querySelector('.raid-fold-body').innerHTML=html;raidHoverUpdate();}
  if(el._raidSummary!==summary){el._raidSummary=summary;el.querySelector('.raid-fold-summary').innerHTML=summary;}raidFoldApply(el);
+ fitRaidLayout();
 }
 function upd(){if(raidBench)return;
   if(!BT)return;
