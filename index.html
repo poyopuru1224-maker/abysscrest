@@ -3513,9 +3513,11 @@ function gearScore(d,st){
 }
 // pool の中から id にいちばん合う組み合わせ（部位ごとに上位5つ＋セットごとの一番を候補にして総当たり）
 function bestGear(id,pool){
-  const d=DEFS[id],C={};
+  const d=DEFS[id],C={},fixed=gearOf(id);
   for(const sl of SLOT_KEYS){
-    const L=pool.filter(it=>it.slot===sl).map(it=>[it,gearScore(d,unitStats(id,[it]))]).sort((x,y)=>y[1]-x[1]);
+    const worn=fixed.find(it=>it.slot===sl);
+    if(worn){C[sl]=[worn];continue}
+    const L=pool.filter(it=>it.slot===sl).map(it=>[it,gearScore(d,unitStats(id,[...fixed,it]))]).sort((x,y)=>y[1]-x[1]);
     const P=new Set(L.slice(0,5).map(x=>x[0])),bs={};
     for(const [it] of L)if(it.set&&!bs[it.set]){bs[it.set]=1;P.add(it)}
     C[sl]=[null,...P];
@@ -3524,16 +3526,19 @@ function bestGear(id,pool){
   for(const a of C.weapon)for(const b of C.armor)for(const c of C.charm){const g=[a,b,c].filter(Boolean),v=gearScore(d,unitStats(id,g));if(!best||v>best.v+1e-9)best={v,g}}
   return best.g;
 }
-// ids の順（編成なら前衛から）に選ぶ。使うのは「誰も付けていない装備」と「ids のユニットが今付けている装備」だけ（ほかのユニットの装備は取らない）
+// 空き枠のあるユニットに、未使用の装備だけを前衛から割り当てる。
+const canAutoGear=id=>!!S.units[id]&&SLOT_KEYS.some(sl=>!S.units[id].gear[sl]);
 function autoPlan(ids){
-  const mine=new Set(ids);let pool=S.items.filter(it=>!it.eq||mine.has(it.eq));
+  ids=ids.filter(canAutoGear);
+  let pool=S.items.filter(it=>!it.eq);
   return ids.map(id=>{const g=bestGear(id,pool),used=new Set(g);pool=pool.filter(it=>!used.has(it));
     const cur=gearOf(id),ch=SLOT_KEYS.filter(sl=>(g.find(it=>it.slot===sl)||null)!==(cur.find(it=>it.slot===sl)||null));
-    return {id,cur,next:g,ch,p0:powerOf(unitStats(id)),p1:powerOf(unitStats(id,g))}});
+    return {id,cur,next:g.filter(it=>ch.includes(it.slot)),ch,p0:powerOf(unitStats(id)),p1:powerOf(unitStats(id,g))}});
 }
 function applyPlan(plan){
-  for(const r of plan)for(const sl of SLOT_KEYS)unequip(r.id,sl);
+  if(plan.some(r=>!canAutoGear(r.id)||gearOf(r.id).length!==r.cur.length||r.cur.some(it=>S.units[r.id].gear[it.slot]!==it.uid||it.eq!==r.id)||r.next.some(it=>S.units[r.id].gear[it.slot]||itemBy(it.uid)!==it||it.eq)))return false;
   for(const r of plan)for(const it of r.next)equip(r.id,it.uid);
+  return true;
 }
 // 錬成：サブ効果の数はそのまま、種類と数値を作り直す（数値は基準の0.8〜1.3倍）。所持品に subs を上書きして保存する
 function rerollSubs(it){
@@ -3696,7 +3701,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612181815'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612181850'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -5170,7 +5175,7 @@ VIEWS.team=()=>{
     <div class="slm"><div class="slc"><div class="spw"><button class="s" data-a="unit" data-id="${id}" aria-label="${d.name}の詳細">${sprite(d)}</button>${gemMini(id)}</div><b>${d.name}</b><span>${elChip(d.el)} Lv${o.lv}</span><span class="rl r-${d.role}">${ROLE[d.role]}</span><span class="mut" style="font-size:13px">${d.style}</span><span class="mut" style="font-size:13px">戦力 ${fmt(powerOf(st))}</span>${sets?`<span class="sset">${sets}</span>`:''}</div>
     <div class="sle">${eq}</div></div>
     <div class="sbt"><button class="btn sm" data-a="tmv" data-i="${i}" data-d="-1" ${i===0?'disabled':''} aria-label="前へ">←</button><button class="btn sm" data-a="trm" data-i="${i}" aria-label="外す">外す</button><button class="btn sm" data-a="tmv" data-i="${i}" data-d="1" ${i>=S.team.length-1?'disabled':''} aria-label="後ろへ">→</button></div></div>`};
-  return `<div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="font-size:28px">編成</h2><span class="row" style="gap:14px"><span>編成戦力 <b style="font-size:22px">${fmt(teamPower())}</b></span><button class="btn sm pri" data-a="autoteam">おまかせ装備（${S.team.length}体）</button></span></div>
+  return `<div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="font-size:28px">編成</h2><span class="row" style="gap:14px"><span>編成戦力 <b style="font-size:22px">${fmt(teamPower())}</b></span><button class="btn sm pri" data-a="autoteam">おまかせ装備（対象 ${S.team.filter(canAutoGear).length}体）</button></span></div>
   <h3 class="sec">前衛 <span class="mut" style="font-size:15px">場に出て戦う3体。編成から外しても装備はそのままです。</span></h3><div class="slots">${[0,1,2].map(slot).join('')}</div>
   <h3 class="sec">控え <span class="mut" style="font-size:15px">交代要員。控えにいる間だけ効くパッシブもある</span></h3><div class="slots">${[3,4,5].map(slot).join('')}</div>
   <h3 class="sec">相性チェック</h3><div class="card"><p class="mut" style="margin-top:0">数字：その属性の攻撃を2倍で受ける仲間の数 ／ 下：その属性の敵に2倍を出せる技があるか（6体全体）</p>
@@ -5201,7 +5206,7 @@ function unitDetail(id){
    <p class="mut" style="font-size:13px;margin:0 0 10px">${atCap?'レベル最大。ここからは装備・宝石・凸・編成の組み合わせで強くなる':`次のレベルまで EXP ${fmt(need-o.exp)}（バトルや「経験値の洞窟」で獲得、またはコインで上げる）`}</p>
    <div class="row"><button class="btn" data-a="lvup" data-id="${id}" ${atCap||S.coins<lc?'disabled':''}>Lv+1（${coin(lc)}）</button>${atCap||n10<2?'':`<button class="btn pri" data-a="lvmax" data-id="${id}" ${S.coins<lc?'disabled':''}>Lv+${n10}（${coin(tc)}）</button>`}
    <button class="btn" data-a="tadd" data-id="${id}">${S.team.includes(id)?'編成から外す':'編成に入れる'}</button></div>
-   <div class="sech"><h3 class="sec">装備 <span class="mut" style="font-size:15px">タップで変更・下のボタンで強化</span></h3><div class="row"><button class="btn sm" data-a="uneqall" data-id="${id}" ${gearOf(id).length?'':'disabled'}>装備を一括解除</button><button class="btn sm pri" data-a="autoeq" data-id="${id}">おまかせ装備</button></div></div><div class="eqs">${SLOT_KEYS.map(sl=>{const it=o.gear[sl]&&itemBy(o.gear[sl]);
+   <div class="sech"><h3 class="sec">装備 <span class="mut" style="font-size:15px">タップで変更・下のボタンで強化</span></h3><div class="row"><button class="btn sm" data-a="uneqall" data-id="${id}" ${gearOf(id).length?'':'disabled'}>装備を一括解除</button><button class="btn sm pri" data-a="autoeq" data-id="${id}" ${canAutoGear(id)?'':'disabled'}>${canAutoGear(id)?'おまかせ装備':'全部位装備済み'}</button></div></div><div class="eqs">${SLOT_KEYS.map(sl=>{const it=o.gear[sl]&&itemBy(o.gear[sl]);
      return it?`<div class="unit-equip-slot">${itemCard(it,{act:'eqm',attrs:`data-id="${id}" data-s="${sl}"`,note:SLOTS[sl].n})}<button class="btn sm pri" style="width:100%" data-a="item" data-u="${it.uid}">装備詳細・強化 ${it.plus>=10?'（最大）':' +'+it.plus}</button></div>`
       :`<button class="ic empty" data-a="eqm" data-id="${id}" data-s="${sl}"><div class="ii">${emptyIcon()}</div><div class="ib"><b class="inm" style="--rc:#7a4a5c">${SLOTS[sl].n}：未装備</b><span class="is">タップして装備する</span></div></button>`}).join('')}</div>
    <p>${sets||'<span class="mut">同じセットの装備を2個・3個そろえるとセット効果</span>'}</p>
@@ -5224,19 +5229,21 @@ function unitDetail(id){
 // おまかせ装備：変更内容を見せてから付け替える
 let AUTO_P=null;
 function autoModal(ids){
-  AUTO_P=autoPlan(ids);const n=AUTO_P.reduce((a,r)=>a+r.ch.length,0),P0=AUTO_P.reduce((a,r)=>a+r.p0,0),P1=AUTO_P.reduce((a,r)=>a+r.p1,0);
+  AUTO_P=autoPlan(ids);
+  if(!AUTO_P.length){AUTO_P=null;return toast('すべての装備枠が埋まっています')}
+  const n=AUTO_P.reduce((a,r)=>a+r.ch.length,0),P0=ids.reduce((a,id)=>a+powerOf(unitStats(id)),0),P1=P0+AUTO_P.reduce((a,r)=>a+r.p1-r.p0,0);
   const nm=it=>it?`<span class="aei">${itemIcon(it)}</span><b class="r${it.rar}">${esc(it.name)}${it.plus?' +'+it.plus:''}</b>`:'<span class="mut">なし</span>';
   const row=r=>{const d=DEFS[r.id],df=r.p1-r.p0;
     return `<div class="aer"><div class="aeh"><span class="aes">${sprite(d)}</span><b>${d.name}</b><span class="mut">戦力 ${fmt(r.p0)} → <b class="${df>0?'aup':df<0?'adn':''}">${fmt(r.p1)}</b>${df?`（${df>0?'+':''}${fmt(df)}）`:''}</span></div>
-    ${r.ch.length?r.ch.map(sl=>`<div class="aec"><span class="aek">${SLOTS[sl].n}</span>${nm(r.cur.find(it=>it.slot===sl))}<span class="aea">→</span>${nm(r.next.find(it=>it.slot===sl))}</div>`).join(''):'<p class="mut" style="margin:2px 0 0">変更なし（今の装備がいちばん良い組み合わせ）</p>'}</div>`};
+    ${r.ch.length?r.ch.map(sl=>`<div class="aec"><span class="aek">${SLOTS[sl].n}</span>${nm(r.cur.find(it=>it.slot===sl))}<span class="aea">→</span>${nm(r.next.find(it=>it.slot===sl))}</div>`).join(''):'<p class="mut" style="margin:2px 0 0">割り当てられる装備がありません</p>'}</div>`};
   modal(`<div class="mh"><h2 style="margin:0">おまかせ装備</h2><button class="btn sm" data-a="close">閉じる</button></div>
-  <p class="mut" style="margin:0 0 10px;font-size:14px">役割に合わせて選ぶ（アタッカーは攻撃・会心、タンクはHP・防御、サポートは素早さ・効果命中を重視）。セット効果・固有効果も計算に入れる。使うのは空いている装備と${ids.length>1?'この'+ids.length+'体':'このユニット'}の装備だけで、ほかのユニットの装備は取らない。${ids.length>1?'前衛から順に良いものを選ぶ。':''}</p>
+  <p class="mut" style="margin:0 0 10px;font-size:14px">役割に合わせて選ぶ（アタッカーは攻撃・会心、タンクはHP・防御、サポートは素早さ・効果命中を重視）。セット効果・固有効果も計算に入れる。対象の${AUTO_P.length}体は、今の装備を残して空き枠だけに未使用の装備を割り当てます。${ids.length>1?'前衛から順に良いものを選ぶ。':''}</p>
   <div class="aelist">${AUTO_P.map(row).join('')}</div>
-  <div class="row" style="justify-content:flex-end;margin-top:12px">${n?`<span class="mut">${ids.length>1?`編成戦力 ${fmt(P0)} → ${fmt(P1)}　`:''}${n}か所を付け替え</span><button class="btn pri" data-a="autodo">この内容で装備する</button>`:'<span class="mut">付け替えるものはありません</span>'}</div>`,true);
+  <div class="row" style="justify-content:flex-end;margin-top:12px">${n?`<span class="mut">${ids.length>1?`編成戦力 ${fmt(P0)} → ${fmt(P1)}　`:''}${n}か所に装備</span><button class="btn pri" data-a="autodo">この内容で装備する</button>`:'<span class="mut">使用できる未装備品がありません</span>'}</div>`,true);
 }
 A.autoeq=d=>autoModal([d.id]);
 A.autoteam=()=>autoModal([...S.team]);
-A.autodo=()=>{if(!AUTO_P)return;const n=AUTO_P.reduce((a,r)=>a+r.ch.length,0);applyPlan(AUTO_P);AUTO_P=null;save();closeM();render(true);toast(`おまかせ装備：${n}か所を付け替えた`)};
+A.autodo=()=>{if(!AUTO_P)return;const n=AUTO_P.reduce((a,r)=>a+r.ch.length,0);if(!applyPlan(AUTO_P)){AUTO_P=null;closeM();render(true);return toast('装備状況が変わりました。もう一度お試しください')}AUTO_P=null;save();closeM();render(true);toast(`おまかせ装備：${n}か所に装備しました`)};
 function eqModal(id,slot){
   const L=S.items.filter(i=>i.slot===slot).sort((a,b)=>b.rar-a.rar||b.t-a.t||b.plus-a.plus);
   const cur=S.units[id].gear[slot];
@@ -9891,7 +9898,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
 <b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
