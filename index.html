@@ -2889,7 +2889,20 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .pf-info b{display:block}.pf-info p{margin:2px 0 0;font-size:13px}
 .pf-need{color:#f0b37a}
 .pf-act{display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-@media(max-width:560px){.pf-item{grid-template-columns:1fr auto}.pf-prev{grid-column:1/-1}}</style>
+@media(max-width:560px){.pf-item{grid-template-columns:1fr auto}.pf-prev{grid-column:1/-1}}
+/* レイドボスの形態変化の演出 */
+.pc{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.pc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pc-bar{position:absolute;left:0;right:0;height:clamp(34px,10%,88px);background:#000;display:flex;align-items:center;justify-content:center;z-index:1;will-change:transform}
+.pc-bar.t{top:0;transform:translateY(-100%)}.pc-bar.b{bottom:0;justify-content:flex-end;padding-right:16px;transform:translateY(100%)}
+.pc-bar.t span{font-size:clamp(13px,2.1vw,20px);letter-spacing:1em;color:#fff;opacity:0;padding-left:1em}
+.pc-skip{font-size:12px;color:#ffffffaa;opacity:0}
+.pc-title{position:absolute;left:0;right:0;bottom:calc(clamp(34px,10%,88px) + 3%);text-align:center;z-index:1;pointer-events:none;text-shadow:0 2px 0 #000,0 0 14px #000,0 0 4px #000}
+.pc-label{font-size:clamp(30px,6vw,64px);line-height:1.1;color:var(--pc-text);opacity:0;white-space:nowrap}
+.pc-line{height:2px;width:min(64%,540px);margin:8px auto 6px;background:linear-gradient(90deg,transparent,var(--pc-text),transparent);transform:scaleX(0)}
+.pc-name{font-size:clamp(19px,3.3vw,34px);color:#fff;clip-path:inset(0 100% 0 0);white-space:nowrap}
+.pc-sub{font-size:clamp(12px,1.8vw,16px);color:#ffffffcc;opacity:0;margin-top:6px;padding:0 12px}
+#uc-e-0.pc-hide .us{visibility:hidden}</style>
 
 <div id="battle" hidden></div>
 <div id="modal" hidden></div>
@@ -3743,7 +3756,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612190530'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612190623'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4443,7 +4456,7 @@ const stm=n=>n>=0?(4+n)/4:4/(4-n);
 const leadN=u=>BT?benchIdx(sideOf(u)).filter(i=>sideOf(u).team[i].ps.has('p_lead')).length:0;
 const ark=()=>BT?.cfg?.kind==='raid'&&BT.cfg.enemies[0].id==='raid_ark1';
 const ar=()=>BT.ar;const ap=()=>ar().phase;const az=()=>Object.fromEntries(ARKELS.map(e=>[e,0]));
-function arkInit(n){BT.ar={phase:n,counts:az(),res:az(),g:0,last:null,seen:new Set(),br:0,turn:0,cycle:0,cap:null};const d=DEFS['raid_ark'+n],u=mkBU(d,{...d.base,crt:10,cdm:150},100,true,0);u.next=BT.clock+delayOf(u);BT.e.team[0]=u;BT.e.fx={regen:0,guard:0,might:0};if(n===3){for(const t of BT.p.team){crClear(t);t.shield=0;}for(const k in BT.p.fx)BT.p.fx[k]=0;}if(n>1){drawSlot(BT.e,0);upd();}}
+function arkInit(n){const prev=n>1?BT.e.team[0]:null;BT.ar={phase:n,counts:az(),res:az(),g:0,last:null,seen:new Set(),br:0,turn:0,cycle:0,cap:null};const d=DEFS['raid_ark'+n],u=mkBU(d,{...d.base,crt:10,cdm:150},100,true,0);u.next=BT.clock+delayOf(u);if(prev?.def)BT.phaseFx={from:prev.def,to:d};BT.e.team[0]=u;BT.e.fx={regen:0,guard:0,might:0};if(n===3){for(const t of BT.p.team){crClear(t);t.shield=0;}for(const k in BT.p.fx)BT.p.fx[k]=0;}if(n>1){drawSlot(BT.e,0);upd();}}
 const arkBroken=e=>ar().counts[e]>=3;
 const arkAtk=()=>ap()===1?1+.1*ARKELS.filter(arkBroken).length+(arkBroken('fire')?0:.3):ap()===2?(ar().cap==='fire'?1.4:1):Math.max(.1,1+.05*ar().turn-(ar().counts.fire>=2?.15:0));
 const arkSpd=()=>ar().br?(ap()===2?.6:.5):ap()===1?(arkBroken('wind')?1:1.4):ap()===2?(ar().cap==='wind'?1.5:1):(ar().counts.wind>=2?.85:1);
@@ -4763,7 +4776,7 @@ async function fillSlots(){
 function raidPhase2(){
  const b=BT,old=b.e.team[0],d=DEFS.raid_thanatos;
  const u=mkBU(d,enemyStats(d,100,b.cfg.mul,true),100,true,0);u.next=b.clock+delayOf(u)*.75;
- b.e.team[0]=u;b.e.fx={regen:0,guard:0,might:0};b.raidPhase=2;b.raidChanged=true;$('#battle').classList.add('raid-phase2');
+ b.e.team[0]=u;b.e.fx={regen:0,guard:0,might:0};b.raidPhase=2;b.raidChanged=true;b.phaseFx={from:old.def,to:d};$('#battle').classList.add('raid-phase2');
  for(const t of b.p.team){t.mhp=Math.max(1,Math.round(t.mhp*.7));t.hp=Math.min(t.hp,t.mhp);t.shield=Math.min(t.shield,t.mhp)}
  drawSlot(b.e,0);upd();
 }
@@ -4821,11 +4834,13 @@ async function battleLoop(){
     if(BT.cfg.kind==='raid'&&!ark()&&!chrono()&&raidPhaseAtStart===2&&!u.isE&&!u.fainted){await hurt(u,Math.max(1,Math.round(u.mhp*.1)),true);await say(`${nm(u)}は死の呪いで最大HPの10%を失った`);if(u.fainted)await faint(u)}
     if(!u.fainted&&u.status?.s==='curse'){await hurt(u,Math.max(1,Math.round(u.mhp*.1)),true);await say(`${nm(u)}は呪いで最大HPの10%のダメージを受けた`);if(u.fainted)await faint(u)}
     if(checkEnd())break;
+    if(BT.phaseFx){const f=BT.phaseFx;BT.phaseFx=null;await phaseCine(f);if(BT!==me)return}
     if(BT.raidChanged){BT.raidChanged=false;await say('死の欲動タナトスが覚醒！ 蘇生封印・最大HP30%低下・死の呪い！')}
     if(!u.fainted&&slotOf(u)>=0){await turnEnd(u);const sk=a&&a.t==='skill'&&a.i>=0?u.skills[a.i]:null;u.next=BT.clock+delayOf(u)*(sk&&sk.pri>0?.6:1)}
     if(ark()&&u.isE&&!u.fainted&&u===BT.e.team[0])await arkTurn(u);if(BT.over)break;if(chrono()&&u.isE&&!u.fainted){BT.crCount++;if(BT.crCount>=3){if(crPhase()===3){await say('終刻の鐘！');u.skills.push(SK.cr_bell);u.cd.push(0);try{await act(u,{i:u.skills.length-1});}finally{u.skills.pop();u.cd.pop();}}if(BT.crCount>=3)crTransition((crPhase()+1)%4);await say('時間領域：'+crNames[crPhase()]);}}
     await fillSlots();
     if(checkEnd())break;
+    if(BT.phaseFx){const f=BT.phaseFx;BT.phaseFx=null;await phaseCine(f);if(BT!==me)return}
     BT.actor=null;upd();
     if(!BT._fat&&rounds()>=FATIGUE_T){BT._fat=1;await say('戦いが長引いている…！ ここからラウンドごとに双方のダメージが増していく')}
   }
@@ -8561,6 +8576,146 @@ const UFX={
 // ユニット画面の「カットインを見る」：バトル外で同じカットインを再生
 A.ultprev=async d=>{const D=DEFS[d.id];if(!D?.ult)return;const h=document.createElement('div');h.className='ucprev';document.body.appendChild(h);
   await ultCut({def:D,name:D.name,isE:false},SK[D.ult],h);h.remove()};
+//@@file js/52_phase_cine.js
+// ---------- レイドボスの形態変化の演出（約5秒・タップでスキップ） ----------
+// battleLoop が checkEnd() のあと BT.phaseFx={from:旧def,to:新def} を見つけたら await phaseCine(BT.phaseFx)。
+// 流れ：黒帯 → 旧形態が震えてひび割れ（〜1.7秒）→ ドット単位で砕け散る → 力が中心に集まる → 弾けて新形態（3.0秒）→ 文字 → 消える（5.2秒）
+// 絵はすべて時刻 t の関数で描く（コマ落ちしても同じ絵・動画の撮影は manual で1コマずつ）。
+const PC_INFO={
+  raid_thanatos:{top:'PHASE II',label:'第二形態',sub:'蘇生封印・最大HP30%低下・死の呪い',theme:'death'},
+  raid_ark2:{top:'PHASE II',label:'第二形態',sub:'六つの結界が砕け、飢えが目を覚ます',theme:'corrupt'},
+  raid_ark3:{top:'FINAL PHASE',label:'最終形態',sub:'万物は原初へと還る',theme:'void'},
+};
+const PC_THEME={
+  death:{bg:[20,3,10],glow:'#ff2a4a',core:'#ff6a7a',ring:'#ff4d66',flash:'#ffe8ec',text:'#ff5a6e',spark:['#ff3b4f','#b3122e','#e8dcc8','#5a0f1e','#ff8a8a']},
+  corrupt:{bg:[18,7,18],glow:'#ffd36a',core:'#ff5a84',ring:'#ffe39a',flash:'#fff6dc',text:'#ffd36a',spark:['#ff5a4a','#4aa8ff','#5adc7a','#c8a060','#ffe27a','#a66bff']},
+  void:{bg:[0,0,0],glow:'#b46bff',core:'#ffffff',ring:'#d9c2ff',flash:'#ffffff',text:'#e6d2ff',spark:['#ff5a4a','#4aa8ff','#5adc7a','#c8a060','#ffe27a','#a66bff','#ffffff']},
+};
+const PC_T={bars:350,shatter:1700,burst:3000,title:3150,out:4700,end:5200};
+const pcClamp=v=>v<0?0:v>1?1:v,pcOut=p=>1-Math.pow(1-pcClamp(p),3),pcIn=p=>Math.pow(pcClamp(p),3);
+function pcRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pcLoad(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function pcSil(img,color){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);return c}
+// 絵のドットを粒にする（多すぎるときは k×k ごとに1粒）。位置は絵の中心からのドット単位
+function pcDots(img,maxN,rnd){
+  const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0);
+  let d;try{d=x.getImageData(0,0,w,h).data}catch(e){return []}
+  let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>100)n++;
+  const k=Math.max(1,Math.ceil(Math.sqrt(n/maxN))),out=[];
+  for(let y=0;y<h;y+=k)for(let xx=0;xx<w;xx+=k){const i=(y*w+xx)*4;if(d[i+3]<=100)continue;
+    const ox=xx+k/2-w/2,oy=y+k/2-h/2,a=Math.atan2(oy,ox)+(rnd()-.5)*.9,sp=20+rnd()*90;
+    out.push({ox,oy,k,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-10*rnd(),ph:rnd()*6.28,life:.8+rnd()*1.1,spin:(rnd()<.5?-1:1)*(1.6+rnd()*2.2)})}
+  return out;
+}
+async function phaseCine(info,opt={}){
+  const bt=$('#battle'),meta=PC_INFO[info?.to?.id];
+  if(!bt||!meta||(raidBench&&!opt.manual))return null;
+  const th=PC_THEME[meta.theme],reduce=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,rnd=pcRng(meta.theme.length*7919+13);
+  // ここまでに await を挟まない（入れ替わった新しい絵が一瞬でも見えないように、先に覆う）
+  const slot=$('#uc-e-0');slot?.classList.add('pc-hide');
+  const root=document.createElement('div');root.className='pc';root.style.setProperty('--pc-text',th.text);
+  root.setAttribute('role','dialog');root.setAttribute('aria-label',`${info.to.name}・${meta.label}`);
+  root.innerHTML=`<canvas aria-hidden="true"></canvas><div class="pc-bar t"><span>${esc(meta.top)}</span></div><div class="pc-bar b"><span class="pc-skip">タップでスキップ</span></div><div class="pc-title" aria-live="polite"><div class="pc-label">${esc(meta.label)}</div><div class="pc-line"></div><div class="pc-name">${esc(info.to.name)}</div><div class="pc-sub">${esc(meta.sub)}</div></div>`;
+  bt.appendChild(root);
+  const q=s=>root.querySelector(s),cv=q('canvas'),ctx=cv.getContext('2d'),E={bt:q('.pc-bar.t'),bb:q('.pc-bar.b'),top:q('.pc-bar.t span'),skip:q('.pc-skip'),label:q('.pc-label'),line:q('.pc-line'),name:q('.pc-name'),sub:q('.pc-sub')};
+  const hold=!opt.manual&&BT?{hold:true}:null;if(hold)BT.cine=hold;
+  const [oi,ni]=await Promise.all([pcLoad(spriteURL(info.from)),pcLoad(spriteURL(info.to))]);
+  const dots=oi?pcDots(oi,reduce?700:2400,rnd):[],oW=oi&&pcSil(oi,'#ffffff'),nG=ni&&pcSil(ni,th.glow);
+  const gather=Array.from({length:reduce?50:140},()=>({a:rnd()*6.28,r:.55+rnd()*.5,dl:rnd()*420,s:1.5+rnd()*2.5,c:th.spark[Math.floor(rnd()*th.spark.length)],w:(rnd()<.5?-1:1)*(1+rnd()*1.2)}));
+  const cracks=Array.from({length:8},(_,i)=>{const a0=i/8*6.28+rnd()*.5;let x=0,y=0;const pts=[[0,0]];for(let j=0;j<6;j++){const a=a0+(rnd()-.5)*.9,l=.07+rnd()*.06;x+=Math.cos(a)*l;y+=Math.sin(a)*l;pts.push([x,y])}return pts});
+  const shards=Array.from({length:6},(_,i)=>({a:i/6*6.28-1.57+(rnd()-.5)*.3,c:th.spark[i%th.spark.length],sp:.9+rnd()*.4}));
+  const rays=Array.from({length:14},()=>({a:rnd()*6.28,w:.04+rnd()*.07}));
+  let W=0,H=0,dpr=1;
+  const fit=()=>{dpr=Math.min(2,window.devicePixelRatio||1);W=root.clientWidth||bt.clientWidth;H=root.clientHeight||bt.clientHeight;cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr))};fit();
+  const scaleOf=img=>{if(!img)return 1;const m=Math.max(img.naturalWidth,img.naturalHeight),s=Math.min(W*.5,H*.4)/m;return s>=2?Math.floor(s):s};
+  const drawImg=(img,cx,cy,s,a=1)=>{if(!img||a<=0)return;const w=(img.naturalWidth||img.width)*s,h=(img.naturalHeight||img.height)*s;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(img,cx-w/2,cy-h/2,w,h);ctx.globalAlpha=1};
+  const shakeAt=t=>{if(reduce)return [0,0];let A=0;if(t<PC_T.shatter)A=7*pcIn((t-200)/1500);else if(t<PC_T.shatter+350)A=14*(1-(t-PC_T.shatter)/350);else if(t>=PC_T.burst&&t<PC_T.burst+300)A=10*(1-(t-PC_T.burst)/300);return [Math.sin(t*.091)*A+Math.sin(t*.23)*A*.4,Math.cos(t*.077)*A+Math.cos(t*.19)*A*.4]};
+  const fill=(c,a)=>{if(a<=0)return;ctx.globalAlpha=Math.min(1,a);ctx.fillStyle=c;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1};
+  function render(t){
+    if(Math.abs((root.clientWidth||W)-W)>1||Math.abs((root.clientHeight||H)-H)>1)fit();
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
+    const fadeIn=pcClamp(t/300),fadeOut=1-pcClamp((t-PC_T.out)/(PC_T.end-PC_T.out)),vis=Math.min(fadeIn,fadeOut);
+    const [bg0,bg1,bg2]=th.bg;
+    // 背景：暗幕と周辺減光
+    fill(`rgb(${bg0},${bg1},${bg2})`,.965*vis);
+    const [sx,sy]=shakeAt(t),cx=W/2+sx,cy=H*.41+sy,R=Math.max(W,H);
+    const vg=ctx.createRadialGradient(cx,cy,R*.08,cx,cy,R*.7);vg.addColorStop(0,`rgba(${bg0+40},${bg1+20},${bg2+30},${.5*vis})`);vg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+    const so=scaleOf(oi),sn=scaleOf(ni)*(info.to.id==='raid_thanatos'?1.15:1);
+    ctx.globalCompositeOperation='lighter';
+    // 新形態の後ろの光の筋
+    if(t>=PC_T.burst-200){const p=pcClamp((t-PC_T.burst+200)/600),a=.22*p*vis;ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.00018*(meta.theme==='void'?-1.6:1));for(const r of rays){ctx.fillStyle=th.glow;ctx.globalAlpha=a;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*.8,r.a,r.a+r.w);ctx.closePath();ctx.fill()}ctx.restore();ctx.globalAlpha=1}
+    ctx.globalCompositeOperation='source-over';
+    // 旧形態：震え・白く明滅・ひび
+    if(t<PC_T.shatter&&oi){
+      drawImg(oi,cx,cy,so,pcClamp(t/220));
+      const pulse=t<300?0:Math.pow(Math.max(0,Math.sin((t/1000)*(t/1000)*9)),6)*pcIn((t-300)/1400)*(reduce?.35:.85);drawImg(oW,cx,cy,so,pulse);
+      const cp=pcClamp((t-650)/950),sz=Math.max(oi.naturalWidth,oi.naturalHeight)*so;
+      if(cp>0){ctx.save();ctx.translate(cx,cy);ctx.strokeStyle=th.glow;ctx.shadowColor=th.glow;ctx.shadowBlur=10;ctx.lineWidth=Math.max(1.5,sz*.012);ctx.lineJoin='miter';
+        for(const pts of cracks){const n=pts.length-1,upto=cp*n;ctx.beginPath();ctx.moveTo(0,0);for(let j=1;j<=n&&j-1<upto;j++){const f=Math.min(1,upto-(j-1)),[x0,y0]=pts[j-1],[x1,y1]=pts[j];ctx.lineTo((x0+(x1-x0)*f)*sz,(y0+(y1-y0)*f)*sz)}ctx.stroke()}ctx.restore()}
+    }
+    // 砕け散るドット
+    if(t>=PC_T.shatter&&t<PC_T.burst+600&&dots.length){
+      const ts=(t-PC_T.shatter)/1000;
+      for(const d of dots){
+        let x,y,a,s=d.k*so;
+        if(meta.theme==='void'){
+          const r0=Math.hypot(d.ox,d.oy),a0=Math.atan2(d.oy,d.ox),r1=r0+Math.hypot(d.vx,d.vy)*(1-Math.exp(-4*ts))/4,f=pcIn((ts-.3)/1),r=r1*(1-f),ang=a0+f*d.spin;
+          x=cx+Math.cos(ang)*r*so;y=cy+Math.sin(ang)*r*so;a=1-pcClamp((f-.75)/.25);s*=1-f*.7;
+        }else if(meta.theme==='death'){
+          const e=(1-Math.exp(-2.2*ts))/2.2;x=cx+(d.ox+d.vx*e)*so+Math.sin(ts*3+d.ph)*8*ts;y=cy+(d.oy+d.vy*e)*so-46*ts*ts*so*.5;a=1-pcClamp(ts/d.life);s*=1-.5*pcClamp(ts/d.life);
+        }else{
+          const e=(1-Math.exp(-1.6*ts))/1.6;x=cx+(d.ox+d.vx*1.4*e)*so;y=cy+(d.oy+d.vy*1.4*e+60*ts*ts)*so;a=1-pcClamp(ts/(d.life*.9));
+        }
+        if(a<=0)continue;ctx.globalAlpha=a*vis;ctx.fillStyle=d.c;ctx.fillRect(x-s/2,y-s/2,s,s);
+      }
+      ctx.globalAlpha=1;
+    }
+    // 第2形態（結界崩壊）：六色の結晶が飛び散る
+    if(meta.theme==='corrupt'&&t>=PC_T.shatter&&t<PC_T.shatter+1300){
+      const p=(t-PC_T.shatter)/1300,d=pcOut(p)*R*.55,sz=Math.max(10,Math.min(W,H)*.03);
+      for(const s of shards){const x=cx+Math.cos(s.a)*d*s.sp,y=cy+Math.sin(s.a)*d*s.sp;ctx.save();ctx.globalAlpha=(1-p)*vis;ctx.translate(x,y);ctx.rotate(s.a+p*6);ctx.fillStyle=s.c;ctx.shadowColor=s.c;ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(0,-sz);ctx.lineTo(sz*.55,0);ctx.lineTo(0,sz);ctx.lineTo(-sz*.55,0);ctx.closePath();ctx.fill();ctx.restore()}
+    }
+    // 力が中心に集まる
+    if(t>=PC_T.shatter+250&&t<PC_T.burst){
+      ctx.globalCompositeOperation='lighter';
+      for(const g of gather){const f=pcClamp((t-PC_T.shatter-250-g.dl)/(PC_T.burst-PC_T.shatter-250-g.dl));if(f<=0)continue;const r=g.r*R*.6*(1-pcIn(f)),ang=g.a+f*g.w*1.8;ctx.globalAlpha=(.25+.75*f)*vis;ctx.fillStyle=g.c;const s=g.s*(1+f);ctx.fillRect(cx+Math.cos(ang)*r-s/2,cy+Math.sin(ang)*r-s/2,s,s)}
+      ctx.globalAlpha=1;
+      const p=pcClamp((t-2200)/(PC_T.burst-2200)),cr=Math.min(W,H)*.09*pcOut(p)*(1+.15*Math.sin(t*.04));
+      if(cr>0){const g=ctx.createRadialGradient(cx,cy,0,cx,cy,cr*2.4);g.addColorStop(0,meta.theme==='void'?'rgba(0,0,0,1)':th.core);g.addColorStop(.35,meta.theme==='void'?th.ring:th.glow);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.globalAlpha=vis;ctx.beginPath();ctx.arc(cx,cy,cr*2.4,0,6.29);ctx.fill();ctx.globalAlpha=1}
+      ctx.globalCompositeOperation='source-over';
+      if(meta.theme==='void'&&p>0){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cx,cy,Math.min(W,H)*.07*pcOut(p),0,6.29);ctx.fill()}
+    }
+    // 弾けて新形態
+    if(t>=PC_T.burst&&ni){
+      const p=(t-PC_T.burst)/520,m=1+.3*(1-pcOut(p)),fl=Math.sin(t*.003)*Math.min(W,H)*.006;
+      const ga=Math.max(0,.95-(t-PC_T.burst)/1100);drawImg(nG,cx,cy+fl,sn*m*1.07,ga*vis);
+      drawImg(ni,cx,cy+fl,sn*m,pcClamp((t-PC_T.burst)/240)*vis);
+      for(const dl of[0,140]){const rp=(t-PC_T.burst-dl)/750;if(rp<0||rp>1)continue;ctx.strokeStyle=th.ring;ctx.globalAlpha=(1-rp)*vis;ctx.lineWidth=(12*(1-rp)+1.5);ctx.beginPath();ctx.arc(cx,cy,pcOut(rp)*R*.75,0,6.29);ctx.stroke();ctx.globalAlpha=1}
+    }
+    // 閃光（砕けるとき・弾けるとき）
+    const fa=reduce?.3:.9,flash=a=>{if(a<=.003)return;const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.75);g.addColorStop(0,th.flash);g.addColorStop(.25,th.flash);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=Math.min(1,a);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);fill(th.flash,a*.3);ctx.globalAlpha=1};
+    if(t>=PC_T.shatter)flash(fa*Math.exp(-(t-PC_T.shatter)/170)*vis);
+    if(t>=PC_T.burst)flash(fa*Math.exp(-(t-PC_T.burst)/240)*vis);
+    // 黒帯と文字（HTML）
+    const bar=pcOut(t/PC_T.bars)*fadeOut;E.bt.style.transform=`translateY(${(bar-1)*100}%)`;E.bb.style.transform=`translateY(${(1-bar)*100}%)`;
+    E.top.style.opacity=pcClamp((t-250)/350)*fadeOut;E.top.style.letterSpacing=(1.1-.5*pcOut((t-250)/900))+'em';
+    E.skip.style.opacity=opt.manual?0:.8*pcClamp((t-600)/400)*fadeOut;
+    const lp=pcOut((t-PC_T.title)/450);E.label.style.opacity=lp*fadeOut;E.label.style.letterSpacing=(1.1-.9*lp)+'em';E.label.style.transform=`scale(${1.25-.25*lp})`;
+    E.line.style.transform=`scaleX(${pcOut((t-PC_T.title-200)/450)})`;E.line.style.opacity=fadeOut;
+    E.name.style.clipPath=`inset(0 ${(1-pcOut((t-PC_T.title-300)/550))*100}% 0 0)`;E.name.style.opacity=fadeOut;
+    E.sub.style.opacity=pcClamp((t-PC_T.title-750)/400)*fadeOut;
+    if(hold&&t>=PC_T.burst)hold.hold=false;
+    if(t>=PC_T.burst)slot?.classList.remove('pc-hide');
+  }
+  const finish=()=>{slot?.classList.remove('pc-hide');root.remove();if(hold&&BT?.cine===hold)delete BT.cine};
+  if(opt.manual)return {render,finish,T:PC_T.end};
+  const t0=performance.now();let skip=0;
+  root.addEventListener('pointerdown',e=>{e.preventDefault();const t=performance.now()-t0+skip;if(t<PC_T.out)skip+=PC_T.out-t},{passive:false});
+  await new Promise(res=>{const step=()=>{let t;try{t=performance.now()-t0+skip;render(Math.min(t,PC_T.end))}catch(e){console.warn('形態変化の演出',e);t=PC_T.end}if(t>=PC_T.end||!root.isConnected)return res();requestAnimationFrame(step)};requestAnimationFrame(step)});
+  finish();
+  if(BT?.qol)BT.qol.start+=performance.now()-t0; // 最速討伐の記録に演出の時間を入れない
+  return true;
+}
 //@@file js/60_unit_art.js
 // ============================== [16] キャラクターのドット絵（モチーフ別） ==============================
 // 100×100 の座標でベクター図形を組み合わせて描き、48×48 に縮めて減色・縁取りする（spriteCv から呼ばれる）。
@@ -9475,7 +9630,7 @@ const BGM={ready:false,ctx:null,decks:[],cur:null,timer:0,last:0,pending:false};
 
 // いま流すべき曲（なければ null）
 function bgmWant(){
-  if(!BT||raidBench||BT.over||BT.cfg?.kind!=='raid')return null;
+  if(!BT||raidBench||BT.over||BT.cfg?.kind!=='raid'||BT.cine?.hold)return null; // 形態変化の演出中は前の曲を消し、新形態が現れたら次の曲
   const id=BT.cfg.enemies?.[0]?.id;
   if(id==='raid_bone')return BT.raidPhase===2?'bone2':'bone1';
   if(id==='raid_chronos')return 'chronos';
@@ -10141,7 +10296,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>称号・プロフィール枠</b><p>ランキングの「称号・枠」から、コインで称号と枠を買って使えます。ランキングで名前の横に表示されます。</p><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量と消音を変えられます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>形態変化の演出</b><p>レイドボスが形態を変えるとき、専用の演出が入ります（タップでスキップ）。新しい形態が現れると曲も切り替わります。</p><b>称号・プロフィール枠</b><p>ランキングの「称号・枠」から、コインで称号と枠を買って使えます。ランキングで名前の横に表示されます。</p><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量と消音を変えられます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
 <b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
