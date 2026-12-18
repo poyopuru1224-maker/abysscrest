@@ -1622,6 +1622,35 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .standName span{display:block;font-size:12px;color:#84edcc;margin-top:3px}
 .standName b,.standMe small{color:#ffda82}.standMe{border-color:#e0ba69;background:#372a2a}
 @media(max-width:650px){.derbyStream{grid-template-columns:minmax(0,1fr) 102px;gap:5px}.standName{padding:3px;font-size:12px}.standName span,.standInfo{font-size:10px}.standList{padding:2px}.standHead{font-size:12px;padding:5px}.standInfo{padding:3px}.derbyStream .tinfo{flex-wrap:wrap;font-size:12px}.derbyStream .rord{gap:2px;padding:4px}.derbyStream .rord .oc{min-width:19px;font-size:12px}}
+</style><style>#medalStage{position:relative;isolation:isolate;overflow:hidden;background:#100d22;border:3px double #f7c66b;color:#fff4d8;margin:10px auto;text-align:center;box-shadow:0 0 0 3px #120914}
+.prizeBackdrop,.prizeBackdrop>img,.prizeBackdrop:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prizeBackdrop{z-index:-1;overflow:hidden}
+.prizeBackdrop:after{content:"";background:linear-gradient(#120a21ed,transparent 50%,#11091ee0),radial-gradient(ellipse at center,var(--beam),#120c27a8 65%);opacity:.74}
+.prizeBackdrop i{position:absolute;top:-10%;width:5px;height:9px;animation:medalFall 4s steps(70) infinite;z-index:1}
+@keyframes medalFall{to{top:110%;transform:translateX(24px) rotate(540deg)}}
+#medalStage header,#medalStage footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;background:#10081bba}
+#medalStage header{border-bottom:1px solid #ac8143}
+#medalStage header small{font:bold 12px monospace;letter-spacing:3px;color:#ffda7c}
+#medalStage header h2{margin:2px 0;color:#fff4ce;font-size:clamp(20px,4vw,27px);text-shadow:2px 2px #582029}
+#medalStage footer{border-top:4px solid #8a582b;flex-wrap:wrap;gap:8px}
+.prizeLine{display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;max-width:750px;margin:auto;padding:48px 2% 0;min-height:310px}
+.prizeStep{--trim:#ffda6e;--shade:#90551b;--tall:104px;animation:medalRise .65s 1.5s steps(12) backwards}
+.prizeStep.rank2{--trim:#d6efff;--shade:#526587;--tall:75px;animation-delay:.75s}
+.prizeStep.rank3{--trim:#ffad75;--shade:#863b29;--tall:51px;animation-delay:0s}
+.prizeBase{height:var(--tall);padding-top:8px;font-size:clamp(16px,3vw,24px);font-weight:bold;color:var(--trim);text-shadow:2px 2px #160c25;border:3px solid var(--trim);box-shadow:inset 0 0 0 3px #251732,inset 0 0 0 4px var(--shade);background:linear-gradient(90deg,#1c1429 6%,transparent 6% 94%,#1c1429 94%),linear-gradient(var(--shade),#201730)}
+.prizeGroup{display:flex;flex-wrap:wrap;align-items:end;justify-content:center}
+.prizeGroup>div{flex:1 1 90px;min-width:0}
+.prizeGroup img,.prizeStar img{width:min(100%,116px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 0 #160815aa);animation:medalFloat 1.5s steps(8) alternate infinite}
+.rank1 img{width:min(100%,146px);filter:drop-shadow(0 0 12px #ffdc6299)}
+.prizeGroup strong{display:grid;align-items:center;color:var(--trim);background:#120d21ed;min-height:3em;padding:4px;font-size:clamp(11px,1.6vw,16px);line-height:1.25;overflow-wrap:anywhere}
+.prizeTalk{display:flex;align-items:center;justify-content:center;gap:5%;padding:24px 6%;min-height:310px;animation:medalRise .45s steps(9)}
+.prizeStar{width:30%;max-width:220px}.prizeStar img{width:100%}
+.prizeWords{flex:1;max-width:510px;background:#130e23f5;border:4px double #efc575;text-align:left;padding:18px;line-height:1.7;font-size:clamp(15px,2vw,19px)}
+.prizeWords strong{color:#ffd972}.prizeWords p{color:#95eae2;font-size:.9em;margin:10px 0 5px}
+@keyframes medalRise{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
+@keyframes medalFloat{to{transform:translateY(-6px)}}
+@media(max-width:560px){.prizeTalk{flex-direction:column;padding:12px 4%}.prizeStar{width:110px}.prizeWords{padding:10px;flex:none}.prizeLine{padding-top:22px;min-height:265px}.prizeGroup>div{flex-basis:65px}.prizeGroup strong{min-height:4.5em}#medalStage footer{padding:10px 3px}#medalStage footer button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#medalStage *{animation:none!important}}
 </style></head>
 <body>
 <style>
@@ -3667,7 +3696,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612181745'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612181815'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -7357,13 +7386,66 @@ function myBetsHTML(R,order){
 }
 const tfmt=s=>`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`;
 function margin(dt,v=16.5){const L=dt*v/2.4;if(L<.08)return'ハナ';if(L<.2)return'アタマ';if(L<.35)return'クビ';if(L>10)return'大差';const q=Math.round(L*4)/4,w=Math.floor(q),f=q-w;return `${w?w:''}${f?(w?' ':'')+({.25:'1/4',.5:'1/2',.75:'3/4'})[f]:''}身`}
+function medalInterview(R,i){
+ const {card:c,res:z}=R,w=c.runners[i],ev=q=>z.events?.some(e=>e.i===i&&e.msg.includes(q));
+ const split=z.splits?.find(x=>x.m===c.dist.m-100),rank=split&&split.t.filter(v=>v<split.t[i]).length+1;
+ if(z.tie===1)return i===z.order[0]?['並んだままゴール。手応えは？','隣の足音がずっと消えなくて。判定が出た瞬間、思わず二人で顔を見合わせました。']:['同着での優勝です。今のお気持ちは？','最後の一歩まで、お互いに譲りませんでしたね。今日は二人でこの景色を楽しみたいです！'];
+ if(z.counter?.i===i)return ['一度かわされてからの差し返しでした。','抜かれた瞬間、まだ脚が残っていると気づいたんです。もう一度並んだら、あとは意地でした。'];
+ if(w.champ)return ['王座を守りました。今の気持ちは？','前回とは違う緊張がありました。'+(w.champ+1)+'連覇を懸けて走る最後の直線は、長かったです。'];
+ if(rank>=4)return ['残り100mで'+rank+'番手。届くと思いましたか？','前が一気に近づいてきたんです。最後の一人を抜くまで、ゴール板を見る余裕もありませんでした。'];
+ if(z.photo)return ['写真判定を待つ間、何を考えていましたか？','自分でもどちらが先かわかりませんでした。掲示板に自分の番号が出て、やっと息ができました。'];
+ if(ev('内が開いた'))return ['直線で内を突いた判断はいかがでしたか？','一瞬だけ道が見えました。あそこで迷っていたら、ここには立てなかったと思います。'];
+ if(ev('大外'))return ['外を回っての勝利でしたね。','距離を損しても、思い切り走れる場所が欲しかったんです。最後まで脚がもってくれました。'];
+ if(c.ground.level>=2)return ['今日の馬場で気をつけたことは？','足元に力を取られました。焦らず自分のリズムを守れたのが大きかったですね。'];
+ if(R.odds?.rank[i]===c.n)return ['最低人気からの大逆転です！','信じてくれた人に、一番いいところを見せたかった。ゴールの瞬間の歓声は忘れません！'];
+ return ['勝負のポイントを教えてください。',({nige:'後ろを気にせず、自分のリズムを刻むことです。最後は声援に背中を押されました！',senko:'前の動きを見ながら、いつ踏み込むか考えていました。練習どおりに走れましたね。',sashi:'前に出たい気持ちをぐっとこらえました。直線でためた力を全部出せました！',oikomi:'先頭が遠くても、最後の脚を信じていました。応援してくれた皆さん、ありがとう！'})[w.sty]]
+}
+const medalCup='<svg viewBox="0 0 20 19" width="40" height="38" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ffa62e" d="M3 1h14v2h3v5h-2v2h-4v2h-2v3h3v2H5v-2h3v-3H6v-2H2V8H0V3h3z"/><path fill="#441e18" d="M1 4h3v4H2V7H1zm15 0h3v3h-1v1h-2zM4 17h12v2H4z"/><path fill="#ffe562" d="M4 2h11v6h-2v2h-2v5H9v-4H7V9H5V7H4zM5 15h9v1H5z"/><path fill="#fff8ce" d="M3 1h14v1H3zm3 2h2v4H6z"/></svg>';
+function medalShow(R){
+ const {card:c,res:z}=R,win=z.order.slice(0,z.tie===1?2:1),step=R.medalStep;
+ const label=r=>r.num+'番'+(r.d.masked?'':' '+esc(r.d.name));
+ const podium=[2,1,3].map(k=>{
+ const group=z.order.filter((_,j)=>place(j,z.tie)===k);
+ return `<div class="prizeStep rank${k}"><div class="prizeGroup">${group.map(i=>`<div>${dbSprite(c.runners[i].d)}<strong>${label(c.runners[i])}</strong></div>`).join('')}</div><div class="prizeBase">${group.length>1?'同着 ':''}${k}位</div></div>`
+ }).join('');
+ const i=win[step-1],w=c.runners[i],qa=step?medalInterview(R,i):null;
+ const confetti=Array.from({length:c.g==='GP'?70:40},(_,j)=>`<i style="left:${(j*37)%100}%;animation-delay:-${(j*13%39)/10}s;background:${['#ffcf54','#fff8d7','#ef6485','#68e6ea'][j%4]}"></i>`).join('');
+ return `<section id="medalStage" style="--beam:${RVEN[c.venue].amb}">
+ <div class="prizeBackdrop">${scene(c.venue,'medal'+R.no)}${confetti}</div>
+ <header>${medalCup}<div><small>ABYSS DERBY　◆　${c.g}</small><h2>${step?'優勝インタビュー':'表彰式'}</h2></div></header>
+ ${step?`<div class="prizeTalk"><div class="prizeStar">${dbSprite(w.d)}</div><div class="prizeWords"><strong>${label(w)}　${win.length>1?'同着優勝':''}</strong><p>― ${qa[0]}</p>「${qa[1]}」</div></div>`:`<div class="prizeLine">${podium}</div>`}
+ <footer><button class="btn sm" data-a="medalEnd">結果へスキップ</button><button class="btn pri" data-a="medalNext">${!step?'インタビューへ':step<win.length?'次の優勝者へ':'結果を見る'}</button></footer></section>`
+}
+function medalActive(R){
+ return R&&R.owner===S&&R.phase==='result'&&R.card.g!=='通常'&&R.no===dbSlot()&&TAB==='casino'&&SUB==='race'
+}
+function medalAdvance(end=false){
+ const R=RACE;if(!medalActive(R)||R.medalDone)return;
+ if(end||R.medalStep>=(R.res.tie===1?2:1))R.medalDone=true;
+ else R.medalStep++;
+ R.medalAt=performance.now();render()
+}
+A.medalEnd=()=>medalAdvance(true);
+A.medalNext=()=>medalAdvance();
+A.medalReplay=()=>{if(medalActive(RACE)){RACE.medalDone=false;RACE.medalStep=0;RACE.medalAt=performance.now();render()}};
+setInterval(()=>{
+ const R=RACE;
+ if(!medalActive(R)||R.medalDone||!$('#medalStage'))return;
+ if(document.hidden||!$('#modal').hidden){R.medalAt=performance.now();return}
+ if(performance.now()-R.medalAt>=(R.medalStep?8500:5200))medalAdvance()
+},250);
+
 function raceResult(R){
+  if(medalActive(R)&&!R.medalDone){
+   if(R.medalStep==null){R.medalStep=0;R.medalAt=performance.now();requestAnimationFrame(()=>{if(RACE===R&&$('#medalStage'))V.scrollTop=0})}
+   return medalShow(R)
+  }
   const c=R.card,res=R.res,o=res.order,w=c.runners[o[0]],net=res.pay-res.stake;
   const payRow=t=>{const ks=hitKeys(t,o,c,res.tie);return `<div class="prow"><span class="bt2">${BTY[t].n}</span><span class="pk">${ks.map(k=>`<span><b>${keyLabel(t,k)}</b> ×${fmtO(oddsOf(R,t,k))}<small>${R.odds.rank&&BTY[t].k>1?'':''}</small></span>`).join('')}</span></div>`};
   const mine=res.tix.length?`<div class="blist">${res.tix.map(b=>`<div class="bi ${b.pay?'hit':''}"><span class="bt2">${BTY[b.t].n}</span><span class="bl">${b.m!=='norm'&&BTY[b.t].k>1?METH[b.m]+' ':''}${ticketLabel(R,b)}<small> ${b.keys.length}点</small></span><span>${fmt(ticketCost(b))}</span><b>${b.pay?`的中 +${fmt(b.pay)}`:'はずれ'}</b></div>`).join('')}</div>
    <p class="rsum">賭け金 ${coin(res.stake)} → 払い戻し <b>${coin(res.pay)}</b>（<span class="${net>=0?'up':'dn2'}">${net>=0?'+':''}${fmt(net)}</span>）</p>`:'<p class="mut">今回は観戦のみ</p>';
   return `<div class="rwin"><div class="bg">${scene(c.venue,'goal'+R.no)}</div><div class="rws">${dbSprite(w.d)}</div><div class="rwt"><p class="mut">${res.tie===1?'同着優勝　'+c.runners[o[1]].num+'番 '+esc(c.runners[o[1]].d.name)+' ／ ':''}1着　タイム ${tfmt(res.fin[o[0]])}${res.photo?'　写真判定':''}</p><b>${hn(w)} ${w.d.name}</b><p>${R.odds.rank[o[0]]}番人気・単勝 ×${fmtO(R.odds.win[o[0]])}</p>${res.stake?`<p class="rwn ${res.pay?'hit':''}">${res.pay?`的中！ 払い戻し ${coin(res.pay)}`:'はずれ…'}（収支 ${net>=0?'+':''}${fmt(net)}）</p>`:''}</div></div>
-  ${splitsHTML(c,res)}${derbyPanel(c,o,res.tie)}<div class="dbGrid res"><div class="card"><h3>着順</h3><ol class="ord">${o.map((i,k)=>{const r=c.runners[i];return `<li class="${k<3?'p'+(k+1):''}"><span class="ok">${place(k,res.tie)}</span>${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><b>${r.d.name}</b><span class="mut">${R.odds.rank[i]}番人気</span><span class="tm">${k===res.tie?'同着':k?margin(res.fin[i]-res.fin[o[k-1]]):tfmt(res.fin[i])}</span></li>`}).join('')}</ol></div>
+  ${c.g==='通常'?'':'<button class="btn sm" data-a="medalReplay">表彰式をもう一度見る</button>'}${splitsHTML(c,res)}${derbyPanel(c,o,res.tie)}<div class="dbGrid res"><div class="card"><h3>着順</h3><ol class="ord">${o.map((i,k)=>{const r=c.runners[i];return `<li class="${k<3?'p'+(k+1):''}"><span class="ok">${place(k,res.tie)}</span>${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><b>${r.d.name}</b><span class="mut">${R.odds.rank[i]}番人気</span><span class="tm">${k===res.tie?'同着':k?margin(res.fin[i]-res.fin[o[k-1]]):tfmt(res.fin[i])}</span></li>`}).join('')}</ol></div>
    <div class="card"><h3>払い戻し</h3><div class="pays">${BTK.map(payRow).join('')}</div><h3 style="margin-top:14px">あなたの馬券</h3>${mine}
    <button class="btn pri big" data-a="rnext" style="width:100%;margin-top:10px">次のレースへ</button></div></div>`;
 }
@@ -9809,7 +9891,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
 <b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
