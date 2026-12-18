@@ -3637,7 +3637,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）では build.sh が false にする：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612181000'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612181015'; // バージョン（build.sh が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -7067,12 +7067,88 @@ function raceAnim(R){
   const walls=[];for(let s=0;s<C;s+=5){walls.push({k:'in',a:pt(s,-.35),b:pt(s+5.2,-.35)});walls.push({k:'out',a:pt(s,TW+.35),b:pt(s+5.2,TW+.35)})}
   const torches=[];for(let s=0;s<C;s+=30)torches.push({p:[...pt(s,TW+.6),1.9],ph:RR()*6});
   for(const w of ring)if(Math.floor(w.s/14)%3===0)torches.push({p:[...pt(w.s+7,ringOff-.4),9],ph:RR()*6,big:1});
-  const crowd=[];for(const w of ring)for(let q=0;q<7;q++){const f=RR(),x=w.a[0]+(w.b[0]-w.a[0])*f,y=w.a[1]+(w.b[1]-w.a[1])*f,lv=q%2;crowd.push({p:[x,y,lv?7.2:4.2],c:pick(['#ffd8b0','#e8394a','#2f6fe0','#f1d23a','#c8a8ff','#9aff8a','#ff9ad8'],RR),eye:RR()<.35})}
+  // Decorative RNG never consumes a race draw.
+  const decor=mulberry(hash('stands/'+c.no)),bleachers=[],landmarks=[];
+  const guests=[...ENEMIES,...SAN_ENEMIES],faces=new Map();
+  function fanFace(d){
+    if(!faces.has(d.id)){const img=new Image();img.src=spriteURL(d);faces.set(d.id,img)}
+    return faces.get(d.id)
+  }
+  const filled=({'通常':4,G3:7,G2:10,G1:13,GP:15})[c.g]||4;
+  const blocks=30,span=C/blocks;
+  for(let b=0;b<blocks;b++){
+    const s=b*span,places=Array.from({length:15},(_,i)=>i);
+    for(let j=14;j>0;j--){const k=Math.floor(decor()*(j+1));[places[j],places[k]]=[places[k],places[j]]}
+    for(let r=0;r<3;r++){
+      const h=1.25+r*2.45,off=-4-r*3.7;
+      const a=pt(s+1,off),b1=pt(s+span-1,off),back=off-3.7;
+      bleachers.push({a,b:b1,u:pt(s+span-1,back),v:pt(s+1,back),h,p:pt(s+span/2,off-1.6),fans:
+        Array.from({length:5},(_,j)=>{
+          const d=pick(guests,decor),ph=decor()*6.28;
+          return places[r*5+j]<filled?{p:pt(s+1+(span-2)*(j+.5)/5,off-1.55),img:fanFace(d),ph}:null
+        }).filter(Boolean)})
+    }
+    if(b%2===0)landmarks.push({p:pt(s+span/2,-25),size:18+decor()*6,variant:b%4===0?0:1})
+    landmarks.push({p:pt(s,TW+39),size:22+decor()*10,variant:b%2})
+  }
+  // Hand-built pixel facades, cached once per view.
+  function facade(v){
+    const cv=cvs(64,64),g=cv.getContext('2d'),a=V.amb,ink=V.bg[0],stone=mix(V.wall[2],a,.22),lit=mix(a,'#ffffff',.62),shade=V.wall[1],gold='#dfa451';
+    function box(x,y,w,h,k){g.fillStyle=k;g.fillRect(x,y,w,h)}
+    function roof(x,y,w,h,k){for(let i=0;i<h;i++){const j=Math.floor(w*(i+1)/h);box(x-j,y+i,j*2,1,k);box(x-j,y+i,Math.min(j,2),1,a)}}
+    function tower(x,y,w){
+      box(x-w,y,w*2,64-y,ink);box(x-w+1,y+1,w*2-2,62-y,shade);box(x-w+1,y+1,w-1,62-y,stone);
+      for(let i=y+4;i<59;i+=8){box(x-w+1,i,w*2-2,1,V.wall[0]);for(let j=x-w+3;j<x+w-1;j+=5){box(j-1,i+1,3,5,ink);box(j,i+2,1,3,a)}}
+      box(x-w-1,y-1,2*w+2,3,ink);box(x-w-1,y-1,2*w+2,1,gold)
+    }
+    function gem(x,y,w,h){for(let i=-h;i<=h;i++){const j=Math.round(w*(1-Math.abs(i)/h));box(x-j,y+i,j+1,1,a);box(x+1,y+i,j,1,stone);box(x-j,y+i,1,1,lit)}}
+    for(const x of [12,51])tower(x,v?34:40,6);
+    switch(c.venue){
+      case 'fire':
+        for(const x of [13,51,32]){const y=x===32?19:31;tower(x,y,x===32?10:5);
+          for(let j=-4;j<=4;j+=2){const h=6+((j+5)*7+x)%11;box(x+j,y-h-2,2,h,a);box(x+j,y-h/2-2|0,2,h/2|0,'#ffe06d')}}
+        roof(32,34,10,11,ink);box(22,45,20,15,ink);roof(32,38,7,8,a);box(25,46,14,14,a);box(27,49,10,9,lit);for(let i=27;i<=37;i+=5)box(i,43,1,17,ink);break;
+      case 'water':
+        for(const x of [12,51])roof(x,19,8,15,'#24528d');
+        tower(32,18,7);box(24,10,16,8,ink);box(26,11,12,6,a);box(29,11,5,6,lit);roof(32,2,10,8,stone);
+        for(const x of [19,41]){box(x,40,5,22,a);box(x,40,1,20,lit);box(x+2,45,1,12,'#2875ac')}
+        box(7,37,50,3,stone);box(7,37,50,1,lit);break;
+      case 'wind':
+        tower(32,25,10);roof(32,12,12,13,shade);
+        for(let j=0;j<4;j++){g.save();g.translate(32,27);g.rotate(j*Math.PI/2);for(let i=0;i<23;i++){box(i,(i*.46)|0,1,2,ink);if(i>5)box(i,((i*.46)|0)-5,1,5,i%5?a:stone)}g.restore()}gem(32,27,3,4);break;
+      case 'earth':
+        for(let j=0;j<4;j++){box(4+5*j,54-8*j,56-10*j,9,stone);box(4+5*j,54-8*j,56-10*j,2,gold);box(30-2*j,56-8*j,4+4*j,7,ink)}
+        gem(32,17,8,16);gem(13,34,5,11);gem(51,34,5,11);break;
+      case 'light':
+        box(10,28,44,32,ink);for(let i=0;i<5;i++){const x=11+i*9;box(x,29,5,32,gold);box(x,29,2,32,lit);box(x-1,30,7,3,a)}
+        roof(32,12,29,16,stone);roof(32,16,20,11,shade);box(4,27,56,2,a);gem(32,13,4,10);break;
+      case 'dark':
+        for(const x of [12,52,32]){const y=x===32?22:36;tower(x,y,x===32?10:6);roof(x,y-21,9,20,'#502976')}
+        for(let i=0;i<64;i++){const t=i*Math.PI/32;box(31+Math.round(Math.cos(t)*11),32+Math.round(Math.sin(t)*11),2,2,a)}
+        gem(32,33,7,4);box(31,30,3,7,ink);box(32,31,1,2,lit);break
+    }
+    for(let i=0;i<3;i++)box(5-i*2,58+i*2,54+i*4,2,[stone,shade,ink][i]);
+    return cv
+  }
+  const skyline=[facade(0),facade(1)];
+  function drawGallery(it,z){
+    const {a,b,u,v,h}=it;
+    poly([[...a,h],[...b,h],[...u,h],[...v,h]],V.wall[2]);
+    poly([[...a,0],[...b,0],[...b,h],[...a,h]],V.wall[0]);
+    seg3([...a,h],[...b,h],V.wall[2],2);seg3([...a,h-.35],[...b,h-.35],V.amb,1);
+    for(const f of it.fans){
+      if(!f.img.naturalWidth)continue;
+      const bounce=Math.max(0,Math.sin(clk*5+f.ph))**3*.65;
+      const p=P3(...f.p,h+bounce);if(!p)continue;
+      const sz=Math.round(FOC*3.85/p[2]);
+      ctx.drawImage(f.img,Math.round(p[0]-sz/2),Math.round(p[1]-sz),sz,sz)
+    }
+  }
   // 内馬場の仕掛け（属性ごと）
   const inPts=[];for(let q=0;q<60;q++){const s=RR()*C,off=-4-RR()*(CRS.R-8);inPts.push({p:pt(s,off),ph:RR()*6.28,k:RR()})}
   const cracks=[];if(c.venue==='fire')for(let q=0;q<14;q++){let s=RR()*C,off=-6-RR()*30;const ln=[];for(let j=0;j<6;j++){ln.push([...pt(s,off),0]);s+=(RR()-.5)*24;off=clamp(off+(RR()-.5)*14,-CRS.R+4,-3)}cracks.push(ln)}
   const props=[];const PK={earth:'crys',light:'pill',water:'stal',fire:'spire',wind:'rock',dark:'obel'}[c.venue]||'rock';
-  for(let q=0;q<16;q++){const s=RR()*C,off=-8-RR()*(CRS.R-16);props.push({p:[...pt(s,off),0],h:3+RR()*6,w:1.2+RR()*1.8,k:PK,ph:RR()*6})}
+  for(let q=0;q<16;q++){const s=RR()*C,off=-8-RR()*(CRS.R-16);props.push({inStand:off>-18,p:[...pt(s,off),0],h:3+RR()*6,w:1.2+RR()*1.8,k:PK,ph:RR()*6})}
   // ミニマップ（左上）
   const mw=Math.round(W*.26),mh=Math.round(mw*.5),mx=6,my=6,bx=CRS.L/2+CRS.R+TW,by=CRS.R+TW,msc=Math.min((mw-8)/(2*bx),(mh-8)/(2*by));
   const mpt=(s,off)=>{const p=crsPt(s,off,dir);return [mx+mw/2+p.x*msc,my+mh/2+p.y*msc]};
@@ -7172,9 +7248,16 @@ function raceAnim(R){
     for(let k=dust.length-1;k>=0;k--){const d=dust[k];d.l-=el;if(d.l<=0){dust.splice(k,1);continue}d.p[2]+=el*.8;const q=P3(...d.p);if(!q)continue;const s=Math.max(1,Math.round(18/q[2]));ctx.fillStyle=`rgba(210,180,140,${(d.l*.9).toFixed(2)})`;ctx.fillRect(Math.round(q[0]),Math.round(q[1]),s,s)}
     // ---- 立っているもの（壁・ラチ・松明・柱・キャラ）を奥から順に ----
     const items=[];tagAt.fill(null);
+    for(const list of [bleachers,landmarks])for(const it of list){
+      const p=P3(...it.p,0);if(!p)continue;
+      const [x,y,z]=p,h=FOC*(it.size||18)/z;
+      if(z<24||z>185||x<-h||x>W+h||y<0||y>H+h)continue;
+      if(it.size&&y>H*.68)continue;
+      items.push([z,it.size?'building':'gallery',it])
+    }
     for(const w of ring){const m=toC((w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2,8);if(m[2]<-20)continue;items.push([m[2],'ring',w])}
     for(const w of walls){const m=toC((w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2,.5);if(m[2]<-5||m[2]>240)continue;items.push([m[2],'wall',w])}
-    for(const p of props){const m=toC(...p.p);if(m[2]<NEAR)continue;items.push([m[2],'prop',p])}
+    for(const p of props){if(p.h>0&&p.inStand)continue;const m=toC(...p.p);if(m[2]<NEAR)continue;items.push([m[2],'prop',p])}
     for(const tc of torches){const m=toC(...tc.p);if(m[2]<NEAR)continue;items.push([m[2]-.2,'torch',tc])}
     for(let k=1;D-200*k>0;k++){const p=pt(s0+D-200*k,-1.2),m=toC(...p,0);if(m[2]>NEAR)items.push([m[2],'post',{p,lab:String(2*k)}])}
     {const p=pt(F,-1.6),m=toC(...p,0);if(m[2]>NEAR)items.push([m[2],'goal',{p}])}
@@ -7187,8 +7270,13 @@ function raceAnim(R){
         poly([[...a,0],[...b,0],[...b,26],[...a,26]],col);poly([[...a,3.2],[...b,3.2],[...b,8.6],[...a,8.6]],fogc(V.wall[0],z));
         poly([[...a,5.6],[...b,5.6],[...b,6.1],[...a,6.1]],fogc(V.wall[2],z));poly([[...a,8.6],[...b,8.6],[...b,9.1],[...a,9.1]],fogc(V.wall[2],z));
         if(Math.floor(it.s/14)%4===1){const m0=[(a[0]*.7+b[0]*.3),(a[1]*.7+b[1]*.3)],m1=[(a[0]*.3+b[0]*.7),(a[1]*.3+b[1]*.7)];poly([[...m0,12],[...m1,12],[...m1,20],[...m0,20]],fogc('#000000',z*.5))}
-        if(z<260)for(const cd of crowd){if(Math.abs(cd.p[0]-(a[0]+b[0])/2)>10||Math.abs(cd.p[1]-(a[1]+b[1])/2)>10)continue;const q=P3(...cd.p);if(!q)continue;const s=Math.max(1,Math.round(30/q[2]));
-          ctx.fillStyle=fogc(cd.c,q[2]);ctx.fillRect(Math.round(q[0]),Math.round(q[1]-s),s,s+1);if(cd.eye&&((clk*2+cd.p[0])%3)>.3){ctx.fillStyle=V.amb;ctx.fillRect(Math.round(q[0]),Math.round(q[1]-s),1,1)}}}
+      }
+      else if(k==='gallery')drawGallery(it,z);
+      else if(k==='building'){
+        const p=P3(...it.p,0),sz=Math.round(FOC*it.size/z);
+        ctx.globalAlpha=clamp(1-(z-70)/190,.32,1);
+        ctx.drawImage(skyline[it.variant],Math.round(p[0]-sz/2),Math.round(p[1]-sz),sz,sz);ctx.globalAlpha=1
+      }
       else if(k==='wall'){const hgt=it.k==='in'?.8:1.15;poly([[...it.a,0],[...it.b,0],[...it.b,hgt],[...it.a,hgt]],fogc(it.k==='in'?V.rail:V.wall[1],z));seg3([...it.a,hgt],[...it.b,hgt],fogc(it.k==='in'?V.amb:V.wall[2],z),z<60?1.5:1)}
       else if(k==='prop')drawProp(it,z,glows);
       else if(k==='torch'){const q=P3(...it.p);if(!q)continue;const s=Math.max(1.5,(it.big?70:34)/q[2]),fl=Math.sin(clk*14+it.ph)*.5+.5;
@@ -9304,7 +9392,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>編成と装備</b><p>編成から外れたユニットの装備を自動で外します。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>編成と装備</b><p>編成から外れたユニットの装備を自動で外します。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
 <p>1〜8着に30・18・12・8・5・3・2・1pt。G3は3倍、G2は5倍、G1は10倍、GPは20倍です。同点はキャラ固有の固定順で決定。</p>
