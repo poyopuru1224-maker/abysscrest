@@ -2861,10 +2861,35 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .snd-row label{flex:0 0 5.5em}
 .snd-row input[type=range]{flex:1 1 0;min-width:60px;accent-color:var(--gold);height:28px}
 .snd-row output{flex:0 0 3.2em;text-align:right;font-variant-numeric:tabular-nums}
-.snd-row select{flex:1 1 0;min-width:0}
 .snd-row .btn{flex:0 0 auto}
-.snd-sub{margin-top:-2px}.snd-sub>span:first-child{flex:0 0 5.5em}.snd-sub .mut{font-size:13px}
-@media(max-width:560px){.snd-row{flex-wrap:wrap;gap:6px 8px}.snd-row label{flex:1 0 100%;margin-bottom:-2px}.snd-sub>span:first-child{display:none}}</style>
+@media(max-width:560px){.snd-row{flex-wrap:wrap;gap:6px 8px}.snd-row label{flex:1 0 100%;margin-bottom:-2px}}
+/* 称号・プロフィール枠 */
+.pfn{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;vertical-align:middle}
+.pfnm{overflow-wrap:anywhere}
+.pft{display:inline-block;font-size:12px;line-height:1.1;padding:3px 6px;border:1px solid currentColor;white-space:nowrap}
+.pft.pr1,.pf-info b.pr1{color:#c3ccd6}.pft.pr1{background:#262b33}
+.pft.pr2,.pf-info b.pr2{color:#8fd3ff}.pft.pr2{background:#132b44}
+.pft.pr3,.pf-info b.pr3{color:#ffd76a}.pft.pr3{background:#382a09}
+.pft.pr4,.pf-info b.pr4{color:#e3b5ff}.pft.pr4{background:#2b1040;box-shadow:0 0 6px #b45cff88}
+.pff{padding:3px 8px;border:2px solid;outline:1px solid #000}
+.pff-bronze{border-color:#c07a3e;background:linear-gradient(#3a2414,#23150b)}
+.pff-silver{border-color:#d3dbe6;background:linear-gradient(#2e343d,#1a1e24)}
+.pff-gold{border-color:#ffd24a;background:linear-gradient(#3e2f08,#211904);box-shadow:inset 0 0 0 1px #8a6a12}
+.pff-abyss{border-color:#b45cff;background:linear-gradient(#2a0f3f,#11061b);animation:pfglow 2.4s ease-in-out infinite}
+@keyframes pfglow{0%,100%{box-shadow:0 0 3px #b45cff66}50%{box-shadow:0 0 12px #d08cffcc}}
+@media (prefers-reduced-motion:reduce){.pff-abyss{animation:none;box-shadow:0 0 8px #b45cff99}}
+.pf-me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.pf-top{text-align:center}.pf-top p{margin:4px 0}
+.pf-big{font-size:18px;margin:8px 0}
+.pf-tabs{margin:8px 0}
+.pf-list{display:grid;gap:8px;max-height:min(56vh,520px);overflow:auto;padding-right:2px}
+.pf-item{display:grid;grid-template-columns:minmax(110px,180px) 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid #ffffff22;background:#00000033}
+.pf-item.eq{border-color:var(--gold)}
+.pf-item:not(.own) .pf-prev{opacity:.75}
+.pf-info b{display:block}.pf-info p{margin:2px 0 0;font-size:13px}
+.pf-need{color:#f0b37a}
+.pf-act{display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:560px){.pf-item{grid-template-columns:1fr auto}.pf-prev{grid-column:1/-1}}</style>
 
 <div id="battle" hidden></div>
 <div id="modal" hidden></div>
@@ -3718,7 +3743,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612190337'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612190530'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -9414,11 +9439,11 @@ const onlineMetrics={casino_net:'カジノ総収支',power:'総戦力',codex:'�
 const onlineName=()=>cloudReady?(cloudEnvelope?.name||''):'';
 async function onlineConnect(){if(!cloudReady||!cloudUid||cloudSigningOut)throw Error('ログインが必要です');const c=await cloudClient();const r=await c.auth.getSession();if(r.error)throw r.error;if(r.data.session?.user.id!==cloudUid)throw Error('認証が切れています。再ログインしてください');return cloudUid}
 function onlineScores(){const out={power:Object.keys(S.units).filter(id=>DEFS[id]).reduce((a,id)=>a+powerOf(unitStats(id)),0),codex:Math.round((ownedCount()+sanCount())/(POOL.filter(d=>!d.san).length+SAN_POOL.length)*10000),tower:S.prog.tower||0};const best=S.qol?.best||qolData().best;for(const [k,id] of Object.entries({thanatos:['raid_bone','raid_thanatos'],chronos:['raid_chronos'],ark:['raid_ark1','raid_ark2','raid_ark3']})){const rows=id.map(x=>best[x]).filter(Boolean),times=rows.map(r=>r.fast).filter(t=>t>0),damage=Math.max(0,...rows.map(r=>r.damage||0));if(times.length)out[k+'_time']=Math.round(Math.min(...times));if(damage>0)out[k+'_damage']=Math.round(damage)}return out;}
-async function onlineSync(){if(!cloudReady||cloudConflict||cloudSigningOut||DEV||raidBench||!onlineName()||onlineBusy)return;onlineBusy=true;try{const scores=onlineScores(),name=onlineName();await onlineConnect();const {error}=await onlineClient.rpc('submit_rankings',{p_name:name,p_scores:scores,p_version:GAME_VER});if(error)throw error;onlineStatus='同期済み';}catch(e){onlineStatus='未同期：'+(e.message||e);}finally{onlineBusy=false;}}
+async function onlineSync(){if(!cloudReady||cloudConflict||cloudSigningOut||DEV||raidBench||!onlineName()||onlineBusy)return;onlineBusy=true;try{const scores=onlineScores(),name=onlineName();await onlineConnect();const {error}=await onlineClient.rpc('submit_rankings',{p_name:name,p_scores:scores,p_version:GAME_VER});if(error)throw error;onlineStatus='同期済み';profPush();}catch(e){onlineStatus='未同期：'+(e.message||e);}finally{onlineBusy=false;}}
 function onlineSchedule(){if(!cloudReady||cloudConflict||cloudSigningOut||DEV||raidBench||!onlineName())return;clearTimeout(onlineTimer);onlineTimer=setTimeout(onlineSync,1800)}
 function onlineValue(v){if(onlineMetric==='casino_net')return (Number(v)>0?'+':'')+fmt(Number(v))+' G';return onlineMetric.endsWith('_time')?raidTime(v):onlineMetric==='codex'?(v/100).toFixed(2)+'%':fmt(v)+(onlineMetric==='tower'?'階':'')}
-VIEWS.online=()=>`<div class="wrap"><h2>ONLINE RANKING</h2><div class="card"><p>プレイヤー名：${esc(onlineName()||'未登録')}</p><input id="online-name" maxlength="16" value="${esc(onlineName())}" placeholder="2～16文字"><button class="btn" data-a="onlineRegister">登録・名前変更</button><p class="mut">${esc(onlineStatus||'オンライン登録後に同期できます')}</p><p class="mut">総戦力：全所持ユニットの戦力合計／図鑑：通常54体＋神域54体の収集率（★6除外）／塔：クリア済み最高階／カジノ総収支：累計払い戻し－累計賭け金</p></div><div class="card"><select id="online-metric">${Object.entries(onlineMetrics).map(([k,n])=>`<option value="${k}" ${k===onlineMetric?'selected':''}>${n}</option>`).join('')}</select><button class="btn" data-a="onlineRefresh">同期・更新</button><p>自分の順位：${onlineRank?onlineRank.rank+'位 / '+onlineValue(onlineRank.score):'未登録'}</p><table style="width:100%;text-align:left"><thead><tr><th>順位</th><th>名前</th><th>記録</th></tr></thead><tbody>${onlineRows.map(r=>`<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td>${onlineValue(r.score)}</td></tr>`).join('')}</tbody></table></div></div>`;
-async function onlineRefresh(){const seq=++onlineSeq;onlineMetric=document.getElementById('online-metric')?.value||onlineMetric;onlineRows=[];onlineRank=null;try{if(DEV)throw Error('開発者モードでは利用できません');if(!onlineName())throw Error('プレイヤー名を登録してください');await onlineSync();const id=await onlineConnect();const {data,error}=await onlineClient.rpc('read_rankings',{p_metric:onlineMetric});if(error)throw error;if(seq!==onlineSeq)return;onlineRows=data.filter(r=>r.rank<=100);onlineRank=data.find(r=>r.player_id===id)||null;}catch(e){onlineStatus=e.message||String(e)}if(seq===onlineSeq&&TAB==='online')render(true);}
+VIEWS.online=()=>`<div class="wrap"><h2>ONLINE RANKING</h2><div class="card"><div class="pf-me"><span>プレイヤー名：</span>${onlineName()?profMine(onlineName()):'未登録'}<button class="btn sm" data-a="profile">称号・枠</button></div><input id="online-name" maxlength="16" value="${esc(onlineName())}" placeholder="2～16文字"><button class="btn" data-a="onlineRegister">登録・名前変更</button><p class="mut">${esc(onlineStatus||'オンライン登録後に同期できます')}</p><p class="mut">総戦力：全所持ユニットの戦力合計／図鑑：通常54体＋神域54体の収集率（★6除外）／塔：クリア済み最高階／カジノ総収支：累計払い戻し－累計賭け金</p></div><div class="card"><select id="online-metric">${Object.entries(onlineMetrics).map(([k,n])=>`<option value="${k}" ${k===onlineMetric?'selected':''}>${n}</option>`).join('')}</select><button class="btn" data-a="onlineRefresh">同期・更新</button><p>自分の順位：${onlineRank?onlineRank.rank+'位 / '+onlineValue(onlineRank.score):'未登録'}</p><table style="width:100%;text-align:left"><thead><tr><th>順位</th><th>名前</th><th>記録</th></tr></thead><tbody>${onlineRows.map(r=>`<tr><td>${r.rank}</td><td>${(o=>profName(r.name,o.title,o.frame))(profOf(r))}</td><td>${onlineValue(r.score)}</td></tr>`).join('')}</tbody></table>${profServer===false?'<p class="mut" style="font-size:13px">ほかのプレイヤーの称号・枠は、サーバーの準備ができると表示されます。</p>':''}</div></div>`;
+async function onlineRefresh(){const seq=++onlineSeq;onlineMetric=document.getElementById('online-metric')?.value||onlineMetric;onlineRows=[];onlineRank=null;try{if(DEV)throw Error('開発者モードでは利用できません');if(!onlineName())throw Error('プレイヤー名を登録してください');await onlineSync();const id=await onlineConnect();const {data,error}=await onlineClient.rpc('read_rankings',{p_metric:onlineMetric});if(error)throw error;if(seq!==onlineSeq)return;onlineRows=data.filter(r=>r.rank<=100);onlineRank=data.find(r=>r.player_id===id)||null;await profFetch(onlineRows.map(r=>r.player_id));}catch(e){onlineStatus=e.message||String(e)}if(seq===onlineSeq&&TAB==='online')render(true);}
 A.onlineRefresh=onlineRefresh;A.onlineRegister=async()=>{if(DEV)return toast('開発者モードでは登録できません');const n=document.getElementById('online-name')?.value.trim();if(!n||n.length<2||n.length>16)return toast('2～16文字で入力してください');cloudNameChange(n);await cloudFlush();await onlineRefresh()};
 document.addEventListener('change',e=>{if(e.target.id==='online-metric')onlineRefresh()});window.addEventListener('online',onlineSchedule);setInterval(onlineSchedule,60000);
 
@@ -9446,19 +9471,16 @@ const BGM_TRACKS={
 const BGM_VOL_KEY='abysscrest_bgm_vol',BGM_MUTE_KEY='abysscrest_bgm_mute',BGM_FADE_IN=900,BGM_FADE_OUT=1400;
 let bgmVol=(()=>{try{const v=localStorage.getItem(BGM_VOL_KEY);if(v!==null&&/^\d{1,3}$/.test(v))return Math.min(100,+v)}catch(e){}return 70})();
 let bgmMuted=(()=>{try{return localStorage.getItem(BGM_MUTE_KEY)==='1'}catch(e){return false}})();
-const BGM={ready:false,ctx:null,decks:[],cur:null,preview:null,previewSel:'bone1',timer:0,last:0,pending:false};
+const BGM={ready:false,ctx:null,decks:[],cur:null,timer:0,last:0,pending:false};
 
 // いま流すべき曲（なければ null）
 function bgmWant(){
-  if(BT){
-    if(raidBench||BT.over||BT.cfg?.kind!=='raid')return null;
-    const id=BT.cfg.enemies?.[0]?.id;
-    if(id==='raid_bone')return BT.raidPhase===2?'bone2':'bone1';
-    if(id==='raid_chronos')return 'chronos';
-    if(id==='raid_ark1')return 'ark'+Math.min(3,Math.max(1,BT.ar?.phase||1));
-    return null;
-  }
-  return BGM.preview&&document.getElementById('bgm-vol')?BGM.preview:null;
+  if(!BT||raidBench||BT.over||BT.cfg?.kind!=='raid')return null;
+  const id=BT.cfg.enemies?.[0]?.id;
+  if(id==='raid_bone')return BT.raidPhase===2?'bone2':'bone1';
+  if(id==='raid_chronos')return 'chronos';
+  if(id==='raid_ark1')return 'ark'+Math.min(3,Math.max(1,BT.ar?.phase||1));
+  return null;
 }
 const bgmGain=()=>bgmMuted?0:Math.pow(bgmVol/100,2);
 function bgmUrls(f){
@@ -9482,7 +9504,6 @@ function bgmDeck(){
     if(!d.id||el.src!==d.urls[d.ui])return;
     if(d.ui+1<d.urls.length){d.ui++;el.src=d.urls[d.ui];bgmPlay(d);return}
     console.warn('BGM を読み込めませんでした',d.urls);
-    if(BGM.preview===d.id){BGM.preview=null;bgmPrevLabel();toast('BGMを読み込めませんでした（通信または曲ファイルを確認）')}
     d.key=null;
   });
   return d;
@@ -9531,10 +9552,9 @@ function bgmTick(){
   if(!BGM.ready)return;
   if(document.hidden){for(const d of BGM.decks)if(d.id&&!d.el.paused){d.el.pause();d.hidden=true}return}
   for(const d of BGM.decks)if(d.id&&d.hidden){d.hidden=false;if(d.stop){d.stop=false;d.id=null;d.fade=0;bgmApply(d)}else bgmPlay(d)}
-  if(BGM.preview&&(BT||!document.getElementById('bgm-vol'))){BGM.preview=null}
   bgmSwitch(bgmWant());
 }
-function bgmStopAll(){BGM.preview=null;for(const d of BGM.decks){d.id=null;d.stop=false;d.fade=d.target=0;try{d.el.pause()}catch(e){}}BGM.cur=null}
+function bgmStopAll(){for(const d of BGM.decks){d.id=null;d.stop=false;d.fade=d.target=0;try{d.el.pause()}catch(e){}}BGM.cur=null}
 setInterval(bgmTick,250);
 document.addEventListener('visibilitychange',bgmTick);
 addEventListener('pagehide',bgmStopAll);
@@ -9543,11 +9563,8 @@ addEventListener('pagehide',bgmStopAll);
 function bgmSettingsHtml(){
   return `<h3 class="sec">サウンド</h3>
   <div class="snd-row"><label for="bgm-vol">BGM音量</label><input id="bgm-vol" type="range" min="0" max="100" step="1" value="${bgmVol}" aria-valuetext="${bgmVol}%"><output id="bgm-vol-n" for="bgm-vol">${bgmVol}%</output><button class="btn sm ${bgmMuted?'warn':''}" id="bgm-mute" data-a="bgmmute" aria-pressed="${bgmMuted}">${bgmMuted?'消音中':'消音'}</button></div>
-  <div class="snd-row"><label for="bgm-prev-sel">試聴</label><select id="bgm-prev-sel" aria-label="試聴する曲">${Object.entries(BGM_TRACKS).map(([k,t])=>`<option value="${k}" ${k===BGM.previewSel?'selected':''}>${esc(t.n)}</option>`).join('')}</select><button class="btn sm" id="bgm-prev" data-a="bgmprev">${BGM.preview?'■ 停止':'▶ 再生'}</button></div>
-  <div class="snd-row snd-sub"><span aria-hidden="true"></span><span class="mut" id="bgm-prev-title">曲名：${esc(BGM_TRACKS[BGM.previewSel].t)}</span></div>
   <p class="mut" style="font-size:13px">レイドボス戦で流れます。音量はこの端末に保存されます。</p>`;
 }
-function bgmPrevLabel(){const b=document.getElementById('bgm-prev');if(b)b.textContent=BGM.preview?'■ 停止':'▶ 再生'}
 function bgmSetVol(v){
   bgmVol=Math.max(0,Math.min(100,Math.round(+v||0)));try{localStorage.setItem(BGM_VOL_KEY,String(bgmVol))}catch(e){}
   const n=document.getElementById('bgm-vol-n');if(n)n.textContent=bgmVol+'%';const r=document.getElementById('bgm-vol');if(r)r.setAttribute('aria-valuetext',bgmVol+'%');
@@ -9556,18 +9573,11 @@ function bgmSetVol(v){
 document.addEventListener('input',e=>{if(e.target?.id==='bgm-vol')bgmSetVol(e.target.value)});
 document.addEventListener('change',e=>{
   if(e.target?.id==='bgm-vol')bgmSetVol(e.target.value);
-  if(e.target?.id==='bgm-prev-sel'&&BGM_TRACKS[e.target.value]){BGM.previewSel=e.target.value;const t=document.getElementById('bgm-prev-title');if(t)t.textContent='曲名：'+BGM_TRACKS[BGM.previewSel].t;if(BGM.preview){BGM.preview=BGM.previewSel;bgmTick()}}
 });
 A.bgmmute=()=>{
   bgmMuted=!bgmMuted;try{localStorage.setItem(BGM_MUTE_KEY,bgmMuted?'1':'0')}catch(e){}
   const b=document.getElementById('bgm-mute');if(b){b.textContent=bgmMuted?'消音中':'消音';b.classList.toggle('warn',bgmMuted);b.setAttribute('aria-pressed',String(bgmMuted))}
   for(const d of BGM.decks)bgmApply(d);
-};
-A.bgmprev=()=>{
-  if(BT)return;bgmUnlock();
-  const sel=document.getElementById('bgm-prev-sel')?.value;if(sel&&BGM_TRACKS[sel])BGM.previewSel=sel;
-  BGM.preview=BGM.preview?null:BGM.previewSel;bgmPrevLabel();bgmTick();
-  if(BGM.preview&&bgmMuted)toast('消音中です（「消音中」を押すと解除）');
 };
 //@@file js/75_sanctum.js
 function sanCfg(n){const g=Math.floor((n-1)/10),f=(n-1)%10+1,el=SAN_EL[g],req=45000+3500*(f-1)+5000*g;const pool=SAN_ENEMIES.filter(d=>d.el===el),count=f>=6?6:3;const enemies=Array.from({length:count},(_,i)=>({id:pool[((f-1)*3+i)%pool.length].id,lv:100,boss:false}));let lo=.05,hi=100;for(let i=0;i<28;i++){const m=(lo+hi)/2,p=enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],100,m,false)),0);if(p<req)lo=m;else hi=m}return {kind:'san',key:'Q'+n,title:SAN_NAMES[g]+' '+f,el,enemies,mul:(lo+hi)/2,turnLimit:30,drops:[],coins:0,exp:sanExpReward(req),req:0,recommended:req,gemReward:sanGemReward(req),rules:SAN_RULES[g].slice(0,f>=9?3:f>=5?2:1),sanGroup:g};}
@@ -10131,7 +10141,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量・消音・試聴ができます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>称号・プロフィール枠</b><p>ランキングの「称号・枠」から、コインで称号と枠を買って使えます。ランキングで名前の横に表示されます。</p><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量と消音を変えられます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
 <b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
@@ -10145,6 +10155,124 @@ setInterval(()=>{
   A.qolnotes();
 },1000);
 
+//@@file js/85_profile.js
+// ---------- 称号とプロフィール枠（ランキングで名前の横に出る） ----------
+// 増やすときは PROF_TITLES / PROF_FRAMES に1行足す。
+//   n:名前  r:格（1〜4。色が変わる）  d:説明
+//   手に入れ方（どれか。なければ一覧に「未獲得」とだけ出る）
+//     cost:数字                         … コインで買う
+//     need:{d:'条件の説明',ok:()=>真偽} … 条件を満たすと自動で手に入る（5秒ごとに確認）
+//   hide:true … 手に入れるまで一覧に出さない
+// id は英小文字・数字・_ だけ。サーバーにこの id を送るので、あとから変えないこと。
+const PROF_TITLES={
+  wanderer:{n:'深淵の旅人',r:1,cost:10000,d:'深淵に足を踏み入れた者。'},
+  moon_summoner:{n:'月下の召喚士',r:1,cost:30000,d:'月の光の下で魔物と語らう者。'},
+  stargazer:{n:'星詠み',r:2,cost:80000,d:'星の巡りから戦の行方を読む者。'},
+  black_knight:{n:'漆黒の騎士',r:2,cost:150000,d:'闇をまとい、前に立ち続ける者。'},
+  twilight_sage:{n:'黄昏の賢者',r:3,cost:500000,d:'昼と夜の境で、知を積み上げた者。'},
+  tycoon:{n:'黄金の大富豪',r:4,cost:2000000,d:'山のような金貨を積み上げた者。'},
+};
+const PROF_FRAMES={
+  bronze:{n:'銅の枠',r:1,cost:20000,d:'落ち着いた銅色の縁取り。'},
+  silver:{n:'銀の枠',r:2,cost:100000,d:'澄んだ銀色の縁取り。'},
+  gold:{n:'金の枠',r:3,cost:500000,d:'まばゆい金色の縁取り。'},
+  abyss:{n:'深淵の枠',r:4,cost:3000000,d:'紫の光がゆらめく、深淵の縁取り。'},
+};
+const PROF_KIND={t:{n:'称号',list:PROF_TITLES,key:'title'},f:{n:'枠',list:PROF_FRAMES,key:'frame'}};
+let profTab='t',profServer=null,profSent='',profMap={},profPushing=false;
+
+function profData(){
+  const p=S.prof??={};
+  if(!Array.isArray(p.t))p.t=[];if(!Array.isArray(p.f))p.f=[];
+  p.t=p.t.filter(id=>PROF_TITLES[id]);p.f=p.f.filter(id=>PROF_FRAMES[id]);
+  if(p.title&&!p.t.includes(p.title))p.title=null;if(p.frame&&!p.f.includes(p.frame))p.frame=null;
+  return p;
+}
+const profOwned=(k,id)=>profData()[k].includes(id);
+// 名前の表示（称号は名前の前、枠は名前のまわり）。知らない id は出さない
+function profName(name,title,frame){
+  const t=PROF_TITLES[title],f=PROF_FRAMES[frame];
+  return `<span class="pfn${f?' pff pff-'+frame:''}">${t?`<span class="pft pr${t.r}">${esc(t.n)}</span>`:''}<span class="pfnm">${esc(name)}</span></span>`;
+}
+const profMine=name=>{const p=profData();return profName(name,p.title,p.frame)};
+// ほかのプレイヤーの称号（ランキングの行）。自分は手元の値を使う
+function profOf(row){
+  if(row.player_id&&row.player_id===cloudUid){const p=profData();return {title:p.title,frame:p.frame}}
+  return profMap[row.player_id]||{};
+}
+
+// ---------- 条件で手に入るもの ----------
+function profCheck(){
+  if(!S?.units||raidBench)return;
+  const p=profData(),got=[];
+  for(const [k,K] of Object.entries(PROF_KIND))for(const [id,x] of Object.entries(K.list)){
+    if(!x.need||p[k].includes(id))continue;
+    let ok=false;try{ok=!!x.need.ok()}catch(e){}
+    if(ok){p[k].push(id);got.push(`${K.n}「${x.n}」`)}
+  }
+  if(got.length){save();toast(got.join('・')+'を手に入れました');if(!$('#modal').hidden&&document.getElementById('pf-modal'))A.profile()}
+}
+setInterval(profCheck,5000);
+
+// ---------- 画面 ----------
+function profItem(k,id,x){
+  const p=profData(),own=p[k].includes(id),eq=p[PROF_KIND[k].key]===id,name=onlineName()||'プレイヤー';
+  const prev=k==='t'?`<span class="pft pr${x.r}">${esc(x.n)}</span>`:profName(name,null,id);
+  const how=own?'':x.need?`<p class="pf-need">条件：${esc(x.need.d)}</p>`:x.cost==null?'<p class="pf-need">手に入れ方は準備中</p>':'';
+  const act=eq?`<span class="tag">使用中</span><button class="btn sm" data-a="pfset" data-k="${k}" data-id="">外す</button>`
+    :own?`<button class="btn sm pri" data-a="pfset" data-k="${k}" data-id="${id}">使う</button>`
+    :x.cost!=null?`<button class="btn sm gold" data-a="pfbuy" data-k="${k}" data-id="${id}" ${S.coins<x.cost?'disabled':''}>${coin(x.cost)}</button>`
+    :'<span class="mut">未獲得</span>';
+  return `<div class="pf-item${own?' own':''}${eq?' eq':''}"><div class="pf-prev">${prev}</div><div class="pf-info"><b class="pr${x.r}">${esc(x.n)}</b>${x.d?`<p class="mut">${esc(x.d)}</p>`:''}${how}</div><div class="pf-act">${act}</div></div>`;
+}
+A.profile=()=>{
+  const sc=document.querySelector('#modal .pf-list')?.scrollTop||0,p=profData(),K=PROF_KIND[profTab];
+  const items=Object.entries(K.list).filter(([id,x])=>!x.hide||p[profTab].includes(id));
+  const cnt=k=>`${p[k].length}/${Object.entries(PROF_KIND[k].list).filter(([id,x])=>!x.hide||p[k].includes(id)).length}`;
+  modal(`<div id="pf-modal"><div class="mh"><h2>称号・プロフィール枠</h2><button class="btn sm" data-a="close">閉じる</button></div>
+  <div class="card pf-top"><p class="mut">ランキングでの表示</p><div class="pf-big">${profMine(onlineName()||'プレイヤー')}</div><p class="mut">所持 ${coin(S.coins)}</p></div>
+  <div class="row pf-tabs" role="tablist">${Object.entries(PROF_KIND).map(([k,x])=>`<button class="btn ${k===profTab?'pri':''}" role="tab" aria-selected="${k===profTab}" data-a="pftab" data-k="${k}">${x.n}（${cnt(k)}）</button>`).join('')}</div>
+  <div class="pf-list">${items.map(([id,x])=>profItem(profTab,id,x)).join('')||'<p class="mut">まだありません</p>'}</div></div>`);
+  const l=document.querySelector('#modal .pf-list');if(l)l.scrollTop=sc;
+};
+A.pftab=d=>{if(PROF_KIND[d.k]){profTab=d.k;A.profile()}};
+A.pfset=d=>{
+  const K=PROF_KIND[d.k];if(!K)return;const p=profData();
+  if(d.id&&!p[d.k].includes(d.id))return;
+  p[K.key]=d.id||null;save();profPush();A.profile();if(TAB==='online')render(true);
+};
+A.pfbuy=d=>{
+  const K=PROF_KIND[d.k],x=K?.list[d.id];if(!x||x.cost==null||profOwned(d.k,d.id))return;
+  if(S.coins<x.cost)return toast('コインが足りません');
+  modal(`<h2>購入しますか？</h2><div class="card pf-top"><p class="mut">${K.n}</p><div class="pf-big">${d.k==='t'?profName(onlineName()||'プレイヤー',d.id,profData().frame):profName(onlineName()||'プレイヤー',profData().title,d.id)}</div></div>
+  <p>${coin(x.cost)}（所持 ${coin(S.coins)} → ${coin(S.coins-x.cost)}）</p><p class="mut">購入するとすぐに使います。</p>
+  <div class="row"><button class="btn" data-a="profile">やめる</button><button class="btn gold" data-a="pfbuyok" data-k="${d.k}" data-id="${d.id}">購入する</button></div>`);
+};
+A.pfbuyok=d=>{
+  const K=PROF_KIND[d.k],x=K?.list[d.id];if(!x||x.cost==null)return;const p=profData();
+  if(p[d.k].includes(d.id))return A.profile();
+  if(S.coins<x.cost){toast('コインが足りません');return A.profile()}
+  S.coins-=x.cost;p[d.k].push(d.id);p[K.key]=d.id;save();renderCur();profPush();
+  toast(`${K.n}「${x.n}」を購入して使いました`);A.profile();if(TAB==='online')render(true);
+};
+
+// ---------- サーバー（Supabase の表 abyss_profiles。作り方は docs/sql/abyss_profiles.sql） ----------
+// 表がまだ無いときは profServer=false になり、自分の称号だけが表示される
+const profMissing=e=>/PGRST205|PGRST106|42P01|does not exist|Could not find the table|schema cache/i.test(`${e?.code||''} ${e?.message||e||''}`);
+async function profPush(){
+  if(!cloudReady||cloudConflict||cloudSigningOut||DEV||raidBench||!onlineName()||profServer===false||profPushing)return;
+  const p=profData(),key=`${p.title||''}|${p.frame||''}`;if(key===profSent)return;
+  profPushing=true;
+  try{const uid=await onlineConnect();const {error}=await onlineClient.from('abyss_profiles').upsert({player_id:uid,title:p.title||null,frame:p.frame||null,updated_at:new Date().toISOString()});if(error)throw error;profSent=key;profServer=true}
+  catch(e){if(profMissing(e))profServer=false;console.warn('称号を送れませんでした',e?.message||e)}
+  finally{profPushing=false}
+  const q=profData();if(profServer&&`${q.title||''}|${q.frame||''}`!==profSent)profPush();
+}
+async function profFetch(ids){
+  ids=[...new Set(ids.filter(Boolean))];if(!ids.length||profServer===false||DEV)return;
+  try{await onlineConnect();const {data,error}=await onlineClient.from('abyss_profiles').select('player_id,title,frame').in('player_id',ids);if(error)throw error;profServer=true;for(const r of data||[])profMap[r.player_id]={title:r.title,frame:r.frame}}
+  catch(e){if(profMissing(e))profServer=false;console.warn('称号を読めませんでした',e?.message||e)}
+}
 //@@file js/99_start.js
 cloudBoot();
 })();
