@@ -3852,7 +3852,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612191221'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612200309'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -8826,10 +8826,11 @@ async function phaseCine(info,opt={}){
 }
 //@@file js/53_raid_cine.js
 // ---------- レイドボスの登場・とどめ・討伐リザルト ----------
-// 登場：battleLoop の最初に await raidIntro()（約5秒・タップでスキップ）。咆哮と同時に BGM が始まる。演出の時間は討伐タイムに入れない。
-// とどめ：最終形態が倒れた瞬間に faint() から await raidFinish(u)。倒した時刻を BT.killAt に残し、制限時間と討伐タイムはこの時刻で決める。
+// 登場：battleLoop の最初に await raidIntro()（約5秒・スキップできない）。咆哮と同時に BGM が始まる。演出の時間は討伐タイムに入れない。
+// とどめ：最終形態が倒れた瞬間に faint() から await raidFinish(u)（約5秒・スキップできない）。倒した時刻を BT.killAt に残し、制限時間と討伐タイムはこの時刻で決める。
 // リザルト：endBattle（レイド勝利）で raidClearHtml() を出し、raidClearPlay() で評価の判子と宝箱を動かす。
 // 絵は phaseCine（52_phase_cine.js）と同じく時刻 t の関数で描く。{manual:true} なら1コマずつ撮影できる。
+// 効果音はつけない（2026-12-20〜。BGM だけ）。手ごたえは振動（vib）で出す。
 const RC_BOSS={
   raid_bone:{name:'終身の骸骨',epi:'死を拒む者',theme:'bone',par:75000,end:'死を拒む者は、ついに眠りについた'},
   raid_chronos:{name:'永劫の時神',epi:'刻を統べる者',theme:'time',par:200000,end:'永劫の刻が、いま止まる'},
@@ -8844,51 +8845,15 @@ const RC_THEME={
 const rcReduce=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const rcLerp=(a,b,k)=>a+(b-a)*k,rcIO=p=>{p=pcClamp(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
 
-// ---- 効果音（その場で合成。音量は設定の「音量」と消音に従う） ----
-let RC_AC=null,RC_OUT=null;
-function rcAudio(){
-  try{if(!RC_AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;RC_AC=new C();RC_OUT=RC_AC.createGain();RC_OUT.connect(RC_AC.destination)}
-    if(RC_AC.state==='suspended')RC_AC.resume?.().catch(()=>{});RC_OUT.gain.value=.9*bgmGain();return RC_AC}catch(e){return null}
-}
-function rcNoise(a,dur){const n=Math.max(1,Math.floor(a.sampleRate*dur)),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;return s}
-function rcEnv(g,t,peak,att,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec)}
-function rcOsc(a,type,f,t,dur,peak,att,dec,f2,dest){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);rcEnv(g,t,peak,att,dec);o.connect(g).connect(dest||RC_OUT);o.start(t);o.stop(t+att+dec+.05);return o}
-function rcBurst(a,t,dur,peak,type,f,f2,q=1){const n=rcNoise(a,dur+.05),fl=a.createBiquadFilter(),g=a.createGain();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;rcEnv(g,t,peak,Math.min(.06,dur/4),dur);n.connect(fl).connect(g).connect(RC_OUT);n.start(t)}
-const RC_SE={
-  rumble(a,t,dur=2){const n=rcNoise(a,dur+.2),lp=a.createBiquadFilter(),g=a.createGain();lp.type='lowpass';lp.frequency.value=140;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+dur);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.2);n.connect(lp).connect(g).connect(RC_OUT);n.start(t)},
-  roar(a,t,kind){
-    const ws=a.createWaveShaper(),cur=new Float32Array(1024);for(let i=0;i<1024;i++)cur[i]=Math.tanh((i/512-1)*4);ws.curve=cur;
-    const lp=a.createBiquadFilter(),g=a.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(1900,t);lp.frequency.exponentialRampToValueAtTime(380,t+2.3);rcEnv(g,t,.5,.12,2.3);ws.connect(lp).connect(g).connect(RC_OUT);
-    const base=kind==='time'?96:kind==='origin'?68:82;
-    for(const k of[1,1.013,.5]){const o=a.createOscillator(),am=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(base*k*1.45,t);o.frequency.exponentialRampToValueAtTime(base*k,t+.3);o.frequency.exponentialRampToValueAtTime(base*k*.58,t+2.4);
-      am.gain.value=.6;lfo.frequency.value=kind==='bone'?24:17;lg.gain.value=.4;lfo.connect(lg).connect(am.gain);o.connect(am).connect(ws);o.start(t);o.stop(t+2.6);lfo.start(t);lfo.stop(t+2.6)}
-    rcBurst(a,t,2.3,.45,'bandpass',950,280,.8);rcOsc(a,'sine',62,t,1.5,.8,.02,1.7,30);
-    if(kind==='time')for(const [f,v,d] of[[220,.28,4],[563,.14,3],[891,.09,2.4],[1320,.05,1.6]])rcOsc(a,'sine',f,t+.04,d,v,.005,d);
-    if(kind==='origin')for(const f of[220,261.6,329.6,440,523.3])for(const dt of[-12,12]){const o=a.createOscillator(),fl=a.createBiquadFilter(),g2=a.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;fl.type='lowpass';fl.frequency.value=1500;g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(.028,t+.7);g2.gain.exponentialRampToValueAtTime(.0001,t+3.2);o.connect(fl).connect(g2).connect(RC_OUT);o.start(t);o.stop(t+3.3)}
-    if(kind==='bone')for(let i=0;i<16;i++)rcBurst(a,t+.35+i*.065+Math.random()*.03,.035,.22,'highpass',2600);
-  },
-  slow(a,t){rcOsc(a,'sine',420,t,1.1,.35,.02,1.1,55);rcBurst(a,t,1.1,.3,'bandpass',2400,300,1.2);rcOsc(a,'sine',2900,t,1,.05,.01,1);for(const d of[.25,.75])rcOsc(a,'sine',58,t+d,.25,.7,.01,.28,36)},
-  impact(a,t){rcOsc(a,'sine',90,t,.9,1,.004,.9,28);rcBurst(a,t,.7,.7,'lowpass',5000,200);rcOsc(a,'square',180,t,.12,.25,.002,.12,60)},
-  shatter(a,t,kind){
-    if(kind==='bone'){for(let i=0;i<26;i++)rcBurst(a,t+i*.03+Math.random()*.05,.05+Math.random()*.05,.25,'bandpass',1200+Math.random()*2500,null,2);rcBurst(a,t+.5,1.2,.25,'lowpass',600,120)}
-    else if(kind==='time'){for(let i=0;i<20;i++)rcOsc(a,'sine',1800+Math.random()*3600,t+i*.04+Math.random()*.06,.3,.09,.002,.35);for(let i=0;i<10;i++)rcBurst(a,t+i*.05,.025,.2,'highpass',3000);rcOsc(a,'sine',196,t,3,.2,.005,3)}
-    else{for(let i=0;i<14;i++)rcOsc(a,'sine',[1047,1319,1568,2093,2637][i%5]*(1+Math.floor(i/5)*.5),t+i*.09,.9,.06,.01,1.1);rcBurst(a,t,2.2,.18,'highpass',3000,9000)}
-  },
-  fanfare(a,t){const n=[[523.3,0],[659.3,.12],[784,.24],[1046.5,.38]];for(const [f,d] of n){rcOsc(a,'sawtooth',f,t+d,.5,.09,.01,.5);rcOsc(a,'square',f/2,t+d,.5,.05,.01,.45)}for(const f of[523.3,659.3,784,1046.5])rcOsc(a,'sawtooth',f,t+.6,1.4,.06,.02,1.4)},
-  stamp(a,t){rcOsc(a,'sine',140,t,.35,.9,.003,.35,48);rcBurst(a,t,.18,.5,'lowpass',2200,300)},
-  legend(a,t){const ch=[[523.3,659.3,784],[587.3,740,880],[659.3,830.6,987.8],[784,987.8,1175,1568]];ch.forEach((c,i)=>c.forEach(f=>{rcOsc(a,'sawtooth',f,t+i*.16,.5,.07,.01,i===3?1.6:.3);rcOsc(a,'square',f/2,t+i*.16,.4,.04,.01,i===3?1.4:.25)}));rcBurst(a,t+.48,2.2,.32,'highpass',5000,9000,.7);rcOsc(a,'sine',70,t+.48,1,.8,.01,1,35);for(let k=0;k<6;k++)rcOsc(a,'triangle',1568*Math.pow(1.122,k),t+.7+k*.1,.3,.12,.005,.35)},
-  chest(a,t,rare){rcBurst(a,t,.35,.3,'bandpass',420,900,3);const s=rare?[1047,1319,1568,2093,2637,3136]:[784,988,1175,1568];s.forEach((f,i)=>rcOsc(a,'triangle',f,t+.3+i*.08,.6,.16,.005,.7));if(rare)for(let i=0;i<10;i++)rcOsc(a,'sine',2500+Math.random()*2500,t+.8+i*.07,.4,.05,.005,.5)},
-};
-function rcPlay(name,...args){try{if(bgmMuted||!bgmGain())return;const a=rcAudio();if(a)RC_SE[name](a,a.currentTime+.02,...args)}catch(e){}}
 
 // ---- 共通の幕（phaseCine と同じ見た目の黒帯と文字） ----
 function rcRoot(bt,o){
-  const root=document.createElement('div');root.className='pc '+o.cls;root.style.setProperty('--pc-text',o.text);root.setAttribute('role','dialog');root.setAttribute('aria-label',o.aria);
+  const root=document.createElement('div');root.className='pc noskip '+o.cls;root.style.setProperty('--pc-text',o.text);root.setAttribute('role','dialog');root.setAttribute('aria-label',o.aria);
   const name=`<div class="pc-name">${esc(o.name)}</div>`,label=`<div class="pc-label">${esc(o.label)}</div>`;
-  root.innerHTML=`<canvas aria-hidden="true"></canvas><div class="pc-bar t"><span>${esc(o.top)}</span></div><div class="pc-bar b"><span class="pc-skip">タップでスキップ</span></div><div class="pc-title" aria-live="polite">${o.nameFirst?name+label:label}<div class="pc-line"></div>${o.nameFirst?'':name}<div class="pc-sub">${esc(o.sub)}</div></div>`;
+  root.innerHTML=`<canvas aria-hidden="true"></canvas><div class="pc-bar t"><span>${esc(o.top)}</span></div><div class="pc-bar b"></div><div class="pc-title" aria-live="polite">${o.nameFirst?name+label:label}<div class="pc-line"></div>${o.nameFirst?'':name}<div class="pc-sub">${esc(o.sub)}</div></div>`;
   bt.appendChild(root);
   const q=s=>root.querySelector(s);
-  return {root,cv:q('canvas'),E:{bt:q('.pc-bar.t'),bb:q('.pc-bar.b'),top:q('.pc-bar.t span'),skip:q('.pc-skip'),label:q('.pc-label'),line:q('.pc-line'),name:q('.pc-name'),sub:q('.pc-sub')}};
+  return {root,cv:q('canvas'),E:{bt:q('.pc-bar.t'),bb:q('.pc-bar.b'),top:q('.pc-bar.t span'),label:q('.pc-label'),line:q('.pc-line'),name:q('.pc-name'),sub:q('.pc-sub')}};
 }
 function rcCanvas(root,cv){
   const S={W:1,H:1,dpr:1,ctx:cv.getContext('2d')};
@@ -8910,17 +8875,16 @@ function rcSlot(root,img){
 function rcText(E,t,T,fadeOut,manual){
   const bar=pcOut(t/350)*fadeOut;E.bt.style.transform=`translateY(${(bar-1)*100}%)`;E.bb.style.transform=`translateY(${(1-bar)*100}%)`;
   E.top.style.opacity=pcClamp((t-250)/350)*fadeOut;E.top.style.letterSpacing=(1.1-.5*pcOut((t-250)/900))+'em';
-  E.skip.style.opacity=manual?0:.8*pcClamp((t-600)/400)*fadeOut;
   const lp=pcOut((t-T.title-(T.nameFirst?250:0))/450);E.label.style.opacity=lp*fadeOut;E.label.style.letterSpacing=(1.1-.9*lp)+'em';E.label.style.transform=`scale(${1.25-.25*lp})`;
   E.line.style.transform=`scaleX(${pcOut((t-T.title-200)/450)})`;E.line.style.opacity=fadeOut;
   E.name.style.clipPath=`inset(0 ${(1-pcOut((t-T.title-(T.nameFirst?0:300))/550))*100}% 0 0)`;E.name.style.opacity=fadeOut;
   E.sub.style.opacity=pcClamp((t-T.title-750)/400)*fadeOut;
 }
-// 実時間で再生（タップで out まで飛ばす）。cue は {時刻:関数} の一回きりの合図
+// 実時間で再生（スキップなし。タップは受け止めて下の戦闘画面に届かないようにするだけ）。cue は [時刻, 関数] の一回きりの合図
 function rcRun(root,render,T,cue){
-  const t0=performance.now();let skip=0;const fired=new Set();
-  root.addEventListener('pointerdown',e=>{e.preventDefault();const t=performance.now()-t0+skip;if(t<T.out)skip+=T.out-t},{passive:false});
-  return new Promise(res=>{const step=()=>{let t;try{t=performance.now()-t0+skip;for(const [k,f] of cue)if(!fired.has(k)&&t>=k){fired.add(k);try{f(t-k>400)}catch(e){}}render(Math.min(t,T.end))}catch(e){console.warn('レイドの演出',e);t=T.end}if(t>=T.end||!root.isConnected)return res(performance.now()-t0);requestAnimationFrame(step)};requestAnimationFrame(step)});
+  const t0=performance.now();const fired=new Set();
+  root.addEventListener('pointerdown',e=>e.preventDefault(),{passive:false});
+  return new Promise(res=>{const step=()=>{let t;try{t=performance.now()-t0;for(const [k,f] of cue)if(!fired.has(k)&&t>=k){fired.add(k);try{f(t-k>400)}catch(e){}}render(Math.min(t,T.end))}catch(e){console.warn('レイドの演出',e);t=T.end}if(t>=T.end||!root.isConnected)return res(performance.now()-t0);requestAnimationFrame(step)};requestAnimationFrame(step)});
 }
 
 // ============ 登場演出 ============
@@ -8929,7 +8893,6 @@ const RI_T={roar:2300,title:2700,out:4500,end:5000,nameFirst:true};
 async function raidIntro(opt={}){
   const id=BT?.cfg?.enemies?.[0]?.id,meta=RC_BOSS[id],bt=$('#battle');
   if(!bt||!meta||!DEFS[id]||(raidBench&&!opt.manual))return null;
-  if(!opt.manual)rcAudio(); // 出撃ボタンを押した流れのまま音を使えるようにしておく
   const th=RC_THEME[meta.theme],reduce=rcReduce(),rnd=pcRng(id.length*977+31),[b0,b1,b2]=th.bg,[f0,f1,f2]=th.fog;
   const {root,cv,E}=rcRoot(bt,{cls:'ri',top:'RAID BOSS',label:meta.name,name:`― ${meta.epi} ―`,sub:'制限時間内に討伐せよ',text:th.text,aria:`レイドボス ${meta.name}・${meta.epi}`,nameFirst:true});
   const hold=!opt.manual&&BT?{hold:true}:null;if(hold)BT.cine=hold;
@@ -8980,7 +8943,7 @@ async function raidIntro(opt={}){
   }
   const finish=()=>{root.remove();if(hold&&BT?.cine===hold)delete BT.cine};
   if(opt.manual)return {render,finish,T:RI_T.end};
-  const ms=await rcRun(root,render,RI_T,[[300,late=>{if(!late)rcPlay('rumble',2)}],[RI_T.roar,()=>{rcPlay('roar',meta.theme);vib([70,40,160])}]]);
+  const ms=await rcRun(root,render,RI_T,[[RI_T.roar,()=>vib([70,40,160])]]);
   finish();
   if(BT?.qol)BT.qol.start+=ms; // 演出の時間は討伐タイムに入れない
   return true;
@@ -9166,7 +9129,7 @@ async function raidFinish(u,opt={}){
   let restored=false;const restoreOnce=()=>{if(!restored){restored=true;restore()}};
   const finish=()=>{restoreOnce();root.remove()};
   if(opt.manual)return {render,finish,T:RF_T.end};
-  await rcRun(root,render,RF_T,[[RF_T.zoom,late=>{if(!late)rcPlay('slow')}],[RF_T.impact,()=>{rcPlay('impact');vib([90,40,140])}],[kind==='bone'?1780:kind==='time'?2100:1950,late=>{if(!late)rcPlay('shatter',kind)}]]);
+  await rcRun(root,render,RF_T,[[RF_T.impact,()=>vib([90,40,140])]]);
   finish();
   return true;
 }
@@ -9259,7 +9222,7 @@ let rcTimers=[],RC_RARE=[];
 function raidClearPlay(rare,list=[]){
   rcTimers.forEach(clearTimeout);rcTimers=[];RC_RARE=list;
   const root=$('#modal .rcl');if(!root)return;const reduce=rcReduce(),at=(ms,f)=>rcTimers.push(setTimeout(()=>{if(root.isConnected)f()},reduce?0:ms));
-  rcPlay('fanfare');at(1150,()=>{rcPlay('stamp');vib(40)});
+  at(1150,()=>vib(40));
   const cv=root.querySelector('.rcl-box canvas');if(!cv)return;rcChestDraw(cv,false,rare);
   at(rare?3100:2700,()=>raidChestOpen(root));
 }
@@ -9270,7 +9233,7 @@ function raidChestOpen(root){
   for(let i=0;i<(rare?44:20);i++){const sp=document.createElement('i');sp.className='rcl-spark';const a=-Math.PI*(.08+.84*Math.random()),d=60+Math.random()*(rare?190:100);sp.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--c:${cols[i%cols.length]};animation-delay:${Math.random()*.15}s`;box.appendChild(sp)}
   if(rare){const pl=document.createElement('i');pl.className='rcl-pillar';box.appendChild(pl);const fl=document.createElement('div');fl.className='rcl-flash';$('#modal').appendChild(fl);rcTimers.push(setTimeout(()=>fl.remove(),900))}
   root.querySelector('.rcl-hint')?.remove();const d=root.querySelector('.rcl-drops');if(d)d.hidden=false;
-  rcPlay('chest',rare);vib(rare?[40,30,90]:30);
+  vib(rare?[40,30,90]:30);
   if(rare&&RC_RARE.length)rcTimers.push(setTimeout(()=>raidRareShow(0),reduce?0:900));
   else if(d)rcTimers.push(setTimeout(()=>rcScrollDrops(),reduce?0:300+d.querySelectorAll('.rcl-drop').length*220));
 }
@@ -9285,7 +9248,7 @@ function raidRareShow(i){
   const next=e=>{e?.preventDefault?.();raidRareShow(i+1)};
   el.addEventListener('pointerdown',next);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='Escape')next(e)});
   $('#modal').appendChild(el);el.focus({preventScroll:true});
-  rcPlay('legend');vib([60,40,60,40,160]);
+  vib([60,40,60,40,160]);
   rcTimers.push(setTimeout(()=>{if(el.isConnected)raidRareShow(i+1)},rcReduce()?6000:4200));
 }
 function raidRareDone(){$('#modal .rcg')?.remove();const rs=[...document.querySelectorAll('#modal .rcl-drop.rare')];rs.forEach(r=>r.classList.add('flash'));rcScrollDrops();$('#modal .rcl-box')?.focus?.({preventScroll:true})}
@@ -10293,8 +10256,8 @@ addEventListener('pagehide',bgmStopAll);
 // ---------- 設定画面 ----------
 function bgmSettingsHtml(){
   return `<h3 class="sec">サウンド</h3>
-  <div class="snd-row"><label for="bgm-vol">音量</label><input id="bgm-vol" type="range" min="0" max="100" step="1" value="${bgmVol}" aria-valuetext="${bgmVol}%"><output id="bgm-vol-n" for="bgm-vol">${bgmVol}%</output><button class="btn sm ${bgmMuted?'warn':''}" id="bgm-mute" data-a="bgmmute" aria-pressed="${bgmMuted}">${bgmMuted?'消音中':'消音'}</button></div>
-  <p class="mut" style="font-size:13px">レイドボス戦のBGMと、登場・とどめ・討伐の演出の効果音に使います。音量はこの端末に保存されます。</p>`;
+  <div class="snd-row"><label for="bgm-vol">BGM音量</label><input id="bgm-vol" type="range" min="0" max="100" step="1" value="${bgmVol}" aria-valuetext="${bgmVol}%"><output id="bgm-vol-n" for="bgm-vol">${bgmVol}%</output><button class="btn sm ${bgmMuted?'warn':''}" id="bgm-mute" data-a="bgmmute" aria-pressed="${bgmMuted}">${bgmMuted?'消音中':'消音'}</button></div>
+  <p class="mut" style="font-size:13px">レイドボス戦で流れます。音量はこの端末に保存されます。</p>`;
 }
 function bgmSetVol(v){
   bgmVol=Math.max(0,Math.min(100,Math.round(+v||0)));try{localStorage.setItem(BGM_VOL_KEY,String(bgmVol))}catch(e){}
@@ -10872,7 +10835,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>レイドボスの登場演出</b><p>レイドの戦闘が始まると、ボスが闇の奥からせり出してきて、二つ名と名前が出て咆哮します。咆哮と同時にBGMが始まります（タップでスキップ。演出の時間は討伐タイムに入りません）。</p><b>とどめの演出</b><p>最後の一撃が決まると画面がスローになり、ボスごとに違う崩れ方をします。骸骨は砕け散り、時神は歯車が弾け飛び、起源は光になって消えます。</p><b>討伐リザルト</b><p>レイドに勝つと「RAID CLEAR」の画面になり、討伐タイムとS〜Cの評価（タイム60点＋生存40点）が出ます。報酬は宝箱を開けて受け取ります。限定ユニットや限定装備が出たときは金の宝箱が光の柱とともに開き、1つずつ専用の獲得演出が入ります。</p><b>撃破演出のドット絵</b><p>終身の骸骨の骨と、永劫の時神の時計・歯車・針をドット絵にしました。</p><b>音量</b><p>設定の「BGM音量」を「音量」にしました。演出の効果音もこの音量に従います。</p><b>実績の称号</b><p>レイドボスの討伐・神域試練の踏破・深淵の塔100階などで手に入る、特別なプレートの称号を10種類追加しました。条件はランキングの「称号・枠」で確認できます。</p><b>神域試練のコイン</b><p>神域試練をクリアすると、150〜500コインも手に入るようになりました（難しい試練ほど多い）。</p><b>形態変化の演出</b><p>レイドボスが形態を変えるとき、専用の演出が入ります（スキップはできません）。新しい形態が現れると曲も切り替わります。</p><b>称号・プロフィール枠</b><p>ランキングの「称号・枠」から、コインで称号と枠を買って使えます。ランキングで名前の横に表示されます。</p><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量と消音を変えられます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>レイドボスの登場演出</b><p>レイドの戦闘が始まると、ボスが闇の奥からせり出してきて、二つ名と名前が出て咆哮します。咆哮と同時にBGMが始まります（スキップはできません。演出の時間は討伐タイムに入りません）。</p><b>とどめの演出</b><p>最後の一撃が決まると画面がスローになり、ボスごとに違う崩れ方をします。骸骨は砕け散り、時神は歯車が弾け飛び、起源は光になって消えます。</p><b>討伐リザルト</b><p>レイドに勝つと「RAID CLEAR」の画面になり、討伐タイムとS〜Cの評価（タイム60点＋生存40点）が出ます。報酬は宝箱を開けて受け取ります。限定ユニットや限定装備が出たときは金の宝箱が光の柱とともに開き、1つずつ専用の獲得演出が入ります。</p><b>撃破演出のドット絵</b><p>終身の骸骨の骨と、永劫の時神の時計・歯車・針をドット絵にしました。</p><b>実績の称号</b><p>レイドボスの討伐・神域試練の踏破・深淵の塔100階などで手に入る、特別なプレートの称号を10種類追加しました。条件はランキングの「称号・枠」で確認できます。</p><b>神域試練のコイン</b><p>神域試練をクリアすると、150〜500コインも手に入るようになりました（難しい試練ほど多い）。</p><b>形態変化の演出</b><p>レイドボスが形態を変えるとき、専用の演出が入ります（スキップはできません）。新しい形態が現れると曲も切り替わります。</p><b>称号・プロフィール枠</b><p>ランキングの「称号・枠」から、コインで称号と枠を買って使えます。ランキングで名前の横に表示されます。</p><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量と消音を変えられます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
 <b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
