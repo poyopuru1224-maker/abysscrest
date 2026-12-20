@@ -1826,7 +1826,7 @@ html.rm .su-logo{animation:none}.su-charge{color:#ffb88a}.su-charge small{color:
 .rord .oc{min-width:24px;height:24px;font-size:14px}.rord .oc.mine{box-shadow:0 0 0 2px var(--k),0 0 0 4px #ffd84d}
 .rord .oc:first-child{transform:none}
 .rcvw{position:relative;display:flex;justify-content:center;background:#06030a}
-.rtags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rtags{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .rtag{position:absolute;left:0;top:0;display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:999px;background:var(--g);color:var(--gt);font:700 13px/1 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;box-shadow:0 0 0 2px #1a0b10,0 2px 4px rgba(0,0,0,.6);will-change:transform}
 .rtag.mine{box-shadow:0 0 0 2px #1a0b10,0 0 0 4px #ffd84d,0 2px 6px rgba(0,0,0,.6)}
 @media(max-width:560px){.rtag{min-width:18px;height:18px;font-size:11px}}.rcvw canvas{display:block;width:100%;height:auto;max-height:min(54vh,470px);object-fit:contain}
@@ -2248,6 +2248,12 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,monospace;font-size
 .rrc{display:flex;gap:10px;align-items:stretch}.rrc .card{flex:1;display:flex;flex-direction:column;gap:4px;margin:0}.rrc .card.new{border-color:var(--gold)}
 .rrc .arr{align-self:center;font-size:24px;color:var(--gold)}
 @media(max-width:560px){.rrc{flex-direction:column}.rrc .arr{transform:rotate(90deg)}}
+/* 錬成：ランクごとの数値の範囲 */
+.rrg{display:flex;flex-wrap:wrap;gap:2px 10px;margin:-1px 0 5px;font-size:12px;line-height:1.5;color:var(--mut)}
+.rrg>span{white-space:nowrap;opacity:.8}.rrg>span.on{opacity:1;color:var(--ink);font-weight:700}
+.rrg i{font-style:normal;display:inline-block;min-width:15px;text-align:center;margin-right:3px;padding:0 2px;background:var(--p3);color:var(--ink)}
+.rrg i.gS{background:#ffcf5a;color:#2a1a08}.rrg i.gA{background:#c9a2ff;color:#1a0b20}.rrg i.gB{background:#5a8aaa}.rrg i.gC{background:#5a4a50}
+.rrg>span.on i{box-shadow:0 0 0 1px var(--ink)}
 .rg{font-style:normal;padding:0 5px;border-radius:4px;font-size:12px;margin-left:4px;background:var(--p3)}.rg.gS{background:#ffcf5a;color:#2a1a08}.rg.gA{background:#c9a2ff;color:#1a0b20}.rg.gB{background:#5a8aaa}.rg.gC{background:#5a4a50}
 .rrn{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
 /* キャラアイコン横の宝石枠 */
@@ -3903,7 +3909,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612201135'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612201534'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -4737,7 +4743,7 @@ async function hurt(u,dmg,dot,info){
   const qolHP=u.hp;u.hp=Math.max(ark()&&u.isE&&(ap()===1||ap()===2&&!ar().br)?1:0,u.hp-d);
   if(susa()&&u.isE&&!dot&&BT.su?.ch&&u===BT.e.team[0]){BT.su.ch.dealt+=Math.max(0,qolHP-u.hp);if(BT.su.ch.dealt>=BT.su.ch.need&&u.hp>0)await susaBreak(u);}
   if(susa()&&u.isE&&BT.su&&!BT.su.enr&&u===BT.e.team[0]&&u.hp>0&&u.hp<=u.mhp/2)await susaEnrage(u);
-  if(BT.qol){const loss=Math.max(0,qolHP-u.hp);if(!u.isE)BT.qol.rows[u.ti].taken+=loss;else if(BT.actor&&!BT.actor.isE&&!dot)BT.qol.rows[BT.actor.ti].damage+=loss;BT.qol.total=(BT.qol.total||0)+(u.isE?loss:0);}
+  if(BT.qol){const loss=Math.max(0,qolHP-u.hp);if(!u.isE)BT.qol.rows[u.ti].taken+=loss;else if(BT.actor&&!BT.actor.isE&&!dot){const row=BT.qol.rows[BT.actor.ti];row.damage+=loss;if(d>row.hit)row.hit=d;if(d>(BT.qol.hit?.d||0))BT.qol.hit={d,id:BT.actor.id}}BT.qol.total=(BT.qol.total||0)+(u.isE?loss:0);} // hit＝1回の攻撃で与えた最大ダメージ（表示される数値）
   if(d>0){num(u,fmt(d),info?.ult?'ultd'+(info.crit?' crit':''):info?.crit?'crit':info?.tm>1?'se':'',info?.ult?1600:1000);anim(u,'hit')}
   if(!dot&&d>0)ugAdd(u,ULT_GAIN.hurt*d/u.mhp);
   if(u.hp<=0&&u.ps.has('p_revive')&&!u._rv&&!(((boneRaid()&&BT.raidPhase===2)||ark()&&ap()===3)&&!u.isE)){u._rv=1;u.hp=Math.max(1,Math.round(u.mhp*.3));upd();anim(u,'heal');await say(`${nm(u)}の${pn(u,'p_revive')}！ 倒れずに立ち上がった（HP30%）`)}
@@ -4983,7 +4989,7 @@ function startBattle(cfg){
   if(cfg.kind==='tower')S.prog.twr=(S.prog.twr||0)+1; // 塔は挑戦するたびに次の顔ぶれへ
   const ao=autoOK(cfg); // オートは一度クリアしたバトルだけ
   BT={p:mkSide(pT,true),e:mkSide(eT,false),clock:0,actions:0,over:false,win:false,cfg,log:[],res:null,pick:null,auto:!!S.set.auto&&ao,autoOK:ao,actor:null};
-  if(!raidBench)BT.qol={start:Date.now(),rows:pT.map(u=>({id:u.id,damage:0,heal:0,taken:0,actions:0}))};
+  if(!raidBench)BT.qol={start:Date.now(),hit:null,rows:pT.map(u=>({id:u.id,damage:0,heal:0,taken:0,actions:0,hit:0}))};
   if(cfg.kind==='raid'){BT.raidPhase=1;if(chrono()){BT.crPhase=0;BT.crCount=0;BT.crRewind=false;const u=BT.e.team[0];Object.assign(u.st,{hp:350000,atk:4800,def:5200,spd:150});u.hp=u.mhp=350000;}if(ark())arkInit(1);if(susa())susaInit();BT.auto=false;BT.autoOK=false;}
   if(raidBench){BT.auto=true;BT.autoOK=true;return battleLoop();}closeM();openBattleUI();battleLoop();
 }
@@ -5218,12 +5224,25 @@ function itemModal(uid){
    <button class="btn gold" data-a="reroll" data-u="${it.uid}" ${S.mats.reroll>0?'':'disabled'}>サブ効果を錬成</button></div>`:''}`);
 }
 let RRP=null; // 錬成の結果（選ぶまで保留）
+// 錬成のランクごとの数値の下限〜上限（強化値込みの表示値）。rerollSubs と同じ計算を、倍率0.8〜1.3の全域で細かく調べる
+const RR_GR=['C','B','A','S'];
+function subRanges(k,it){
+  const raw=subRaw(k,it.t,it.rar),pct=PCT.has(k),out={};
+  for(let i=0;i<5000;i++){
+    const q=.8+i*.0001,x=raw*q,v=pct?Math.max(.5,Math.round(x*10)/10):Math.max(1,Math.round(x));
+    const g=subGrade({q:Math.round(q*100)}),s=subVal({v},it),d=pct?Math.round(s*10)/10:Math.round(s),r=out[g]??={lo:d,hi:d};
+    if(d<r.lo)r.lo=d;if(d>r.hi)r.hi=d;
+  }
+  const f=v=>pct?v+'%':fmt(v);
+  return RR_GR.map(g=>({g,txt:out[g].lo===out[g].hi?f(out[g].lo):f(out[g].lo)+'〜'+f(out[g].hi)}));
+}
+const subRangeHTML=(x,it)=>`<span class="rrg">${subRanges(x.k,it).map(r=>`<span class="${x.q!=null&&subGrade(x)===r.g?'on':''}"><i class="g${r.g}">${r.g}</i>${r.txt}</span>`).join('')}</span>`;
 function rerollModal(it,nw){
-  const row=(L,p)=>L.map(x=>`<span class="is" style="font-size:14px">${statTxt(x.k,subVal(x,it))}${x.q!=null?` <em class="rg g${subGrade(x)}">${subGrade(x)}</em>`:''}</span>`).join('');
+  const row=(L,p)=>L.map(x=>`<span class="is" style="font-size:14px">${statTxt(x.k,subVal(x,it))}${x.q!=null?` <em class="rg g${subGrade(x)}">${subGrade(x)}</em>`:''}</span>${subRangeHTML(x,it)}`).join('');
   modal(`<div class="mh"><h2 style="margin:0">サブ効果の錬成</h2></div>
   <p style="margin:0 0 10px"><b class="inm r${it.rar}${limC(it)}" style="--rc:${RCOL[it.rar]}">${esc(it.name)}${it.plus?' +'+it.plus:''}</b> <span class="mut">メイン：${statTxt(it.main.k,mainVal(it))}</span></p>
   <div class="rrc"><div class="card"><p class="mut" style="margin:0 0 6px">いまの効果</p>${row(it.subs)}</div><div class="arr">→</div><div class="card new"><p style="margin:0 0 6px;color:var(--gold)">錬成した効果</p>${row(nw)}</div></div>
-  <p class="mut" style="font-size:13px;margin:10px 0">評価は基準値との比（S:120%以上・A:105%以上・B:90%以上・C）。結晶は使用済み。どちらかを選んでください。</p>
+  <p class="mut" style="font-size:13px;margin:10px 0">評価は基準値との比（S:120%以上・A:105%以上・B:90%以上・C）。各効果の下は、その効果がランクごとに取りうる数値の下限〜上限${it.plus?`（強化+${it.plus}込み）`:''}。境目の数値は隣のランクと重なることがあります。結晶は使用済み。どちらかを選んでください。</p>
   <div class="row"><button class="btn" data-a="rrno">元のままにする</button><button class="btn pri" data-a="rrok">新しい効果にする</button></div>`,true,true);
 }
 const srcTxt=C=>C.raidOnly?({'u_raid_mors':'終身の骸骨','u_raid_hourglass':'永劫の時神','u_raid_kusanagi':'天泣の狂嵐','u_raid_arkgem':'万物の起源'}[C.id]||'レイド限定'):C.src[0]==='M'?`神器ダンジョン ${MYTH_NUM[+C.src.slice(1)-1]}「${MYTH[+C.src.slice(1)-1].n}」`:C.src==='T'?'深淵の塔のボス階':C.src==='E'?`図鑑の属性ボーナス（${EL[C.lim].n}★4）`:`${C.src}${C.rar<2?'・深淵の塔':''}`;
@@ -7185,8 +7204,77 @@ function dbApply(l,c,o,res){if(c.turf)chronicle(l,c,res);
  l.next=c.no+1;
 }
 function dbMask(d,num){return S.units[d.id]?d:{...d,name:String(num),masked:true}}
+// ---------------- 公式レース記録（サーバー：derby_official.sql） ----------------
+// 出走表（sig・ids・card）と着順（ord・tie）は、最初に送った端末の内容をサーバーが1回だけ記録し、全員がそれを使う。
+// リーグ状態は1時間ごと（no%12===0）のスナップショットで揃え、内容が違う端末は読み込み直す。
+let dbOff={},dbCanon={},dbSnaps={},dbHeadOk=0,dbDirty=false;
+const dbJSON=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&!ArrayBuffer.isView(x)?Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])):x); // キー順をそろえたJSON
+function dbHash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (b>>>0).toString(36)+'.'+(a>>>0).toString(36)}
+const dbPack=c=>{const {tips,...x}=c;return dbJSON({...x,runners:x.runners.map(r=>({...r,d:r.d.id}))})};
+const dbIds=c=>c.runners.map(r=>r.d.id);
+function dbUnpack(t){const c=JSON.parse(t);c.runners.forEach(r=>r.d=DEFS[r.d]||{...dbAll()[0],id:r.d,name:'？'});return c}
+function dbCompact(l){const s={...l};delete s.book;s.defend=l.book?.defend||{};return s}
+function dbStateSig(l){const s=dbCompact(l);if(s.gp)s.gp={no:s.gp.no,ids:s.gp.ids};return dbHash(dbJSON(s))}
+function dbAdopt(l,text){
+ const s=JSON.parse(text),defend=s.defend||{},book=l.book;delete s.defend;
+ for(const k of Object.keys(l))delete l[k];
+ Object.assign(l,s);
+ if(book||Object.keys(defend).length){l.book=book||{all:{},best:{},honors:[],defend:{},margin:null,record:null,high:null,unbeaten:null};l.book.defend=defend}
+ dbDirty=false
+}
+function dbTake(row){if(row?.no==null)return;dbOff[row.no]={sig:row.sig,ids:row.ids||[],ord:row.ord||null,tie:row.tie??-1};if(row.card)dbCanon[row.no]=row.card}
+async function dbFetch(client,from,to,cards=[],state=null){
+ const {data,error}=await client.rpc('abyss_derby_sync',{p_from:from,p_to:to,p_cards:cards,p_state:state});
+ if(error||!data)throw Error('公式レース記録を取得できません。通信と derby_official.sql の適用を確認してください。');
+ for(let n=Math.max(from,data.hi-9000);n<=data.hi;n++)dbOff[n]=null;
+ (data.rows||[]).forEach(dbTake);
+ for(let b=Math.ceil(data.lo/12)*12;b<=data.hi;b+=12)delete dbSnaps[b];
+ (data.snaps||[]).forEach(s=>dbSnaps[s.no]=s.sig);
+ for(const k in data.cards||{})dbCanon[k]=data.cards[k];
+ return data
+}
+// 馬券の出走表が公式記録と同じ顔ぶれ・同じ並びか（旧仕様の馬券は能力値で照合）
+function dbSameLineup(t,ids){
+ const rs=t.card?.runners||[];if(!ids||rs.length!==ids.length)return false;
+ if(t.ids)return t.ids.length===ids.length&&t.ids.every((id,k)=>id===ids[k]);
+ RZ??=derbyStats();return rs.every((r,k)=>{const z=RZ[ids[k]];return z&&r.s===z.s&&r.t===z.t&&r.p===z.p&&r.sty===z.sty})
+}
+// 模擬結果の着順を公式記録にそろえる（同じ出走表・同じ乱数なら通常は一致。違うときだけ馬の割り当てを入れ替える）
+function dbAlign(res,ord,tie){
+ const o=res.order,n=o.length;tie=tie??-1;
+ if(!ord||ord.length!==n)return res;
+ if(o.every((v,k)=>v===ord[k])&&(res.tie??-1)===tie)return res;
+ const p=new Array(n);for(let k=0;k<n;k++)p[o[k]]=ord[k];
+ const mv=a=>{if(!a||a.length!==n)return;const b=Array.from(a);for(let i=0;i<n;i++)a[p[i]]=b[i]};
+ mv(res.fin);mv(res.late);mv(res.blk);
+ res.traj?.forEach(mv);res.lanes?.forEach(mv);res.splits?.forEach(x=>mv(x.t));
+ res.events?.forEach(e=>{if(e.i>=0&&e.i<n)e.i=p[e.i]});
+ if(res.counter){if(res.counter.i>=0)res.counter.i=p[res.counter.i];if(res.counter.j>=0)res.counter.j=p[res.counter.j]}
+ for(const k of ['front','surge'])if(res[k]>=0)res[k]=p[res[k]];
+ for(let k=0;k<n;k++)o[k]=ord[k];
+ res.tie=tie;if(tie>0&&res.fin)res.fin[o[tie]]=res.fin[o[tie-1]];
+ res.aligned=true;return res
+}
+// 発走時：自分の模擬結果を送り、公式記録（先に記録された内容）にそろえる
+async function dbLiveResult(R){
+ const no=R.no,c=R.card,pack=dbPack(c),sig=dbHash(pack);
+ let row=dbOff[no];
+ if(!(row?.ord&&row.sig===sig))try{
+  const client=await cloudClient();
+  const {data,error}=await client.rpc('abyss_derby_put',{p_rows:[{no,sig,ids:dbIds(c),ord:R.res.order,tie:R.res.tie??-1,...(dbOff[no]?.sig?{}:{card:pack})}],p_snap:null});
+  if(error||!data?.rows?.[0])return;
+  row=data.rows[0];dbTake(row);
+ }catch{return}
+ if(RACE!==R||!row?.ord)return;
+ if(row.sig!==sig){if(dbCanon[no]&&R.phase==='run'){RACE=null;render()}return}
+ const was=R.res.order.join()+'/'+(R.res.tie??-1);
+ dbAlign(R.res,row.ord,row.tie);
+ if(R.res.order.join()+'/'+(R.res.tie??-1)!==was){const paid=S.casino.race[gpTicketKey(no)];dbPay(R.res,c,R.odds,paid?.no===no?paid:null);if(R.phase==='result')render()}
+}
 function raceCard(no){
- const c=dbCard(dbLeague,no);
+ const t=!DEV&&dbCanon[no];
+ const c=t?dbUnpack(t):dbCard(dbLeague,no);
  c.runners.forEach(r=>r.d=dbMask(r.d,r.num));
  c.tips=derbyTips(c,raceOwned());return c
 }
@@ -7206,6 +7294,7 @@ async function dbSync(){
  try{
  if(dbMode!==mode){
   dbMode=mode;dbLeague=dbState();dbAnchor=0;dbDraw={};dbUntil=DB_FIRST-1;
+  dbOff={};dbCanon={};dbSnaps={};dbHeadOk=0;dbDirty=false;
   RACE=null;
   if(!mode)try{const v=JSON.parse(localStorage.getItem(DB_CACHE));if(v?.next>=DB_FIRST&&v.next%288===180&&v.xp&&typeof v.xp==='object')dbLeague=v}catch{}
  }
@@ -7227,13 +7316,72 @@ async function dbSync(){
  if(dbSlot()<DB_FIRST){throw Error('開催は12月18日 0時からです。')}
  const l=dbLeague;
  if(l.next>dbUntil+1){localStorage.removeItem(DB_CACHE);dbMode=null;return}
+ let client=null;
+ const head=Math.max(l.next,Math.min(dbUntil,Math.floor((dbNow()-DB_RUN)/DB_STEP))+1); // この同期のあとに受付中になるレース
+ if(!mode){
+  // 公式記録を取得：未取得のレース、着順が未記録だったレース、精算待ちの馬券のレース
+  client=await cloudClient();
+  let need=null;
+  for(let n=l.next;n<=head;n++){const o=dbOff[n];if(o===undefined||(n<head&&o&&!o.ord)){need=n;break}}
+  for(const t of [S.casino.race.ticket,S.casino.race.gpTicket])if(t&&t.no<head&&dbOff[t.no]===undefined)need=Math.min(need??t.no,t.no);
+  if(need!=null){
+   const d=await dbFetch(client,need,head);if(mode!==DEV)return;
+   // 1日以上遅れている端末（初めての端末など）は最新のスナップショットから再開する
+   if(d.latest&&d.latest.no>l.next+288&&d.latest.no<=head){
+    const st=await dbFetch(client,d.latest.no,head,[],d.latest.no);if(mode!==DEV)return;
+    if(st.state?.state)dbAdopt(l,st.state.state);
+   }
+  }
+ }
+ const puts=[];let snap=null;
  for(;l.next<=dbUntil&&dbNow()>=l.next*DB_STEP+DB_RUN;){
-  dbReset(l,l.next);const c=dbCard(l,l.next);
-  const result=dbSim(c,false);dbApply(l,c,result.order,result);
+  const no=l.next;dbReset(l,no);const c=dbCard(l,no);
+  const result=dbSim(c,false);
+  if(!mode){
+   const sig=dbHash(dbPack(c)),off=dbOff[no];
+   if(off&&off.sig!==sig)dbDirty=true;                 // この端末のリーグがずれている：次のスナップショットで読み込み直す
+   else if(off?.ord)dbAlign(result,off.ord,off.tie);  // 公式の着順を使う
+   else if(no>=dbSlot()-288)puts.push({no,sig,ids:dbIds(c),ord:result.order,tie:result.tie??-1}); // まだ誰も記録していない
+  }
+  dbApply(l,c,result.order,result);
+  if(!mode&&l.next%12===0){
+   const b=l.next,mine=dbStateSig(l),theirs=dbSnaps[b];
+   if(theirs&&theirs!==mine){
+    const st=await dbFetch(client,b,head,[],b);if(mode!==DEV)return;
+    if(st.state?.state)dbAdopt(l,st.state.state);
+   }else if(theirs)dbDirty=false;
+   else if(!dbDirty&&b>=dbSlot()-12)snap={no:b,sig:mine,state:dbJSON(dbCompact(l))};
+  }
   if(l.next%288===180&&!mode)try{localStorage.setItem(DB_CACHE,JSON.stringify(l))}catch{}
   if(l.next%30===0){await new Promise(r=>setTimeout(r,0));if(mode!==DEV)return}
  }
- dbReset(l,dbSlot());dbSettle();dbSettle('gpTicket');
+ dbReset(l,dbSlot());
+ if(!mode){
+  // 受付中のレースの出走表：公式記録と同じか確かめ、未記録なら自分の出走表を記録する
+  const H=l.next,c=dbCard(l,H),pack=dbPack(c),sig=dbHash(pack),off=dbOff[H];
+  let headRow=null;
+  if(!off)headRow={no:H,sig,ids:dbIds(c),card:pack};
+  else if(off.sig===sig){delete dbCanon[H];dbHeadOk=H}
+  else{
+   dbDirty=true;
+   if(!dbCanon[H]){await dbFetch(client,H,H,[H]);if(mode!==DEV)return}
+   if(dbCanon[H])dbHeadOk=H;
+  }
+  const rows=headRow?[...puts,headRow]:puts;
+  for(let i=0;i<rows.length||(i===0&&snap);i+=288){
+   const part=rows.slice(i,i+288),last=i+288>=rows.length;
+   const {data,error}=await client.rpc('abyss_derby_put',{p_rows:part,p_snap:last?snap:null});
+   if(mode!==DEV)return;
+   if(error||!data)throw Error('公式レース記録を保存できません。通信と derby_official.sql の適用を確認してください。');
+   for(const row of data.rows||[]){
+    const mine=part.find(x=>x.no===row.no);dbTake(row);
+    if(mine&&(row.sig!==mine.sig||(mine.ord&&((row.ord||[]).join()!==mine.ord.join()||(row.tie??-1)!==mine.tie))))dbDirty=true;
+   }
+   if(data.snap?.state)dbDirty=true;
+  }
+  if(headRow){const o=dbOff[H];if(o?.sig===sig){dbHeadOk=H;dbDirty=false;delete dbCanon[H]}else if(dbCanon[H])dbHeadOk=H}
+ }
+ dbSettle();dbSettle('gpTicket');
  }catch(e){dbError=e.message;dbRetry=performance.now()+8000}
  finally{dbBusy=false;dbSyncUI()}
 }
@@ -7407,8 +7555,17 @@ const raceS0=card=>CRS.F-card.dist.m; // スタート地点（コース上の位
 let RACE=null,RACE_SPD=1,RACE_RAF=0;
 const dbOdds=c=>raceOddsSync(gpOddsCard(c));
 function dbResult(c,odds,ticket,rec){
- const order=!rec&&c.g==='GP'&&dbLeague.gpResults[c.no];
- const res=order?{...order}:dbSim(c,rec),o=res.order;
+ // 公式記録（サーバー）の着順があればそれを使う。演出用（rec）は同じ出走表のときだけ、模擬結果を公式の着順にそろえる
+ const off=!DEV&&dbOff[c.no],official=!!off?.ord&&(!rec||off.sig===dbHash(dbPack(c)));
+ const order=!rec&&!official&&c.g==='GP'&&dbLeague.gpResults[c.no];
+ let res;
+ if(official&&!rec)res={order:off.ord.slice(),tie:off.tie};
+ else if(order)res={...order};
+ else{res=dbSim(c,rec);if(official)dbAlign(res,off.ord,off.tie)}
+ return dbPay(res,c,odds,ticket)
+}
+function dbPay(res,c,odds,ticket){
+ const o=res.order;
  res.tix=(ticket?.bets||[]).map(b=>{
   const keys=combos(b.t,b.m,b.cols,b.multi,c),hits=hitKeys(b.t,o,c,res.tie);
   return {...b,keys,pay:hits.reduce((s,k)=>s+(keys.includes(k)?Math.floor(b.amt*odds[b.t][k]):0),0)}
@@ -7438,7 +7595,17 @@ function dbSettle(key='ticket'){
   delete a[key];S.coins+=t.stake;save();cloudSchedule(0);renderCur();
   toast('ダービー仕様更新前の馬券を返金しました　'+fmt(t.stake)+' コイン');return;
  }
- if(t.no>=dbLeague.next||(!DEV&&dbDraw[t.no]==null))return;
+ if(t.no>=dbLeague.next)return;
+ if(!DEV){
+  const off=dbOff[t.no];
+  if(off===undefined)return;                  // 公式記録の取得待ち（次の同期で取得）
+  if(off?.ord){
+   if(!dbSameLineup(t,off.ids)){
+    delete a[key];S.coins+=t.stake;save();cloudSchedule(0);renderCur();
+    toast('出走表が公式記録と一致しないため、馬券を返金しました　'+fmt(t.stake)+' コイン');return;
+   }
+  }else if(dbDraw[t.no]==null)return;         // 公式記録がない旧レースは、これまでどおり自分の模擬結果で精算
+ }
  const c=t.card,res=dbResult(c,dbOdds(c),t,false);
  delete a[key];a.receipt={no:t.no,stake:t.stake,pay:res.pay,tie:res.tie,order:res.order.map(i=>i+1)};a.maxReturn=Math.max(a.maxReturn||0,res.pay);
  S.coins+=res.pay;czRecord(t.stake,res.pay);S.casino.stats.races++;save();renderCur();
@@ -7446,14 +7613,16 @@ function dbSettle(key='ticket'){
 }
 function raceGet(){
  const no=gpActive()?gpView:dbLeague.next;
- if(!RACE||RACE.owner!==S||RACE.card.runners.some(r=>!!r.d.masked===!!S.units[r.d.id])||RACE.no!==no&&!(RACE.phase==='result'&&RACE.no===dbSlot())){
-  const card=raceCard(no);RACE={owner:S,no,card,odds:null,prog:0,bets:[],t:'win',m:'norm',cols:[[],[],[]],multi:false,phase:'card'}
+ if(!RACE||RACE.owner!==S||RACE.card.runners.some(r=>!!r.d.masked===!!S.units[r.d.id])||RACE.no!==no&&!(RACE.phase==='result'&&RACE.no===dbSlot())
+   ||(!DEV&&RACE.phase==='card'&&RACE.src!==(dbCanon[RACE.no]||''))){ // 公式の出走表が届いたら差し替える
+  const card=raceCard(no);RACE={owner:S,no,card,src:DEV?'':dbCanon[no]||'',odds:null,prog:0,bets:[],t:'win',m:'norm',cols:[[],[],[]],multi:false,phase:'card'}
  }
  const R=RACE;
  if(dbLive()&&R.phase==='card'&&R.no===dbSlot()&&dbReady()){
   if(R.card.g==='GP'){R.card=raceCard(no);gpView=0}
   const paid=S.casino.race[gpTicketKey(no)];
   R.odds??=dbOdds(R.card);R.res=dbResult(R.card,R.odds,paid?.no===no?paid:null,true);R.phase='run';
+  if(!DEV)dbLiveResult(R);
  }
  if(!R.odds&&!R.loading)raceOddsAsync(R);
  return R
@@ -7461,13 +7630,14 @@ function raceGet(){
 A.rgo=()=>{
  const R=RACE,a=S.casino.race;if(!R)return;
  const key=gpTicketKey(R.no),isGP=key==='gpTicket';
+ if(!DEV&&!isGP&&R.phase==='card'&&dbReady()&&dbHeadOk!==R.no){if(!dbBusy)dbSync();return toast('出走表を公式記録と照合しています。少し待ってからもう一度お試しください')}
  if((a[key]&&a[key].no!==R?.no)||!R?.odds||R.phase!=='card'||R.owner!==S||!dbReady()||(isGP?R.no!==dbLeague.gp?.no:R.no!==dbSlot()+1)||dbNow()>=R.no*DB_STEP)return toast('受付を終了しました');
  const stake=R.bets.reduce((s,b)=>s+ticketCost(b),0);
  if(!stake||stake>S.coins)return toast('馬券と所持コインを確認してください');
  const {tips,...card}=R.card;
  const extra=R.bets.map(({keys,...b})=>b);
  if(a[key])a[key]={...a[key],stake:a[key].stake+stake,bets:a[key].bets.concat(extra)};
- else a[key]={no:R.no,stake,bets:extra,card:{...card,runners:card.runners.map(r=>({...r,d:{el:r.d.el}}))}};
+ else a[key]={no:R.no,stake,bets:extra,ids:dbIds(R.card),card:{...card,runners:card.runners.map(r=>({...r,d:{el:r.d.el}}))}};
  R.bets=[];R.cols=[[],[],[]];S.coins-=stake;save();cloudSchedule(0);render(true);toast('購入確定　今回 '+fmt(stake)+' ／ 累計 '+fmt(a[key].stake)+' コイン')
 };
 A.rnext=()=>{RACE=null;render()};
@@ -8052,7 +8222,7 @@ function raceAnim(R){
     const tP=fP.map((v,k)=>v+(gP[k]-v)*fb),tT=[pT.x,pT.y,1.2].map((v,k)=>v+(gT[k]-v)*fb);
     if(c.turf){
       const progress=lead/D,winner=o[0],after=t-fin[winner],lastRun=elapsed>=26&&after>0;
-      const past=res.traj[Math.max(0,Math.floor(t/dt)-10)],back=past.indexOf(Math.min(...past));
+      const past=res.traj[clamp(Math.floor(t/dt)-10,0,res.traj.length-1)],back=past.indexOf(Math.min(...past));
       const riser=progress>.44&&D-lead>86?(ix.indexOf(back)<n-2?back:ix.find((i,j)=>past.filter(v=>v>past[i]).length>=j+3)):null;
       if(lastRun){P[winner]=D+24+(elapsed-26)*10;if(res.tie===1)P[o[1]]=P[winner]}
       const shot=lastRun?'ウイニングラン':st<0?'ゲート正面':progress<.16?'スタート':progress<.34?'上空':D-lead<25?'ゴール判定':D-lead<86?'直線正面':riser!=null?'追い上げ':progress<.54?'先頭集団':'コーナー';
@@ -10288,9 +10458,9 @@ function start(data){
 
 //@@file js/73_qol_online.js
 function qolData(){const q=S.qol??={};q.best??={};return q;}
-function qolPanel(id){const r=qolData().best[id];return `<div class="card"><h3>レイドベスト記録</h3><p>最速討伐 ${r?.fast!=null?raidTime(r.fast):'—'} ／ 最大累計ダメージ ${fmt(r?.damage||0)}</p></div>`;}
-function qolRecord(){if(!BT?.qol||BT.cfg.kind!=='raid'||DEV||BT.quit)return;const q=BT.qol,r=qolData().best[({'raid_thanatos':'raid_bone','raid_ark2':'raid_ark1','raid_ark3':'raid_ark1'}[BT.cfg.enemies[0].id]||BT.cfg.enemies[0].id)]??={damage:0};r.damage=Math.max(r.damage,q.total||0);const end=BT.killAt||Date.now();if(BT.win&&end<BT.cfg.deadline){const t=end-q.start;BT.qolBest=r.fast==null||t<r.fast;r.fast=r.fast==null?t:Math.min(r.fast,t);}save();}
-function qolResult(){if(!BT?.qol)return '';const q=BT.qol,total=q.rows.reduce((a,r)=>a+r.damage,0);return `<details class="card" open><summary>詳細戦闘リザルト　${raidTime((BT.killAt||Date.now())-q.start)}</summary><p>敵HP減少累計 ${fmt(q.total||0)}（継続ダメージ含む）</p><div style="overflow:auto"><table style="width:100%;text-align:right"><thead><tr><th>ユニット</th><th>直接与ダメ</th><th>回復*</th><th>被ダメ</th><th>行動</th></tr></thead><tbody>${q.rows.map(r=>`<tr><td style="text-align:left">${esc(DEFS[r.id].name)}</td><td>${fmt(r.damage)} (${total?Math.round(r.damage/total*100):0}%)</td><td>${fmt(r.heal)}</td><td>${fmt(r.taken)}</td><td>${r.actions}</td></tr>`).join('')}</tbody></table></div><small class="mut">HP実減少量を集計。継続ダメージは個人に帰属させず、回復*は行動者に集計。シールド・特殊処理は対象外。</small></details>`;}
+function qolPanel(id){const r=qolData().best[id];return `<div class="card"><h3>レイドベスト記録</h3><p>最速討伐 ${r?.fast!=null?raidTime(r.fast):'—'} ／ 最大ダメージ ${r?.hit?fmt(r.hit)+(DEFS[r.hitBy]?`（${esc(DEFS[r.hitBy].name)}）`:''):'—'} ／ 最大累計ダメージ ${fmt(r?.damage||0)}</p></div>`;}
+function qolRecord(){if(!BT?.qol||BT.cfg.kind!=='raid'||DEV||BT.quit)return;const q=BT.qol,r=qolData().best[({'raid_thanatos':'raid_bone','raid_ark2':'raid_ark1','raid_ark3':'raid_ark1'}[BT.cfg.enemies[0].id]||BT.cfg.enemies[0].id)]??={damage:0};r.damage=Math.max(r.damage,q.total||0);if((q.hit?.d||0)>(r.hit||0)){r.hit=q.hit.d;r.hitBy=q.hit.id}const end=BT.killAt||Date.now();if(BT.win&&end<BT.cfg.deadline){const t=end-q.start;BT.qolBest=r.fast==null||t<r.fast;r.fast=r.fast==null?t:Math.min(r.fast,t);}save();}
+function qolResult(){if(!BT?.qol)return '';const q=BT.qol,total=q.rows.reduce((a,r)=>a+r.damage,0);return `<details class="card" open><summary>詳細戦闘リザルト　${raidTime((BT.killAt||Date.now())-q.start)}</summary><p>敵HP減少累計 ${fmt(q.total||0)}（継続ダメージ含む）</p><div style="overflow:auto"><table style="width:100%;text-align:right"><thead><tr><th>ユニット</th><th>直接与ダメ</th><th>最大1撃</th><th>回復*</th><th>被ダメ</th><th>行動</th></tr></thead><tbody>${q.rows.map(r=>`<tr><td style="text-align:left">${esc(DEFS[r.id].name)}</td><td>${fmt(r.damage)} (${total?Math.round(r.damage/total*100):0}%)</td><td>${fmt(r.hit||0)}</td><td>${fmt(r.heal)}</td><td>${fmt(r.taken)}</td><td>${r.actions}</td></tr>`).join('')}</tbody></table></div><small class="mut">HP実減少量を集計。継続ダメージは個人に帰属させず、回復*は行動者に集計。シールド・特殊処理は対象外。</small></details>`;}
 const qolRaidOpen=A.raidopen;A.raidopen=(d={})=>{const r=raidChoice(d.v);if(BT||!raidAvailable(r))return;qolRaidOpen(d);const m=$('#modal .mb');if(m){const el=document.createElement('div');el.innerHTML=raidPrepHints(r.boss.id)+qolPanel(r.boss.id);const btn=m.querySelector('[data-a="raidstart"]');if(btn)btn.parentElement.before(el);else m.append(el);}};
 
 
@@ -10307,7 +10477,8 @@ const RANK_RAID=[{k:'bone',m:'thanatos',n:'終身の骸骨',b:'死の欲動'},{k
 const onlineMetrics={...RANK_GEN,...Object.fromEntries(RANK_RAID.flatMap(r=>[[r.m+'_time',r.n+'・最速討伐'],[r.m+'_damage',r.n+'・最大ダメージ']]))};
 const onlineName=()=>cloudReady?(cloudEnvelope?.name||''):'';
 async function onlineConnect(){if(!cloudReady||!cloudUid||cloudSigningOut)throw Error('ログインが必要です');const c=await cloudClient();const r=await c.auth.getSession();if(r.error)throw r.error;if(r.data.session?.user.id!==cloudUid)throw Error('認証が切れています。再ログインしてください');return cloudUid}
-function onlineScores(){const out={power:Object.keys(S.units).filter(id=>DEFS[id]).reduce((a,id)=>a+powerOf(unitStats(id)),0),codex:Math.round((ownedCount()+sanCount())/(POOL.filter(d=>!d.san).length+SAN_POOL.length)*10000),tower:S.prog.tower||0};const best=S.qol?.best||qolData().best;for(const [k,id] of Object.entries({thanatos:['raid_bone','raid_thanatos'],chronos:['raid_chronos'],susanoo:['raid_susa1'],ark:['raid_ark1','raid_ark2','raid_ark3']})){const rows=id.map(x=>best[x]).filter(Boolean),times=rows.map(r=>r.fast).filter(t=>t>0),damage=Math.max(0,...rows.map(r=>r.damage||0));if(times.length)out[k+'_time']=Math.round(Math.min(...times));if(damage>0)out[k+'_damage']=Math.round(damage)}
+// レイドの *_damage は best[id].hit（ユニットが1回の攻撃で与えた最大ダメージ）。累計ダメージ（damage）は送らない
+function onlineScores(){const out={power:Object.keys(S.units).filter(id=>DEFS[id]).reduce((a,id)=>a+powerOf(unitStats(id)),0),codex:Math.round((ownedCount()+sanCount())/(POOL.filter(d=>!d.san).length+SAN_POOL.length)*10000),tower:S.prog.tower||0};const best=S.qol?.best||qolData().best;for(const [k,id] of Object.entries({thanatos:['raid_bone','raid_thanatos'],chronos:['raid_chronos'],susanoo:['raid_susa1'],ark:['raid_ark1','raid_ark2','raid_ark3']})){const rows=id.map(x=>best[x]).filter(Boolean),times=rows.map(r=>r.fast).filter(t=>t>0),damage=Math.max(0,...rows.map(r=>r.hit||0));if(times.length)out[k+'_time']=Math.round(Math.min(...times));if(damage>0)out[k+'_damage']=Math.round(damage)}
  const gearCat=CAT_LIST.filter(C=>!C.sanReward);out.gear_codex=Math.round(gearCat.filter(C=>S.codex.eq[C.id]).length/gearCat.length*10000); // 装備図鑑と同じ数え方
  const nSan=SAN_NAMES.length*10;out.san_clear=Math.round(Array.from({length:nSan},(_,i)=>(S.prog?.dg?.['Q'+(i+1)]||0)>0).filter(Boolean).length/nSan*10000);
  return out;}
@@ -10319,7 +10490,7 @@ const rankGenCard=()=>`<div class="card"><select id="online-metric">${Object.ent
  <p class="mut" style="font-size:13px">総戦力：全所持ユニットの戦力合計／図鑑進捗：通常54体＋神域54体の収集率（★6除外）／装備収集率：装備図鑑の収集率／塔：クリア済み最高階／神域試練クリア率：60試練のうちクリアした割合／カジノ総収支：累計払い戻し－累計賭け金／カジノ最高払戻額：1回でいちばん多く払い戻された額</p>${rankTable()}</div>`;
 const rankRaidCard=()=>{const r=RANK_RAID.find(x=>x.k===onlineRaid)||RANK_RAID[0];return `<div class="card"><div class="rk-boss">${RANK_RAID.map(x=>`<button class="btn sm ${x.k===r.k?'pri':''}" data-a="rkRaid" data-k="${x.k}">${x.n}</button>`).join('')}</div>
  <div class="rk-kind"><button class="btn sm ${onlineRaidKind==='time'?'pri':''}" data-a="rkRaidKind" data-k="time">最速討伐</button><button class="btn sm ${onlineRaidKind==='damage'?'pri':''}" data-a="rkRaidKind" data-k="damage">最大ダメージ</button><button class="btn sm" data-a="onlineRefresh">同期・更新</button></div>
- <h3 style="margin:8px 0 2px">${r.n}${r.b!==r.n?`（${r.b}）`:''}・${onlineRaidKind==='time'?'最速討伐':'最大ダメージ'}</h3><p class="mut" style="font-size:13px">${onlineRaidKind==='time'?'討伐にかかった時間の短さ（演出の時間はのぞく）':'1回の戦いでボスに与えたダメージの合計'}</p>${rankTable()}</div>`};
+ <h3 style="margin:8px 0 2px">${r.n}${r.b!==r.n?`（${r.b}）`:''}・${onlineRaidKind==='time'?'最速討伐':'最大ダメージ'}</h3><p class="mut" style="font-size:13px">${onlineRaidKind==='time'?'討伐にかかった時間の短さ（演出の時間はのぞく）':'ユニットが1回の攻撃でボスに与えた最大ダメージ'}</p>${rankTable()}</div>`};
 VIEWS.online=()=>`<div class="wrap"><h2>ONLINE RANKING</h2><div class="card"><div class="pf-me"><span>プレイヤー名：</span>${onlineName()?profMine(onlineName()):'未登録'}<button class="btn sm" data-a="profile">称号・枠</button></div><input id="online-name" maxlength="16" value="${esc(onlineName())}" placeholder="2～16文字"><button class="btn" data-a="onlineRegister">登録・名前変更</button><p class="mut">${esc(onlineStatus||'オンライン登録後に同期できます')}</p></div>
  <div class="rk-tabs" role="tablist"><button class="rk-tab ${onlineGroup==='gen'?'on':''}" role="tab" aria-selected="${onlineGroup==='gen'}" data-a="rkGroup" data-g="gen">総合ランキング</button><button class="rk-tab ${onlineGroup==='raid'?'on':''}" role="tab" aria-selected="${onlineGroup==='raid'}" data-a="rkGroup" data-g="raid">レイドボスランキング</button></div>
  ${onlineGroup==='raid'?rankRaidCard():rankGenCard()}</div>`;
@@ -11030,7 +11201,7 @@ const QOL_NOTES_KEY='abysscrest.notes.seen';
 let qolNotesShown=false;
 A.qolnotes=()=>{
   qolNotesShown=true;try{localStorage.setItem(QOL_NOTES_KEY,GAME_VER)}catch(e){}
-  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>新レイド「天泣の狂嵐」（ボス：須佐之男命）</b><p>荒ぶる嵐の神が時間制レイドに加わりました（ローテーションは4体に）。風属性で、HPが半分を切ると激昂して手ごわくなります。天候が暴風・豪雨・雷霆と移り変わり、荒魂が満ちると大技の溜めに入ります。溜めの間に大きなダメージを叩き込めばブレイクして大技を止められます。限定ドロップは★6「荒神スサノオ」（1%）と武器「天叢雲剣」（5%）。荒神スサノオは力を溜めて放つパワー型。あわせて、万物の起源の限定ドロップ率を ユニット2%・装備7% に変更しました。専用BGM「Susanoo: Raging Tempest」付き。</p></div><div class="card"><b>Windows でアニメーションが止まる不具合を修正</b><p>Windows の「アニメーション効果」をオフにしているパソコンで、必殺技・リザルト・枠の光などのアニメーションが再生されないことがありました。いまはパソコンの設定に関係なく再生されます。カジノのダービーの走るアニメーションも直しました。</p><b>アニメーションを減らす</b><p>動きを少なくしたいときは、設定の「表示」で「アニメーションを減らす」をオンにしてください（この端末に保存されます）。</p><b>レイドボスの登場演出</b><p>レイドの戦闘が始まると、ボスが闇の奥からせり出してきて、二つ名と名前が出て咆哮します。咆哮と同時にBGMが始まります（スキップはできません。演出の時間は討伐タイムに入りません）。</p><b>とどめの演出</b><p>最後の一撃が決まると画面がスローになり、ボスごとに違う崩れ方をします。骸骨は砕け散り、時神は歯車が弾け飛び、起源は光になって消えます。</p><b>討伐リザルト</b><p>レイドに勝つと「RAID CLEAR」の画面になり、討伐タイムとS〜Cの評価（タイム60点＋生存40点）が出ます。報酬は宝箱を開けて受け取ります。限定ユニットや限定装備が出たときは金の宝箱が光の柱とともに開き、1つずつ専用の獲得演出が入ります。</p><b>撃破演出のドット絵</b><p>終身の骸骨の骨と、永劫の時神の時計・歯車・針をドット絵にしました。</p><b>実績の称号</b><p>レイドボスの討伐・神域試練の踏破・深淵の塔100階などで手に入る、特別なプレートの称号を10種類追加しました。条件はランキングの「称号・枠」で確認できます。</p><b>神域試練のコイン</b><p>神域試練をクリアすると、150〜500コインも手に入るようになりました（難しい試練ほど多い）。</p><b>形態変化の演出</b><p>レイドボスが形態を変えるとき、専用の演出が入ります（スキップはできません）。新しい形態が現れると曲も切り替わります。</p><b>称号・プロフィール枠</b><p>ランキングの「称号・枠」から、コインで称号と枠を買って使えます。ランキングで名前の横に表示されます。</p><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量と消音を変えられます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
+  modal(`<div class="mh"><h2>アップデート情報</h2><button class="btn sm" data-a="close">閉じる</button></div><p class="mut">バージョン ${GAME_VER}</p><h3 class="sec">新機能</h3><div class="card"><b>錬成でランクごとの数値の範囲を表示</b><p>錬成の結晶でサブ効果を作り直す画面で、各効果の下に S・A・B・C それぞれの数値の下限〜上限（強化値込み）を表示するようにしました。出たランクは明るく表示されます。</p><b>レイドランキングの「最大ダメージ」を修正</b><p>レイドボスランキングの「最大ダメージ」が、1回の戦いでボスに与えた累計ダメージになっていました。いまはユニットが1回の攻撃で与えた最大ダメージで競います。これまでの累計の記録はリセットされたので、次にレイドで戦ったときの最大ダメージから載ります。レイドの準備画面のベスト記録と詳細戦闘リザルトにも、最大ダメージ（1撃）を表示します。</p></div><div class="card"><b>ダービーの結果が全員同じになりました</b><p>マルチで遊ぶと、端末によってレースの出走表や着順が違うことがありました。いまはレースごとの出走表と着順をサーバーに公式記録として残し、全員がその記録で観戦・精算します。各馬のポイントや疲労などのリーグの記録も、1時間ごとにサーバーの記録へそろえます。食い違う出走表で買われていた馬券は、精算時に全額返金されます。あわせて、レース終盤に走る映像が止まることがある不具合と、馬番の札がほかの画面の上に重なる不具合を直しました。</p></div><div class="card"><b>新レイド「天泣の狂嵐」（ボス：須佐之男命）</b><p>荒ぶる嵐の神が時間制レイドに加わりました（ローテーションは4体に）。風属性で、HPが半分を切ると激昂して手ごわくなります。天候が暴風・豪雨・雷霆と移り変わり、荒魂が満ちると大技の溜めに入ります。溜めの間に大きなダメージを叩き込めばブレイクして大技を止められます。限定ドロップは★6「荒神スサノオ」（1%）と武器「天叢雲剣」（5%）。荒神スサノオは力を溜めて放つパワー型。あわせて、万物の起源の限定ドロップ率を ユニット2%・装備7% に変更しました。専用BGM「Susanoo: Raging Tempest」付き。</p></div><div class="card"><b>Windows でアニメーションが止まる不具合を修正</b><p>Windows の「アニメーション効果」をオフにしているパソコンで、必殺技・リザルト・枠の光などのアニメーションが再生されないことがありました。いまはパソコンの設定に関係なく再生されます。カジノのダービーの走るアニメーションも直しました。</p><b>アニメーションを減らす</b><p>動きを少なくしたいときは、設定の「表示」で「アニメーションを減らす」をオンにしてください（この端末に保存されます）。</p><b>レイドボスの登場演出</b><p>レイドの戦闘が始まると、ボスが闇の奥からせり出してきて、二つ名と名前が出て咆哮します。咆哮と同時にBGMが始まります（スキップはできません。演出の時間は討伐タイムに入りません）。</p><b>とどめの演出</b><p>最後の一撃が決まると画面がスローになり、ボスごとに違う崩れ方をします。骸骨は砕け散り、時神は歯車が弾け飛び、起源は光になって消えます。</p><b>討伐リザルト</b><p>レイドに勝つと「RAID CLEAR」の画面になり、討伐タイムとS〜Cの評価（タイム60点＋生存40点）が出ます。報酬は宝箱を開けて受け取ります。限定ユニットや限定装備が出たときは金の宝箱が光の柱とともに開き、1つずつ専用の獲得演出が入ります。</p><b>撃破演出のドット絵</b><p>終身の骸骨の骨と、永劫の時神の時計・歯車・針をドット絵にしました。</p><b>実績の称号</b><p>レイドボスの討伐・神域試練の踏破・深淵の塔100階などで手に入る、特別なプレートの称号を10種類追加しました。条件はランキングの「称号・枠」で確認できます。</p><b>神域試練のコイン</b><p>神域試練をクリアすると、150〜500コインも手に入るようになりました（難しい試練ほど多い）。</p><b>形態変化の演出</b><p>レイドボスが形態を変えるとき、専用の演出が入ります（スキップはできません）。新しい形態が現れると曲も切り替わります。</p><b>称号・プロフィール枠</b><p>ランキングの「称号・枠」から、コインで称号と枠を買って使えます。ランキングで名前の横に表示されます。</p><b>レイドボスのBGM</b><p>終身の骸骨・永劫の時神・万物の起源の戦闘でBGMが流れます。形態が変わると曲も切り替わります。</p><b>音量調整</b><p>設定に「サウンド」を追加しました。BGMの音量と消音を変えられます。音量は端末ごとに保存されます。</p><b>終身の骸骨</b><p>レイド戦の背景を、紫の炎が灯る地下聖堂に変更しました。</p><b>おまかせ装備</b><p>全部位が装備済みの場合のみ対象外です。今の装備を維持し、空き枠だけに未使用の装備を割り当てます。</p><b>重賞表彰式</b><p>G3・G2・G1・GPのウイニングラン後に上位3位までを表彰し、優勝者にインタビューします。結果画面から再生できます。</p><b>アビスダービーの参加者</b><p>レース中は右側に馬券購入者と観戦者を表示します。観戦中は自分のプレイヤー名も他の観戦者に表示されます。</p><b>編成と装備</b><p>編成から外したり交代したりしても、装備を維持します。控えや編成外のユニットも装備込みで総戦力に加算されます。</p><b>アビスダービー大型アップデート</b><details><summary>詳細</summary><p>12月18日11時30分発走分から、オッズは能力・調子・コース条件から算出。進路・駆け引き・気性・固有特性・天候・馬場がレースに影響します。同着は両方の順序を的中扱いとし重複は1回払い。旧仕様で購入した新仕様対象の馬券は返金します。</p><p>出走表の戦績、GP新聞、記録室を拡充。発走1分前からパドックと出走者紹介を公開。多視点中継と優勝ランも追加。</p></details>
 <b>アビスダービーの観客席</b><p>6属性の建造物と、通常・神域の魔物が応援する観客席を追加。重賞ほど観客が増え、GPは満席になります。</p><b>GP前売り・競馬新聞・レース中の野次</b><p>水・日曜0時に週間上位10体を確定。GPタブから22時の発走まで購入できます。GP特別号に全出走者の寸評を掲載。GP勝利数は優勝経験者のみ表示。重賞発走直前には無音の特別演出が入り、レース中は定型文で応援できます。</p><b>装備のレア度別一括売却</b><p>装備画面で部位を絞り、レア度ごとに売却できます。確定前に対象と合計金額をご確認ください。</p><b>アビスダービー大型アップデート</b><p>ダービー経験値を毎日0時にリセットし、当日の成長速度を調整しました。</p><details class="dbDetail"><summary class="btn sm">詳細</summary>
 <p>日本時間で5分ごとに全員共通のレースが発走。馬券を追加してから確定してください。発走前なら何度でも追加購入できます。購入済みの馬券は取り消せません。出走表の「陣営」でコメントを表示できます。発走30秒後に結果確定。ゲームを閉じても次のログイン時に精算します。</p>
 <p>日本時間0時に各キャラの日替わり能力が変化し、レースに出るたびに経験を積みます。着順に応じて獲得するダービー経験値は翌日の0時にリセットされます。週間ポイントと通算GP勝利数の集計方法は変わりません。内部能力と経験値の数値は表示されません。</p><p>全プレイアブルキャラが対象。未所持は黒いシルエットと馬番で登場。調教、連闘による疲労、陣営の作戦が走りに影響します。直近5走と通算GP勝利数もチェック！ 大逃げやごぼう抜きを実況付きで楽しめます。</p>
