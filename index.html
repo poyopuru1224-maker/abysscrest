@@ -1961,6 +1961,7 @@ html.rm .su-logo{animation:none}.su-charge{color:#ffb88a}.su-charge small{color:
 <div id="app">
   <header id="top">
     <h1 class="logo">アビスクレスト</h1>
+    <button id="me" data-a="profile" hidden></button>
     <div id="cur"></div>
     <button class="iconbtn" data-a="events" aria-label="イベント">イベント</button>
     <button class="iconbtn" id="cloud-state" data-a="cloudmenu" aria-label="クラウド保存">ログイン前</button><button class="iconbtn" data-a="settings" aria-label="設定">設定</button>
@@ -2904,7 +2905,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .snd-row output{flex:0 0 3.2em;text-align:right;font-variant-numeric:tabular-nums}
 .snd-row .btn{flex:0 0 auto}
 @media(max-width:560px){.snd-row{flex-wrap:wrap;gap:6px 8px}.snd-row label{flex:1 0 100%;margin-bottom:-2px}}
-/* 称号・プロフィール枠 */
+/* 称号・オーラ */
 .pfn{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;vertical-align:middle}
 .pfnm{overflow-wrap:anywhere}
 .pft{display:inline-block;font-size:12px;line-height:1.1;padding:3px 6px;border:1px solid currentColor;white-space:nowrap}
@@ -2912,16 +2913,25 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .pft.pr2,.pf-info b.pr2{color:#8fd3ff}.pft.pr2{background:#132b44}
 .pft.pr3,.pf-info b.pr3{color:#ffd76a}.pft.pr3{background:#382a09}
 .pft.pr4,.pf-info b.pr4{color:#e3b5ff}.pft.pr4{background:#2b1040;box-shadow:0 0 6px #b45cff88}
-.pff{padding:3px 8px;border:2px solid;outline:1px solid #000}
-.pff-bronze{border-color:#c07a3e;background:linear-gradient(#3a2414,#23150b)}
-.pff-silver{border-color:#d3dbe6;background:linear-gradient(#2e343d,#1a1e24)}
-.pff-gold{border-color:#ffd24a;background:linear-gradient(#3e2f08,#211904);box-shadow:inset 0 0 0 1px #8a6a12}
-.pff-abyss{border-color:#b45cff;background:linear-gradient(#2a0f3f,#11061b);animation:pfglow 2.4s ease-in-out infinite}
-@keyframes pfglow{0%,100%{box-shadow:0 0 3px #b45cff66}50%{box-shadow:0 0 12px #d08cffcc}}
-/* アニメーションを減らす（ゲーム内の設定） */html.rm .pff-abyss{animation:none;box-shadow:0 0 8px #b45cff99}
+/* オーラ：.pfa-b＝称号のうしろの絵、.pfa-f＝前の絵。大きさと絵は 90_title_aura.js が後から当てる（左右26・上26・下18の余白つき） */
+.pfa{position:relative;display:inline-block;isolation:isolate;flex:0 0 auto;margin:17px 16px 13px;line-height:0;vertical-align:middle}
+.pfa>i{position:absolute;left:-26px;top:-26px;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none;opacity:0;transition:opacity .35s}
+.pfa>.pfa-b{z-index:-1}.pfa>.pfa-f{z-index:1}
+.pfa .pfw{display:inline-block;box-sizing:border-box;height:22px;text-align:center;white-space:nowrap}.pfa .pfnm.pfw{height:28px;font-size:16px;line-height:28px;background:#170b12;color:#fff;text-shadow:0 1px 0 #000}.pfa .pft.pfw{line-height:14px}
+@keyframes pfau{to{background-position:0 var(--ah)}}
+/* アニメーションを減らす（ゲーム内の設定） */html.rm .pfa>i{animation:none}
+/* 画面を開いている間と戦闘中は、うしろのオーラを止めて休ませる */body:has(#modal:not([hidden])) #app .pfa>i,body:has(#battle:not([hidden])) #app .pfa>i{animation-play-state:paused}
+/* 上の帯：自分の名前・称号・オーラ */
+#me{display:flex;align-items:center;min-width:0;text-align:left}#me[hidden]{display:none}
+#me .pfn{flex-wrap:nowrap;gap:4px;min-width:0}#me .pfa{margin:15px 15px 9px}#me>.pfn>.pfnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;line-height:1.3}#me>.pfn>.pft+.pfnm{margin-left:4px}
+@media(hover:hover){#me:hover>.pfn>.pfnm{color:var(--gold)}}
+@media(max-width:1100px) and (min-width:901px){#top .logo{display:none}}
+@media(max-width:900px){#top{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;row-gap:4px}#me{grid-column:1/-1;grid-row:1}}
+@media(max-width:520px){#top{grid-template-columns:minmax(0,1fr) auto auto auto}#me .pfa{margin:14px 14px 7px 12px}#me.mlong .pfa{margin-right:6px}#me.mlong>.pfn>.pfnm{font-size:14px;letter-spacing:-.02em}}
+@media(max-width:375px){#cur .mut{display:none}#top .iconbtn{padding:0 6px}}
 .pf-me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .pf-top{text-align:center}.pf-top p{margin:4px 0}
-.pf-big{font-size:18px;margin:8px 0}
+.pf-big{font-size:18px;margin:8px 0}.pf-big .pfn{justify-content:center}
 .pf-tabs{margin:8px 0}
 .pf-list{display:grid;gap:8px;max-height:min(56vh,520px);overflow:auto;padding-right:2px}
 .pf-item{display:grid;grid-template-columns:minmax(110px,236px) 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid #ffffff22;background:#00000033}
@@ -2930,7 +2940,17 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .pf-info b{display:block}.pf-info p{margin:2px 0 0;font-size:13px}
 .pf-need{color:#f0b37a}
 .pf-act{display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-@media(max-width:560px){.pf-item{grid-template-columns:1fr auto}.pf-prev{grid-column:1/-1}}
+/* オーラの一覧：上に見本、下に名前と条件 */
+.pf-list.au{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-list.au .pf-group{grid-column:1/-1}
+.pf-item.au{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr;align-items:center;gap:5px 8px;padding:0 10px 10px;content-visibility:auto;contain-intrinsic-size:auto 200px}
+.pf-item.au .pf-prev{grid-column:1/-1;display:grid;place-items:center;min-height:92px;margin:0 -10px 3px;padding:2px 0;background:#0d060b;overflow:hidden;opacity:1}
+.pf-item.au .pf-info{display:contents}.pf-item.au .pf-info>b{grid-row:2;grid-column:1}.pf-item.au .pf-act{grid-row:2;grid-column:2;min-height:38px}.pf-item.au .pf-info>p{grid-column:1/-1;margin:0;align-self:start}
+.pf-need small{display:block;color:var(--mut);font-size:12px}
+@media(max-width:560px){.pf-item{grid-template-columns:1fr auto}.pf-prev{grid-column:1/-1}.pf-list.au{grid-template-columns:minmax(0,1fr)}
+ .pfa{margin:17px 6px 12px 12px}
+ /* スマホのランキング：1段目に称号、2段目に名前と記録 */
+ .rk-t thead{display:none}.rk-t,.rk-t tbody{display:block}.rk-t tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:0 6px;padding:7px 0;border-top:1px solid #ffffff1c}.rk-t td:nth-child(1){grid-row:1/3}
+ .rk-t td:nth-child(2),.rk-t .pfn{display:contents}.rk-t .pfa,.rk-t .pft{grid-row:1;grid-column:2/4;justify-self:start}.rk-t .pfa .pft,.rk-t .pfa .pfnm{grid-area:auto}.rk-t .pfnm{grid-row:2;grid-column:2}.rk-t td:nth-child(3){grid-row:2;grid-column:3;white-space:nowrap}}
 /* レイドボスの形態変化の演出 */
 .pc{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
 .pc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -3206,8 +3226,6 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .pxi.r3.twsun .mrg{box-shadow:inset 0 0 18px 4px rgba(255,150,50,.3)}.pxi.r3.twsun .emb{background:#ffb23c;box-shadow:0 0 0 1px #c03a18}.pxi.r3.twsun .rb{background:linear-gradient(#c04a1a,#6a1c0a);color:#fff0c0;box-shadow:inset 0 0 0 1px #ffc83c}
 .pxi.r3.twmoon .mrg{box-shadow:inset 0 0 18px 4px rgba(110,140,255,.32);animation-name:mrgM}.pxi.r3.twmoon .emb{background:#cfe0ff;box-shadow:0 0 0 1px #3a4cb0}.pxi.r3.twmoon .spk::before,.pxi.r3.twmoon .spk::after{background:#e8f0ff}.pxi.r3.twmoon .rb{background:linear-gradient(#34449c,#141a50);color:#eef4ff;box-shadow:inset 0 0 0 1px #b8c8f0}
 @keyframes mrgM{50%{box-shadow:inset 0 0 22px 8px rgba(140,165,255,.5)}}.pxi.r3.twmoon:not(.unk)::after{background:linear-gradient(100deg,transparent,rgba(180,200,255,.5) 45%,rgba(235,242,255,.7) 50%,transparent)}
-.pff-sunmoon{border-image:linear-gradient(90deg,#ff8a32,#ffd75a 28%,#fff8e0 50%,#c8d8ff 72%,#6a86f0) 1;background:linear-gradient(90deg,#4a1a10,#2c1230 50%,#121c50);animation:pfsm 2.8s ease-in-out infinite}
-@keyframes pfsm{0%,100%{box-shadow:-3px 0 6px #ff9a3c55,3px 0 6px #6a86f055}50%{box-shadow:-5px 0 12px #ffb23ccc,5px 0 12px #8fa8ffcc}}html.rm .pff-sunmoon{animation:none;box-shadow:-3px 0 8px #ff9a3c88,3px 0 8px #6a86f088}
 @media(max-width:760px){.tw-g{grid-template-columns:minmax(0,1fr)}.twf .twmk{width:11px;height:11px}.twt{padding:8px 10px}.twt .btn{flex:1 1 100%}.twt-n{flex-basis:100%}.tw-ps{grid-template-columns:minmax(0,1fr)}.twfg{align-items:flex-start}.tw-tre .pf-head{gap:10px;padding:10px}.tw-tre .pf-head b{font-size:20px;white-space:nowrap}}
 /* 技の分かれ道：選ぶ前の確認と、道返しの玉 */
 .brnote{margin:-4px 0 12px;font-size:14px;color:var(--mut)}.brnote .pfi,.brk1 .pfi{vertical-align:-7px;margin:0 2px}.brk1{margin:9px 0 0;text-align:center;font-size:13px;color:var(--mut)}
@@ -3296,8 +3314,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .kkteam{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.kkteam span{width:64px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}.kkteam img{max-width:64px;max-height:60px;object-fit:contain}.kkteam small{font-size:11px;color:var(--mut)}.kknote{font-size:13px;text-align:center;margin:4px 0 10px}
 /* 底の主：潜る前の説明と、戦いの札 */
 .kkpv.dp{height:168px;--bd:#d8323a}.kkpv.dp .kkbs{width:240px;height:240px;bottom:-62px;filter:drop-shadow(0 0 22px #ff3a4a)}
-.kkdeep{margin:12px 0;padding:14px 18px 15px;--bd:#c83040;--bi:radial-gradient(90% 130% at 50% 0,rgba(200,30,44,.32),transparent 70%),#1a0a0e}.kkdeep h3{margin:0 0 6px;display:flex;align-items:baseline;gap:10px;color:#ffb0a8;font-size:20px;font-weight:400}.kkdeep h3 small{text-shadow:none;font-size:13px;padding:3px 9px;background:#c83040;color:#fff;clip-path:var(--n2)}.kkdeep ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.kkdeep li{font-size:13px;line-height:1.55}.kkdeep li b{display:block;font-weight:400;color:#ffd9a0;font-size:14px}.kkdeep p{margin:0;font-size:14px}.kkdeep p b{color:#d9c2ff;letter-spacing:.1em}
+.kkdeep{margin:12px 0;padding:14px 18px 15px;--bd:#c83040;--bi:radial-gradient(90% 130% at 50% 0,rgba(200,30,44,.32),transparent 70%),#1a0a0e}.kkdeep h3{margin:0 0 6px;display:flex;align-items:baseline;gap:10px;color:#ffb0a8;font-size:20px;font-weight:400}.kkdeep h3 small{text-shadow:none;font-size:13px;padding:3px 9px;background:#c83040;color:#fff;clip-path:var(--n2)}.kkdeep ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.kkdeep li{font-size:13px;line-height:1.55}.kkdeep li b{display:block;font-weight:400;color:#ffd9a0;font-size:14px}.kkdeep p{margin:0;font-size:14px}@media(min-width:760px){.kkdeep li{display:grid;grid-template-columns:7.2em 1fr;gap:0 8px}}.kkdeep p b{color:#d9c2ff;letter-spacing:.1em}
 .bd.kbds{background:#4a4680;color:#eeeaff}.bd.kbdo{background:#ffcf5a;color:#3a1400;animation:kkb .8s steps(2) infinite}
+.bd.kbse{background:#2c1838;color:#e8d8ff;gap:3px;padding:0 6px 0 4px}.bd.kbse i{width:6px;height:12px;background:#5c4a6c}.bd.kbse i:first-of-type{margin-left:2px}.bd.kbse i.on{background:linear-gradient(#fff2b0 0 3px,#ffcf5a 3px 9px,#c8841e 9px)}.ulm .dn2{margin-left:8px}
+.hpt.kksl::after{background:linear-gradient(90deg,transparent calc(25% - 2px),var(--k) calc(25% - 2px) calc(25% + 2px),transparent calc(25% + 2px) calc(50% - 2px),var(--k) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px) calc(75% - 2px),var(--k) calc(75% - 2px) calc(75% + 2px),transparent calc(75% + 2px))}
 .uc.kkcl .us img{filter:brightness(.62) saturate(.55)}.uc.kkop .us img{filter:brightness(1.25) drop-shadow(0 0 14px #ffcf5a)}
 .kdr.deep .ar{filter:drop-shadow(0 0 26px #ff3a4a)}.kdr.deep .lb{--bd:#d8323a}.kdr.deep .ds{color:#ffb0a8}
 /* 潜行の画面（出ているあいだ、レイド出現のお知らせは隠す） */
@@ -4233,7 +4253,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612231948'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612241354'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -5366,6 +5386,9 @@ function crTransition(n){const b=BT.e.team[0],old=delayOf(b);BT.crPhase=n;BT.crC
 //   雷霆：ボスの行動のあと味方前衛1体に落雷（最大HP15%（22%）・麻痺30%）。土属性の味方には落ちない
 // 荒魂：ボスが行動するたびに1たまり、3（第2形態は2）で「溜め」に入る。次のボスの行動で大技（八雲の大嵐／草薙・八岐断ち）。
 //   溜めの間にボス最大HPの6%（7%）の直接ダメージを与えると「ブレイク」：大技を止め、ボスの次の行動が遅れ、ボス2行動のあいだ被ダメージ+40%・素早さ0.7倍。
+const noRev=()=>(boneRaid()&&BT.raidPhase===2)||ark()&&ap()===3||!!BT?.cfg?.deep; // 味方の蘇生が封じられている戦い（レイドの最終形態・底の主）
+const noRevS=s=>noRev()&&s.fx.some(x=>x.k==='revive'||x.k==='reviveAll'); // 技のボタンに「蘇生は効かない」と出すか
+const noRevT=()=>BT.cfg.deep?'器に呑まれた仲間は、この戦いでは呼び戻せない！':'死の欲動により蘇生は封じられている！';
 const susa=()=>BT?.cfg?.kind==='raid'&&BT.cfg.enemies[0].id==='raid_susa1';
 const boneRaid=()=>BT?.cfg?.kind==='raid'&&BT.cfg.enemies[0].id==='raid_bone';
 const SU_W=[{k:'gale',n:'暴風',c:'#9fe8c8'},{k:'rain',n:'豪雨',c:'#7ab8ff'},{k:'thunder',n:'雷霆',c:'#ffe14d'}];
@@ -5473,13 +5496,13 @@ async function hurt(u,dmg,dot,info){
   if(u.isE&&BT?.cfg?.rules?.includes('sanctumGuard')&&d>0)d=Math.max(1,Math.round(d*.7));
   if(!dot&&u.shield>0){const a=Math.min(u.shield,d);u.shield-=a;d-=a;if(a)num(u,'盾-'+a,'sh')}
   if(!dot&&u.ps.has('p_sturdy')&&u.hp===u.mhp&&d>=u.hp&&u.mhp>1){d=u.hp-1;u._sturdy=true}
-  const qolHP=u.hp;u.hp=Math.max(ark()&&u.isE&&(ap()===1||ap()===2&&!ar().br)?1:0,u.hp-d);
+  const qolHP=u.hp;u.hp=Math.max(ark()&&u.isE&&(ap()===1||ap()===2&&!ar().br)?1:u.kkB?kkFloor(u):0,u.hp-d);if(u.kkB&&u.hp>0&&u.hp<=kkFloor(u))await kkCrack(u); // 底の主：封が割れる
   if(susa()&&u.isE&&!dot&&BT.su?.ch&&u===BT.e.team[0]){BT.su.ch.dealt+=Math.max(0,qolHP-u.hp);if(BT.su.ch.dealt>=BT.su.ch.need&&u.hp>0)await susaBreak(u);}
   if(susa()&&u.isE&&BT.su&&!BT.su.enr&&u===BT.e.team[0]&&u.hp>0&&u.hp<=u.mhp/2)await susaEnrage(u);
   if(BT.qol){const loss=Math.max(0,qolHP-u.hp);if(!u.isE)BT.qol.rows[u.ti].taken+=loss;else if(BT.actor&&!BT.actor.isE&&!dot){const row=BT.qol.rows[BT.actor.ti];row.damage+=loss;if(d>row.hit)row.hit=d;if(d>(BT.qol.hit?.d||0))BT.qol.hit={d,id:BT.actor.id}}BT.qol.total=(BT.qol.total||0)+(u.isE?loss:0);} // hit＝1回の攻撃で与えた最大ダメージ（表示される数値）
   if(d>0){num(u,fmt(d),info?.ult?'ultd'+(info.crit?' crit':''):info?.crit?'crit':info?.tm>1?'se':'',info?.ult?1600:1000);anim(u,'hit')}
   if(!dot&&d>0)ugAdd(u,ULT_GAIN.hurt*d/u.mhp);
-  if(u.hp<=0&&u.ps.has('p_revive')&&!u._rv&&!(((boneRaid()&&BT.raidPhase===2)||ark()&&ap()===3)&&!u.isE)){u._rv=1;u.hp=Math.max(1,Math.round(u.mhp*.3));upd();anim(u,'heal');await say(`${nm(u)}の${pn(u,'p_revive')}！ 倒れずに立ち上がった（HP30%）`)}
+  if(u.hp<=0&&u.ps.has('p_revive')&&!u._rv&&!(noRev()&&!u.isE)){u._rv=1;u.hp=Math.max(1,Math.round(u.mhp*.3));upd();anim(u,'heal');await say(`${nm(u)}の${pn(u,'p_revive')}！ 倒れずに立ち上がった（HP30%）`)}
   if(chrono()&&u.isE&&!BT.crRewind&&u.hp<=u.mhp*.3){BT.crRewind=true;u.hp=Math.round(u.mhp*.6);u.status=null;crTransition(0);await say('永劫回帰！ HP60%へ巻き戻し、攻撃力20%上昇！');}
   if(chrono()&&!u.isE&&!dot&&d>0&&BT.actor?.isE){u.crMark=(u.crMark||0)+1;if(u.crMark>=5){u.crMark=0;if(BT.qol)BT.qol.markBursts=(BT.qol.markBursts||0)+1;await say(`${nm(u)}の終刻の刻印が炸裂！`);await hurt(u,Math.round(u.mhp*.3),true);}}
   if(u.hp<=0)u.fainted=true;
@@ -5622,7 +5645,7 @@ async function act0(u,a){
     else if(x.k==='heal'){for(const t of T){if(t.hp>=t.mhp&&!u.ps.has('p_san_water'))await say(`${nm(t)}のHPは満タンだ`);else await heal(t,t.mhp*x.p/100*hb,'HPを回復した')}}
     else if(x.k==='shield'){for(const t of T){t.shield+=Math.round(t.mhp*x.p/100*hb);upd();anim(t,'heal');fxShield(t);await say(`${nm(t)}はシールドに守られた！`)}}
     else if(x.k==='taunt'){u.taunt=BT.clock+x.t*ROUND;upd();anim(u,'chg');fxTaunt(u);await say(`${nm(u)}は敵を挑発した！（${x.t}ラウンド、敵の単体攻撃を引きつける）`)}
-    else if(x.k==='revive'){if(((boneRaid()&&BT.raidPhase===2)||ark()&&ap()===3)&&side.isP){await say('死の欲動により蘇生は封じられている！');continue}
+    else if(x.k==='revive'){if(noRev()&&side.isP){await say(noRevT());continue}
       const L=side.team.filter(t=>t.fainted).sort((a,b)=>(side.front.includes(b.ti)?1:0)-(side.front.includes(a.ti)?1:0));
       if(!L.length){await say('しかし倒れた仲間はいない');continue}
       const t=L[0];t.fainted=false;t.hp=Math.max(1,Math.min(t.mhp,Math.round(t.mhp*x.p/100*hb)));t.status=null;t.stg={atk:0,def:0,spd:0};t.shield=0;t.charging=null;t.suR=0;t.tBuf=null;t.taunt=0;t.elx=null;
@@ -5649,7 +5672,7 @@ async function act0(u,a){
     else if(x.k==='stF'){for(const t of aliveFront(o))await applyStatus(u,t,x.s,x.ch??100)}
     else if(x.k==='dlyF'){for(const t of aliveFront(o))if(!t.kkB){t.next+=delayOf(t)*x.p/100;fxSpeed(t,false)}upd();await say(`${side.isP?'敵':'味方'}全員の番が遅れた！`)}
     else if(x.k==='elcF'){for(const t of aliveFront(o)){t.elx={el:x.el,exp:BT.clock+x.t*ROUND};fxElc(t,x.el)}upd();await say(`${side.isP?'敵':'味方'}全員が${x.t}ラウンドの間「${EL[x.el].n}」属性に変えられた！`)}
-    else if(x.k==='reviveAll'){if(((boneRaid()&&BT.raidPhase===2)||ark()&&ap()===3)&&side.isP){await say('死の欲動により蘇生は封じられている！');continue}
+    else if(x.k==='reviveAll'){if(noRev()&&side.isP){await say(noRevT());continue}
       const L=side.team.filter(t=>t.fainted);if(!L.length){if(!sk.pow)await say('倒れた仲間はいない');continue}
       for(const t of L){t.fainted=false;t.hp=Math.max(1,Math.min(t.mhp,Math.round(t.mhp*x.p/100*hb)));t.status=null;t.stg={atk:0,def:0,spd:0};t.shield=0;t.charging=null;t.suR=0;t.tBuf=null;t.taunt=0;t.elx=null;
         const sl=side.front.indexOf(t.ti);if(sl>=0){t.next=BT.clock+delayOf(t)*.6;drawSlot(side,sl);fxRevive(t)}}
@@ -5835,7 +5858,7 @@ function scoreSkill(u,s){
     else if(x.k==='enemyWind')sc+=fxOn(o,'enemyWind')?0:foes.length*22;
     else if(x.k==='focus'){if(s.tg==='ally'){const L=(others.length?others:allies).filter(a=>!a.focus).sort((a,b)=>b.st.atk-a.st.atk);if(L.length){tg=slotOf(L[0]);sc+=26}else sc-=20}else sc+=u.focus?-30:22}
     else if(x.k==='taunt'){const weak=others.some(a=>a.hp/a.mhp<.6||a.st.def<u.st.def);sc+=u.taunt>BT.clock?-30:(others.length?(weak?40:28):-20)}
-    else if(x.k==='revive')sc+=side.team.some(t=>t.fainted)?80:-60;
+    else if(x.k==='revive')sc+=side.team.some(t=>t.fainted)&&(u.isE||!noRev())?80:-60;
     else if(x.k==='adv'){if(s.tg==='ally'){const L=others.slice().sort((a,b)=>b.st.atk-a.st.atk);if(L.length){tg=slotOf(L[0]);sc+=30}else sc-=30}else sc+=others.length*12}
     else if(x.k==='dly'){if(!s.pow)sc+=foes.length*10;else sc+=6}
     else if(x.k==='elc'){ // 変えた属性に味方の技が抜群になるなら高評価
@@ -5843,7 +5866,7 @@ function scoreSkill(u,s){
       const L=(s.tg==='foes'?foes:fc).filter(f=>!(f.elx&&f.elx.exp>BT.clock));
       if(s.tg==='foes')sc+=L.filter(good).length*14;else if(L.length){const f=L.find(good)||L[0];if(!s.pow)tg=slotOf(f);sc+=good(f)?34:(x.el==='none'?18:8)}else sc-=15}
     else if(x.k==='drain'&&hr<.6)sc+=12;
-    else if(x.k==='reviveAll')sc+=side.team.some(t=>t.fainted)?90:-30;
+    else if(x.k==='reviveAll')sc+=side.team.some(t=>t.fainted)&&(u.isE||!noRev())?90:-30;
     else if(x.k==='healA'||x.k==='healS'){const L=x.k==='healS'?[u]:allies,m=Math.min(...L.map(a=>a.hp/a.mhp));sc+=m<.5?40:m<.8?15:-5}
     else if(x.k==='shieldA'||x.k==='shieldS')sc+=18;
     else if(x.k==='stgA')sc+=allies.length*8;
@@ -6023,7 +6046,7 @@ function unitTile(id,act='unit',drag=false){
 const ownedSorted=()=>Object.keys(S.units).sort((a,b)=>DEFS[b].rar-DEFS[a].rar||S.units[b].lv-S.units[a].lv||a.localeCompare(b));
 
 function renderCur(){
-  $('#cur').innerHTML=`${DEV?'<span class="devb">'+(DEV_MAX?'最大育成済み開発者モード':'開発者モード')+'</span>':''}<span title="コイン（召喚・レベル上げ・強化に使う）"><i class="dot g"></i>${fmt(S.coins-czHold())}<span class="mut">コイン</span></span>`;
+  $('#cur').innerHTML=`${DEV?'<span class="devb">'+(DEV_MAX?'最大育成済み開発者モード':'開発者モード')+'</span>':''}<span title="コイン（召喚・レベル上げ・強化に使う）"><i class="dot g"></i>${fmt(S.coins-czHold())}<span class="mut">コイン</span></span>`;renderMe();
 }
 function render(keep){
   const top=V.scrollTop;renderCur();
@@ -6484,7 +6507,8 @@ function updCard(side,i){
   // HPバー：減った分は白い残像が遅れて縮む。回復は残像なし。シールドは下に水色の線
   const hb=el.querySelector('.hpt'),hc=hb.querySelector('.hc'),hg=hb.querySelector('.hg'),prev=+(hb.dataset.p??1),w=(p*100).toFixed(1)+'%';
   if(p>=prev){hg.style.transition='none';hg.style.width=w;void hg.offsetWidth;hg.style.transition=''}else hg.style.width=w;
-  hc.style.width=w;hb.dataset.p=p;hb.dataset.c=p>.5?'g':p>.25?'y':'r';const sp=Math.min(1,u.shield/u.mhp),hs=hb.querySelector('.hs');hs.style.width=(sp*100).toFixed(1)+'%';hs.style.left=(Math.min(p,1-sp)*100).toFixed(1)+'%';hb.classList.toggle('shd',sp>0);
+  hc.style.width=w;hb.dataset.p=p;hb.dataset.c=p>.5?'g':p>.25?'y':'r';const sp=Math.min(1,u.shield/u.mhp),hs=hb.querySelector('.hs');hs.style.width=(sp*100).toFixed(1)+'%';hs.style.left=(Math.min(p,1-sp)*100).toFixed(1)+'%';hb.classList.toggle('shd',sp>0);hb.classList.toggle('kksl',!!u.kkB); // kksl：底の主の4つの封の目盛り
+ 
   el.querySelector('.uhp').innerHTML=(side.isP?`${fmt(u.hp)}/${fmt(u.mhp)}`:`HP ${Math.ceil(p*100)}%`)+(u.shield>0&&!u.fainted?`<b class="uhs" title="シールド：ダメージを${fmt(u.shield)}まで肩代わりする"><i class="si shield"></i>${side.isP?fmt(u.shield):'+'+Math.max(1,Math.round(u.shield/u.mhp*100))+'%'}</b>`:'');
   const ug=el.querySelector('.ugb');if(ug){ug.hidden=!u.ult||u.fainted;if(u.ult){ug.querySelector('i').style.width=u.ug+'%';ug.classList.toggle('full',u.ug>=100);ug.title=`必殺技「${u.ult.name}」：ゲージ ${Math.floor(u.ug)}%`}}
   const c=u.fainted?'':badges(u);
@@ -6562,11 +6586,11 @@ function upd(){if(raidBench)return;
   fitRows();
 }
 function ultBtn(u){const s=u.ult,ok=u.ug>=100,ds=esc(skDesc(s));
-  return `<div class="ult-hover" tabindex="0" data-d="${ds}" title="${ds}"><button class="ulb ${arkSkillHint(u,s)?'ark-effective':''} ${ok?'rdy':''}" data-a="bult" data-d="${ds}" title="${ds}" style="--c:${EL[s.el].c}" ${ok?'':'disabled'}><span class="ulk">必殺技</span><span class="uln"><i class="ei ${s.el}"></i>${s.name}</span><span class="ulm">${ok?'発動できる！':`ゲージ ${Math.floor(u.ug)}%`}</span><span class="ulg"><i style="width:${u.ug}%"></i></span>${arkSkillHint(u,s)?'<small class="ark-skill-label">結界破壊に有効</small>':''}</button></div>`}
+  return `<div class="ult-hover" tabindex="0" data-d="${ds}" title="${ds}"><button class="ulb ${arkSkillHint(u,s)?'ark-effective':''} ${ok?'rdy':''}" data-a="bult" data-d="${ds}" title="${ds}" style="--c:${EL[s.el].c}" ${ok?'':'disabled'}><span class="ulk">必殺技</span><span class="uln"><i class="ei ${s.el}"></i>${s.name}</span><span class="ulm">${ok?'発動できる！':`ゲージ ${Math.floor(u.ug)}%`}${noRevS(s)?'<em class="dn2">蘇生は効かない</em>':''}</span><span class="ulg"><i style="width:${u.ug}%"></i></span>${arkSkillHint(u,s)?'<small class="ark-skill-label">結界破壊に有効</small>':''}</button></div>`}
 function skBtn(u,s,i,foes){
   if(u.id==='raid_unit_ark'&&s.pow)s={...s,el:u.arEl||'fire'};
   const cd=u.cd[i],ds=esc(skDesc(s)),tms=s.pow?foes.map(f=>tmul(s.el,f.el)):[],se=tms.some(t=>t>1),nv=tms.length&&tms.every(t=>t<1);
-  return `<button class="skb ${arkSkillHint(u,s)?'ark-effective':''}" data-a="bsk" data-i="${i}" data-d="${ds}" title="${ds}" style="--c:${EL[s.el].c}" ${cd>0?'disabled':''}><span class="skn"><i class="ei ${s.el}"></i>${s.name}</span><span class="skm">${TGN[s.tg]}・${s.pow?'威力'+s.pow+(s.hits>1?'×'+s.hits:''):'補助'}・${cd>0?`あと${cd}回`:'CT'+s.cd}${se?' <em class="up">抜群あり</em>':nv?' <em class="dn2">半減</em>':''}${arkSkillHint(u,s)?' <em class="ark-skill-label">結界破壊に有効</em>':''}</span></button>`;
+  return `<button class="skb ${arkSkillHint(u,s)?'ark-effective':''}" data-a="bsk" data-i="${i}" data-d="${ds}" title="${ds}" style="--c:${EL[s.el].c}" ${cd>0?'disabled':''}><span class="skn"><i class="ei ${s.el}"></i>${s.name}</span><span class="skm">${TGN[s.tg]}・${s.pow?'威力'+s.pow+(s.hits>1?'×'+s.hits:''):'補助'}・${cd>0?`あと${cd}回`:'CT'+s.cd}${noRevS(s)?' <em class="dn2">蘇生は効かない</em>':''}${se?' <em class="up">抜群あり</em>':nv?' <em class="dn2">半減</em>':''}${arkSkillHint(u,s)?' <em class="ark-skill-label">結界破壊に有効</em>':''}</span></button>`;
 }
 function renderCmd(mode,opt={}){if(raidBench)return;
   const C=$('#bCmd');if(!C||!BT)return;BT.tmode=null;
@@ -11489,13 +11513,13 @@ function onlineScores(){const out={power:Object.keys(S.units).filter(id=>DEFS[id
 async function onlineSync(){if(!cloudReady||cloudConflict||cloudSigningOut||DEV||raidBench||!onlineName()||onlineBusy)return;onlineBusy=true;try{const scores=onlineScores(),name=onlineName();await onlineConnect();const {error}=await onlineClient.rpc('submit_rankings',{p_name:name,p_scores:scores,p_version:GAME_VER});if(error)throw error;onlineStatus='同期済み';profPush();}catch(e){onlineStatus='未同期：'+(e.message||e);}finally{onlineBusy=false;}}
 function onlineSchedule(){if(!cloudReady||cloudConflict||cloudSigningOut||DEV||raidBench||!onlineName())return;clearTimeout(onlineTimer);onlineTimer=setTimeout(onlineSync,1800)}
 function onlineValue(v){const m=onlineMetric;if(m==='casino_net')return (Number(v)>0?'+':'')+fmt(Number(v))+' G';if(m==='casino_max')return fmt(Number(v))+' G';return m.endsWith('_time')?raidTime(v):['codex','gear_codex','san_clear'].includes(m)?(v/100).toFixed(2)+'%':fmt(v)+(m==='tower'?'階':'')}
-const rankTable=()=>`<p>自分の順位：${onlineRank?onlineRank.rank+'位 / '+onlineValue(onlineRank.score):'未登録'}</p><table style="width:100%;text-align:left"><thead><tr><th>順位</th><th>名前</th><th>記録</th></tr></thead><tbody>${onlineRows.map(r=>`<tr><td>${r.rank}</td><td>${(o=>profName(r.name,o.title,o.frame))(profOf(r))}</td><td>${onlineValue(r.score)}</td></tr>`).join('')}</tbody></table>${profServer===false?'<p class="mut" style="font-size:13px">ほかのプレイヤーの称号・枠は、サーバーの準備ができると表示されます。</p>':''}`;
+const rankTable=()=>`<p>自分の順位：${onlineRank?onlineRank.rank+'位 / '+onlineValue(onlineRank.score):'未登録'}</p><table class="rk-t" style="width:100%;text-align:left"><thead><tr><th>順位</th><th>名前</th><th>記録</th></tr></thead><tbody>${onlineRows.map(r=>`<tr><td>${r.rank}</td><td>${(o=>profName(r.name,o.title,o.frame))(profOf(r))}</td><td>${onlineValue(r.score)}</td></tr>`).join('')}</tbody></table>${profServer===false?'<p class="mut" style="font-size:13px">ほかのプレイヤーの称号・オーラは、サーバーの準備ができると表示されます。</p>':''}`;
 const rankGenCard=()=>`<div class="card"><select id="online-metric">${Object.entries(RANK_GEN).map(([k,n])=>`<option value="${k}" ${k===onlineMetric?'selected':''}>${n}</option>`).join('')}</select><button class="btn" data-a="onlineRefresh">同期・更新</button>
  <p class="mut" style="font-size:13px">総戦力：全所持ユニットの戦力合計／図鑑進捗：通常54体＋神域54体の収集率（★6除外）／装備収集率：装備図鑑の収集率／塔：クリア済み最高階／神域試練クリア率：60試練のうちクリアした割合／カジノ総収支：累計払い戻し－累計賭け金／カジノ最高払戻額：1回でいちばん多く払い戻された額</p>${rankTable()}</div>`;
 const rankRaidCard=()=>{const r=RANK_RAID.find(x=>x.k===onlineRaid)||RANK_RAID[0];return `<div class="card"><div class="rk-boss">${RANK_RAID.map(x=>`<button class="btn sm ${x.k===r.k?'pri':''}" data-a="rkRaid" data-k="${x.k}">${x.n}</button>`).join('')}</div>
  <div class="rk-kind"><button class="btn sm ${onlineRaidKind==='time'?'pri':''}" data-a="rkRaidKind" data-k="time">最速討伐</button><button class="btn sm ${onlineRaidKind==='damage'?'pri':''}" data-a="rkRaidKind" data-k="damage">最大ダメージ</button><button class="btn sm" data-a="onlineRefresh">同期・更新</button></div>
  <h3 style="margin:8px 0 2px">${r.n}${r.b!==r.n?`（${r.b}）`:''}・${onlineRaidKind==='time'?'最速討伐':'最大ダメージ'}</h3><p class="mut" style="font-size:13px">${onlineRaidKind==='time'?'討伐にかかった時間の短さ（演出の時間はのぞく）':'ユニットが1回の攻撃でボスに与えた最大ダメージ'}</p>${rankTable()}</div>`};
-VIEWS.online=()=>`<div class="wrap"><h2>ONLINE RANKING</h2><div class="card"><div class="pf-me"><span>プレイヤー名：</span>${onlineName()?profMine(onlineName()):'未登録'}<button class="btn sm" data-a="profile">称号・枠</button></div><input id="online-name" maxlength="16" value="${esc(onlineName())}" placeholder="2～16文字"><button class="btn" data-a="onlineRegister">登録・名前変更</button><p class="mut">${esc(onlineStatus||'オンライン登録後に同期できます')}</p></div>
+VIEWS.online=()=>`<div class="wrap"><h2>ONLINE RANKING</h2><div class="card"><div class="pf-me"><span>プレイヤー名：</span>${onlineName()?profMine(onlineName()):'未登録'}<button class="btn sm" data-a="profile">称号・オーラ</button></div><input id="online-name" maxlength="16" value="${esc(onlineName())}" placeholder="2～16文字"><button class="btn" data-a="onlineRegister">登録・名前変更</button><p class="mut">${esc(onlineStatus||'オンライン登録後に同期できます')}</p></div>
  <div class="rk-tabs" role="tablist"><button class="rk-tab ${onlineGroup==='gen'?'on':''}" role="tab" aria-selected="${onlineGroup==='gen'}" data-a="rkGroup" data-g="gen">総合ランキング</button><button class="rk-tab ${onlineGroup==='raid'?'on':''}" role="tab" aria-selected="${onlineGroup==='raid'}" data-a="rkGroup" data-g="raid">レイドボスランキング</button></div>
  ${onlineGroup==='raid'?rankRaidCard():rankGenCard()}</div>`;
 const rankRaidMetric=()=>(RANK_RAID.find(x=>x.k===onlineRaid)||RANK_RAID[0]).m+'_'+onlineRaidKind;
@@ -11504,7 +11528,7 @@ A.rkRaid=d=>{onlineRaid=d.k;onlineMetric=rankRaidMetric();onlineRows=[];onlineRa
 A.rkRaidKind=d=>{onlineRaidKind=d.k;onlineMetric=rankRaidMetric();onlineRows=[];onlineRank=null;render(true);onlineRefresh()};
 let onlineGenLast='power';
 async function onlineRefresh(){const seq=++onlineSeq;onlineRows=[];onlineRank=null;try{if(DEV)throw Error('開発者モードでは利用できません');if(!onlineName())throw Error('プレイヤー名を登録してください');await onlineSync();const id=await onlineConnect();const {data,error}=await onlineClient.rpc('read_rankings',{p_metric:onlineMetric});if(error)throw error;if(seq!==onlineSeq)return;onlineRows=data.filter(r=>r.rank<=100);onlineRank=data.find(r=>r.player_id===id)||null;await profFetch(onlineRows.map(r=>r.player_id));}catch(e){onlineStatus=e.message||String(e)}if(seq===onlineSeq&&TAB==='online')render(true);}
-A.onlineRefresh=onlineRefresh;A.onlineRegister=async()=>{if(DEV)return toast('開発者モードでは登録できません');const n=document.getElementById('online-name')?.value.trim();if(!n||n.length<2||n.length>16)return toast('2～16文字で入力してください');cloudNameChange(n);await cloudFlush();await onlineRefresh()};
+A.onlineRefresh=onlineRefresh;A.onlineRegister=async()=>{if(DEV)return toast('開発者モードでは登録できません');const n=document.getElementById('online-name')?.value.trim();if(!n||n.length<2||n.length>16)return toast('2～16文字で入力してください');cloudNameChange(n);renderCur();await cloudFlush();await onlineRefresh()};
 document.addEventListener('change',e=>{if(e.target.id==='online-metric'){onlineMetric=onlineGenLast=e.target.value;onlineRefresh()}});window.addEventListener('online',onlineSchedule);setInterval(onlineSchedule,60000);
 
 function sanState(){return S.san??={gems:0,pity:0,total:0};}
@@ -11741,7 +11765,7 @@ A.sanclaim=d=>{const i=+d.n;if(!Number.isInteger(i)||i<0||i>6)return;if(i===6){i
 
 //@@file js/77_twin_gear.js
 // ============================== 二手の塔の限定報酬 ==============================
-// 二手の塔でしか手に入らないもの：限定装備6種（陽の三宝・陰の三宝）、双星のかけら、称号4つ、枠1つ（称号と枠は 85_profile.js）。
+// 二手の塔でしか手に入らないもの：限定装備6種（陽の三宝・陰の三宝）、双星のかけら、称号4つ、オーラ1つ（称号とオーラは 85_profile.js）。
 // 技の分かれ道で使う2つのアイテム（神樹の若枝・道返しの玉）も、ここで手に入る（この2つは討伐の証でも交換できる。86_raid_proof.js）。
 // 装備は決まった階の初クリアで1つずつ。1つしか手に入らないので売れない。「双星のかけら」で効果Lv1〜5に上げると、固有効果とミシックの追加効果が強くなる。
 // 記録：S.twin.lv={装備id:効果Lv}  S.twin.sp=かけらを受け取り済みの★の数  S.twin.rd=玉を受け取り済みの階の数  S.twin.tg=初クリアの分として受け取り済みの若枝の数
@@ -11904,15 +11928,31 @@ async function kkHit(u,sk,T,C,x){await kkOn('hit',u,T,C,x);if([...T].some(t=>t.f
 // ---------------- 底の主 ----------------
 // いちばん底にいる、超高難度のボス。ふだんは器を閉じていて、ほとんどダメージが通らない。3回目の行動ごとに器を開いて前衛の全員に大技を放ち、
 // 次に動くまでは守りががら空きになる。大技は最大HPの割合ダメージで、開くたびに重くなる＝倒しきるまでの時間に限りがある。
+// HPは4つの封に分かれていて、封が割れるとそこで止まり、器もすぐに閉じる＝必殺技をためて一気に倒すことはできない（2026-12-24、ユーザーの「もっと難しくして良い」で追加。
+// 初日の夜に、2〜3回の開きへ必殺技を集めて倒されたため）。この戦いで倒れた仲間は、蘇生できない（noRev、20_art_battle_ai.js）
 // 倒れると、残りの敵も消えて戦いが終わる。負けても、削ったHPは残らない（ユーザーの指示、2026-12-23）
 // 強さは装備によらずそろえる：能力値は決め打ち（KK_DEEP）で、技も全属性で同じ。属性だけが器ごとに変わる
-const KL={shut:.2,open:2,every:3,hit:.4,up:.2,dot:.003}; // 閉じている間・開いている間の被ダメージ、開く周期、器あふれのダメージ（最大HP比。最初と、開くたびの伸び）、継続ダメージの上限
-const KK_DEEP=[,,{hp:1500000,atk:4200,def:4000,spd:150,mul:2},{hp:2000000,atk:5000,def:5000,spd:150,mul:2.6}]; // 模擬戦で決めた値（tools/test/kikai/boss.py）。mul＝取り巻き2体の倍率
+const KL={shut:.2,open:2,el:[1.25,.8],every:3,hit:.4,up:.2,dot:.003,seal:4}; // 閉じている間・開いている間の被ダメージ、属性の有利・不利の倍率（ふつうは2倍と半分。どの装備の主も同じくらい手ごわくなるように、弱めている）、開く周期、器あふれのダメージ（最大HP比。最初と、開くたびの伸び）、継続ダメージの上限、封の数
+const KK_DEEP=[,,{hp:4200000,atk:4200,def:4000,spd:150,mul:2},{hp:4800000,atk:5000,def:5000,spd:150,mul:2.6}]; // 模擬戦で決めた値（tools/test/kikai/boss.py・boss_search.py）。mul＝取り巻き2体の倍率
 sk('kk_hit','銘の一撃','none',110,0);sk('kk_wave','器鳴り','none',65,3,{tg:'foes'}); // 属性は、器の属性に合わせる（kkBossDef）
-MYTH_RULES.kkLid={n:'閉ざされた器',d:`底の主は器を閉じていて、受けるダメージが${Math.round((1-KL.shut)*100)}%減る。${KL.every}回目の行動ごとに器を開き、次に動くまでは、受けるダメージが${KL.open}倍になる`};
-MYTH_RULES.kkDeep={n:'器あふれ',d:`器が開くと、前衛の全員が最大HPの${KL.hit*100}%のダメージを受ける。開くたびに${KL.up*100}%ずつ重くなる。即死と、行動を遅らせる効果は効かない。毒や反射のダメージは、1回につき最大HPの${KL.dot*100}%まで`};
-const KK_LID={cut:d=>d.kkO?KL.open:KL.shut};
+MYTH_RULES.kkLid={n:'閉ざされた器',d:`器を閉じている間は、受けるダメージが${Math.round((1-KL.shut)*100)}%減る。${KL.every}回目の行動ごとに開き、次に動くまでは${KL.open}倍になる`};
+MYTH_RULES.kkSeal={n:'四つの封',d:`HPは${KL.seal}つの封に分かれている。封が割れるとHPはそこで止まり、開いていた器もすぐに閉じる`};
+MYTH_RULES.kkDeep={n:'器あふれ',d:`器が開くたび、前衛の全員に最大HPの${KL.hit*100}%のダメージ。1回ごとに${KL.up*100}%ずつ重くなり、倒れた仲間は蘇生できない`};
+MYTH_RULES.kkBody={n:'底知れぬ体',d:`属性の相性が小さい（有利${KL.el[0]}倍、不利${KL.el[1]}倍）。即死と行動遅れは効かず、毒や反射は1回に最大HPの${KL.dot*100}%まで`};
+const KK_RULES=['kkLid','kkSeal','kkDeep','kkBody'];
+const kkElm=(a,d,s)=>{const m=s.noEl?1:tmul(s.el,elOf(d));return m>1?KL.el[0]/m:m<1&&!a.ps.has('p_yinyang')?KL.el[1]/m:1}; // 属性の相性を弱める掛け率（陰陽一刀は、もともと半減を受けない）
+const KK_LID={cut:(d,a,s)=>(d.kkO?KL.open:KL.shut)*kkElm(a,d,s)};
 const kkBurst=n=>KL.hit+KL.up*(n-1); // n回目に開いたときのダメージ（最大HP比）
+const kkLeft=u=>KL.seal-(u.kkS||0); // 残っている封の数
+const kkFloor=u=>Math.round(u.mhp*(kkLeft(u)-1)/KL.seal); // いまの封が割れるHP（hurt から呼ぶ。1回の攻撃では、ここより下へ削れない）
+async function kkCrack(u){ // 封が1つ割れた：器が開いていれば、すぐに閉じる
+  const o=u.kkO;u.kkS=(u.kkS||0)+1;u.kkO=false;fxCrack(u);num(u,'封 割れ','crit',1400);anim(u,'hit');fxShake(1);vib([40,30,90]);upd();
+  const n=kkLeft(u);await say(`${nm(u)}の封が割れた！ ${n>1?`残りは${n}つ`:'最後の1つだ！'}${o?'。器が閉じて、守りが戻った':''}`);
+}
+function fxCrack(u){ // 封が割れる：金と紫の破片が飛び散る
+  const p=fxPos(u);if(!p)return;fxAdd({k:'ring',x:p.x,y:p.y,r:p.r*.4,vr:p.r*4,l:.5,c:['#ffffff','#ffe49a','#c86aff']});
+  for(let q=0;q<34;q++){const a=rr(0,6.28),s=rr(40,130);fxAdd({x:p.x+Math.cos(a)*p.r*.5,y:p.y+Math.sin(a)*p.r*.5,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,g:170,s:q%3?2:3,l:rr(.45,.9),c:q%2?['#ffffff','#ffe49a','#c8841e']:['#ffffff','#d8b8ff','#7a3ac8']})}
+}
 async function kkLidTurn(u){ // 底の主の番の始め（turnStart の最後から呼ぶ）。true なら、その番の行動はここで終わり
   u.kkT=(u.kkT||0)+1;
   if(u.kkO){u.kkO=false;fxShield(u);upd();await say(`${nm(u)}は器を閉じた。ダメージがほとんど通らなくなった`)}
@@ -11926,7 +11966,7 @@ async function kkLidTurn(u){ // 底の主の番の始め（turnStart の最後�
 function kkDeepEnd(){ // 底の主が倒れたら、残りの敵も消える（checkEnd から呼ぶ）
   const b=BT.e.team[1];if(!b.fainted||BT.kkd)return;BT.kkd=1;for(const u of BT.e.team){u.hp=0;u.fainted=true}upd();
 }
-const kkBadge=u=>{const n=KL.every-(u.kkT||0)%KL.every;return (u.kkO?`<span class="bd kbdo" title="器が開いている：受けるダメージ${KL.open}倍。次に動くと閉じる">開・好機</span>`:`<span class="bd kbds" title="器を閉じている：受けるダメージ−${Math.round((1-KL.shut)*100)}%。あと${n}回目の行動で開く">閉・あと${n}</span>`)+`<span class="bd warn" title="器あふれ：次に開くとき、前衛の全員が受けるダメージ">次 ${Math.round(kkBurst((u.kkN||0)+1)*100)}%</span>`};
+const kkBadge=u=>{const n=KL.every-(u.kkT||0)%KL.every,l=kkLeft(u);return `<span class="bd kbse" title="残っている封：${l}つ。封が割れると、開いていた器も閉じる">封${Array.from({length:KL.seal},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>`+(u.kkO?`<span class="bd kbdo" title="器が開いている：受けるダメージ${KL.open}倍。次に動くと閉じる">開・好機</span>`:`<span class="bd kbds" title="器を閉じている：受けるダメージ−${Math.round((1-KL.shut)*100)}%。あと${n}回目の行動で開く">閉・あと${n}</span>`)+`<span class="bd warn" title="器あふれ：次に開くとき、前衛の全員が受けるダメージ">次 ${Math.round(kkBurst((u.kkN||0)+1)*100)}%</span>`};
 
 // ---------------- 潜る ----------------
 // 道中の敵の強さ。Lvと倍率は、層ごとに模擬戦で決めた値（tools/test/kikai/sim.py）
@@ -11973,7 +12013,7 @@ function kkBossDef(it,deep){
 }
 function kkCfg(x){
   const r=kkRun(),it=kkItem(),f=kkF(r),boss=x.t==='boss',deep=boss&&kkBottom(it,f);kkBossDef(it,deep);
-  return {kind:'kk',key:`K${it.rar}-${r.l+1}`,floor:f,title:`${kkShort(it)}の器界 ${f}階`,sub:deep?'底の主':KR[x.t]?.n||'ミミック',enemies:kkFoes(it,f,x),mul:deep?KK_DEEP[it.rar].mul:Math.round(kkMulOf(it,f)*(x.t==='elite'?1.12:boss?1.08:1)*100)/100,el:kkEl(it),roster:kkAlive(r),boss,deep,drops:[],rules:deep?['kkLid','kkDeep']:[],kx:x};
+  return {kind:'kk',key:`K${it.rar}-${r.l+1}`,floor:f,title:`${kkShort(it)}の器界 ${f}階`,sub:deep?'底の主':KR[x.t]?.n||'ミミック',enemies:kkFoes(it,f,x),mul:deep?KK_DEEP[it.rar].mul:Math.round(kkMulOf(it,f)*(x.t==='elite'?1.12:boss?1.08:1)*100)/100,el:kkEl(it),roster:kkAlive(r),boss,deep,drops:[],rules:deep?KK_RULES:[],kx:x};
 }
 function kkPrep(b){ // 戦いの始め：HP・必殺ゲージ・恵みを引き継ぐ（startBattle から呼ぶ）
   const r=kkRun(),n=k=>r.bl.filter(x=>x===k).length;
@@ -12133,7 +12173,7 @@ A.kkprep=d=>{
   modal(`<div class="mh"><h2 style="margin:0">${esc(kkShort(it))}の器界</h2><button class="btn sm" data-a="close">閉じる</button></div>
   <div class="kkpv${bt?' dp':''}" style="--kc:${kkCol(it)}"><div class="kkpi">${kkScene(it)}<img class="px kkbs" src="${kkBossURL(it)}" alt="${bt?'底の主':'器の主'}" draggable="false"><div class="kkpt"><b>${f0}〜${f1}階</b><span><i>敵 Lv${kkLv(it,f0)}〜${kkLv(it,f1)}</i><i>主な敵 ${elChip(kkEl(it))}</i></span></div></div></div>
   ${top?`<div class="seg kkls">${Array.from({length:top+1},(_,i)=>`<button class="${i===l?'on':''}" data-a="kkprep" data-u="${it.uid}" data-l="${i}">${i*KK_L+1}〜${(i+1)*KK_L}階</button>`).join('')}</div>`:''}
-  ${bt?`<section class="kkdeep"><h3>底の主<small>超高難度</small></h3><ul>${['kkLid','kkDeep'].map(k=>`<li><b>${MYTH_RULES[k].n}</b>${MYTH_RULES[k].d}</li>`).join('')}</ul><p>${it.kn?'倒すたびに、器石をまとめて落とす。':'1回の戦いで倒しきらないと、何も分からない。倒した者だけが知るのは――<b>？？？</b>'}</p></section>`:''}
+  ${bt?`<section class="kkdeep"><h3>底の主<small>超高難度</small></h3><ul>${KK_RULES.map(k=>`<li><b>${MYTH_RULES[k].n}</b>${MYTH_RULES[k].d}</li>`).join('')}</ul><p>${it.kn?'倒すたびに、器石をまとめて落とす。':'1回の戦いで倒しきらないと、何も分からない。倒した者だけが知るのは――<b>？？？</b>'}</p></section>`:''}
   <ul class="kkrw${bt?' tw':''}"><li><span>集まる器石</span><b>${kkSton()}およそ${get}個${bt?`（底の主を倒すと、さらに${kkStone(it,'deep',l)}個）`:''}</b></li>${nw?`<li><span>門に着くと</span><b>${bt?'底の主を倒すと、最深部に着く':`深度${f1}で確定し、次は${f1+1}階から潜れる`}</b></li>`:''}
   ${bt?'':`<li><span>器の主</span><b>${u?`この装備の力を使う：${u.n}（${u.d}）`:'素の力で戦う'}</b></li>`}</ul>
   <div class="kktp"><div class="kkteam">${S.team.map((id,i)=>`<span>${twSpr(DEFS[id])}<small>${i<FRONT_N?'前衛':'控え'}</small></span>`).join('')}</div>
@@ -12732,6 +12772,9 @@ A.qolstatus=(d,button)=>{
 // 追加した装備・キャラ・ボス・アイテムの名前は出さず、におわせるだけにする（例：「のぼりきると、豪華な報酬が待っています」）。過去の分も同じ。
 // 新しい日の分をいちばん上に足す。[日付,[[見出し,本文],…]]
 const QOL_NOTES=[
+ ['12月24日',[
+  ['称号のオーラ','称号をかざる枠が、称号のまわりにまとう「オーラ」に生まれ変わりました。画面のいちばん上にも、名前といっしょに表示されます。さまざまな挑戦の先で、新しい輝きが待っています。もう乗りこえた挑戦の分は、すぐに受け取れます。'],
+  ['器界の底で待つ主','さらに手ごわくなりました。力まかせに一気に押しきる戦い方は、もう通じません。育てた仲間と、知恵のすべてをぶつけてください。']]],
  ['12月23日',[
   ['器界潜行','とっておきの装備の中に広がる世界へ、もぐれるようになりました。集めた石で印を刻むと、いままでの限界をこえて装備を強くできます。いちばん底で待つ主は、とてつもない強さです。倒しきった人だけが知る秘密も、あるようです。'],
   ['技の分かれ道','育てた仲間の技が、2つの道に枝分かれするようになりました。どちらへ進むかで、戦い方が変わります。枝分かれさせるには、特別なアイテムが必要です。'],
@@ -12771,12 +12814,13 @@ setInterval(()=>{
 },1000);
 
 //@@file js/85_profile.js
-// ---------- 称号とプロフィール枠（ランキングで名前の横に出る） ----------
-// 増やすときは PROF_TITLES / PROF_FRAMES に1行足す。
+// ---------- 称号と、称号がまとうオーラ（ランキングで名前の横に出る） ----------
+// 増やすときは PROF_TITLES / PROF_AURAS に1行足す（オーラは 90_title_aura.js の TitleAura.G に絵も足す）。
+// オーラは 2026-12-24 まで「枠」だった。セーブ（S.prof.f・frame）とサーバーの列（frame）の名前は、そのまま使っている。
 //   n:名前  r:格（1〜4。色が変わる）  d:説明
 //   手に入れ方（どれか。なければ一覧に「未獲得」とだけ出る）
 //     cost:数字                         … コインで買う
-//     need:{d:'条件の説明',ok:()=>真偽} … 条件を満たすと自動で手に入る（5秒ごとに確認）
+//     need:{d:'条件の説明',ok:()=>真偽,now:()=>'いまの進み具合'} … 条件を満たすと自動で手に入る（5秒ごとに確認。now はなくてもよい）
 //   hide:true … 手に入れるまで一覧に出さない
 //   img:（assets/titles/ のプレート画像の asset 記法） … 称号の札をドット絵のプレートにする（w,h=絵の大きさ px=文字の左右の余白 dy=文字を下へずらす量 tc=文字色 'l'明るい/'d'暗い）
 // id は英小文字・数字・_ だけ。サーバーにこの id を送るので、あとから変えないこと。
@@ -12806,33 +12850,58 @@ const PROF_TITLES={
   twilight_sage:{n:'黄昏の賢者',r:3,cost:500000,d:'昼と夜の境で、知を積み上げた者。'},
   tycoon:{n:'黄金の大富豪',r:4,cost:2000000,d:'山のような金貨を積み上げた者。'},
 };
-const PROF_FRAMES={
-  bronze:{n:'銅の枠',r:1,cost:20000,d:'落ち着いた銅色の縁取り。'},
-  silver:{n:'銀の枠',r:2,cost:100000,d:'澄んだ銀色の縁取り。'},
-  gold:{n:'金の枠',r:3,cost:500000,d:'まばゆい金色の縁取り。'},
-  abyss:{n:'深淵の枠',r:4,cost:3000000,d:'紫の光がゆらめく、深淵の縁取り。'},
-  sunmoon:{n:'日月の枠',r:4,d:'左に朝日、右に月明かりをまとう縁取り。',need:{d:'二手の塔の★を60個集める',ok:()=>twinStars()>=60}},
+// 記録を数えて条件にする：of(いまの数, 必要な数, 単位)
+const paCount=(d,f,n,u)=>({d,ok:()=>f()>=n,now:()=>`${fmt(f())}／${fmt(n)}${u}`});
+const paSan=()=>Array.from({length:60},(_,i)=>(S.prog?.dg?.['Q'+(i+1)]||0)>0).filter(Boolean).length;
+const PROF_AURAS={
+  // ---- 挑戦で手に入る（記録を見るだけなので、これまでの分も数える） ----
+  wisp:{n:'鬼火のオーラ',r:2,d:'森の奥でゆれる、青い火の玉がめぐる。',need:paCount('ミミックの森で50回遊ぶ',()=>S.casino?.stats?.mimic||0,50,'回')},
+  gale:{n:'翠風のオーラ',r:2,d:'先が渦をまく風と、舞いあがる若葉。',need:paCount('競馬で50レースに賭ける',()=>S.casino?.stats?.races||0,50,'レース')},
+  ice:{n:'氷晶のオーラ',r:2,d:'両はしに結晶がひらき、粉雪がおりる。',need:paCount('深淵の塔の70階をクリアする',()=>S.prog?.tower||0,70,'階')},
+  halo:{n:'聖光のオーラ',r:3,d:'縁から光のすじがのび、白い羽根が舞う。',need:paCount('神域試練を30個クリアする',paSan,30,'個')},
+  flame:{n:'紅蓮のオーラ',r:3,d:'燃えさかる炎と、舞いあがる火の粉。',need:paCount('レイドボスを合計20回討伐する',()=>S.prog?.raid?.wins||0,20,'回')},
+  bolt:{n:'雷光のオーラ',r:3,d:'縁を走っては消える、するどい稲妻。',need:{d:'レイド「天泣の狂嵐」を2分以内に討伐する',ok:()=>{const t=S.qol?.best?.raid_susa1?.fast;return t>0&&t<=120000},now:()=>{const t=S.qol?.best?.raid_susa1?.fast;return t>0?`最速 ${raidTime(t)}`:'まだ討伐していない'}}},
+  jackpot:{n:'黄金雨のオーラ',r:4,d:'ふき上がっては降りそそぐ、金貨の雨。',need:paCount('カジノで、1回に1,000,000コイン以上の払い戻しを受ける',()=>S.casino?.stats?.best||0,1000000,'コイン')},
+  rainbow:{n:'虹彩のオーラ',r:4,d:'虹の光が縁を流れ、幕のようにゆれる。',need:paCount('召喚を合計10,000回行う',()=>S.gacha?.total||0,10000,'回')},
+  galaxy:{n:'星海のオーラ',r:4,d:'星雲がたなびき、流れ星が横切る。',need:paCount('神域ユニット54体をすべて仲間にする',()=>sanCount(),54,'体')},
+  sunmoon:{n:'日月のオーラ',r:4,d:'左に朝日、右に月明かりをまとう。',need:paCount('二手の塔の★を60個集める',()=>twinStars(),60,'個')},
+  glyph:{n:'銘文のオーラ',r:4,hide:true,d:'器に刻まれた文字が、まわりをめぐる。',need:{d:'器界の底の主を倒す',ok:()=>S.items.some(i=>i.kn)}}, // 手に入れるまで一覧に出さない（底の主の秘密にふれるため）
+  // ---- コインで買える ----
+  bronze:{n:'銅のオーラ',r:1,cost:20000,d:'落ち着いた銅色の光が、にじむように広がる。'},
+  silver:{n:'銀のオーラ',r:2,cost:100000,d:'澄んだ銀色の光が、縁をすべっていく。'},
+  sakura:{n:'桜花のオーラ',r:3,cost:300000,d:'枝に花が咲き、花びらが流れていく。'},
+  gold:{n:'金のオーラ',r:3,cost:500000,d:'まばゆい金色の光と、きらめき。'},
+  abyss:{n:'深淵のオーラ',r:4,cost:3000000,d:'紫の光がゆらめく、深淵の炎。'},
 };
 // プレートの絵は CSS にまとめて1回だけ書く（ランキングの行ごとに画像の文字列を繰り返さない）
 (()=>{try{const st=document.createElement('style');st.id='pf-plates';st.textContent=Object.entries(PROF_TITLES).filter(([,t])=>t.img).map(([id,t])=>`.pft.pfp-${id}{background-image:url("${t.img}");width:${t.w}px;height:${t.h}px;padding:0 ${t.px}px;padding-top:${Math.round((t.dy||0)*2)}px}`).join('');document.head.appendChild(st)}catch(e){}})();
 function profTitleHtml(id){const t=PROF_TITLES[id];if(!t)return '';return t.img?`<span class="pft pfp pfp-${id} pfp-${t.tc==='d'?'d':'l'}">${esc(t.n)}</span>`:`<span class="pft pr${t.r}">${esc(t.n)}</span>`}
-const PROF_KIND={t:{n:'称号',list:PROF_TITLES,key:'title'},f:{n:'枠',list:PROF_FRAMES,key:'frame'}};
+const PROF_KIND={t:{n:'称号',list:PROF_TITLES,key:'title'},f:{n:'オーラ',list:PROF_AURAS,key:'frame'}};
 let profTab='t',profServer=null,profSent='',profMap={},profPushing=false;
 
 function profData(){
   const p=S.prof??={};
   if(!Array.isArray(p.t))p.t=[];if(!Array.isArray(p.f))p.f=[];
-  p.t=p.t.filter(id=>PROF_TITLES[id]);p.f=p.f.filter(id=>PROF_FRAMES[id]);
+  p.t=p.t.filter(id=>PROF_TITLES[id]);p.f=p.f.filter(id=>PROF_AURAS[id]);
+  for(const id of p.b||[])if(PROF_AURAS[id]&&!p.f.includes(id))p.f.push(id); // 買ったオーラの控え（前の版で開いて消えても、買い直しにならないように）
   if(p.title&&!p.t.includes(p.title))p.title=null;if(p.frame&&!p.f.includes(p.frame))p.frame=null;
   return p;
 }
 const profOwned=(k,id)=>profData()[k].includes(id);
-// 名前の表示（称号は名前の前、枠は名前のまわり）。知らない id は出さない
-function profName(name,title,frame){
-  const t=PROF_TITLES[title],f=PROF_FRAMES[frame];
-  return `<span class="pfn${f?' pff pff-'+frame:''}">${t?profTitleHtml(title):''}<span class="pfnm">${esc(name)}</span></span>`;
+// 名前の表示（称号は名前の前、オーラは称号のまわり。称号がなければ名前のまわり）。知らない id は出さない
+function profName(name,title,aura){
+  const t=PROF_TITLES[title],nm=`<span class="pfnm">${esc(name)}</span>`;
+  if(PROF_AURAS[aura])return `<span class="pfn">${auraBox(aura,title,name)}${t?nm:''}</span>`;
+  return `<span class="pfn">${t?profTitleHtml(title):''}${nm}</span>`;
 }
 const profMine=name=>{const p=profData();return profName(name,p.title,p.frame)};
+// 上の帯の、自分の名前・称号・オーラ（押すと選ぶ画面）。変わったときだけ書き直す（コインが動くたびに、オーラの動きが最初にもどらないように）
+function renderMe(){
+  const e=$('#me');if(!e||!S?.units)return;const n=DEV?'開発者':onlineName(),p=profData(),k=[n,p.title,p.frame].join('\n');
+  if(e.dataset.k===k)return;e.dataset.k=k;e.hidden=!n;e.innerHTML=n?profName(n,p.title,p.frame):'';
+  e.classList.toggle('mlong',[...n].reduce((a,c)=>a+(c.charCodeAt(0)<256?.5:1),0)>7);
+  e.setAttribute('aria-label',`${n}${p.title?`、称号「${PROF_TITLES[p.title].n}」`:''}${p.frame?`、${PROF_AURAS[p.frame].n}`:''}。称号とオーラを選ぶ`);
+}
 // ほかのプレイヤーの称号（ランキングの行）。自分は手元の値を使う
 function profOf(row){
   if(row.player_id&&row.player_id===cloudUid){const p=profData();return {title:p.title,frame:p.frame}}
@@ -12846,43 +12915,43 @@ function profCheck(){
   for(const [k,K] of Object.entries(PROF_KIND))for(const [id,x] of Object.entries(K.list)){
     if(!x.need||p[k].includes(id))continue;
     let ok=false;try{ok=!!x.need.ok()}catch(e){}
-    if(ok){p[k].push(id);got.push(`${K.n}「${x.n}」`)}
+    if(ok){p[k].push(id);got.push(k==='f'?x.n:`${K.n}「${x.n}」`)}
   }
-  if(got.length){save();toast(got.join('・')+'を手に入れました');if(!$('#modal').hidden&&document.getElementById('pf-modal'))A.profile()}
+  if(got.length){save();toast((got.length>3?got.slice(0,3).join('・')+`ほか${got.length-3}つ`:got.join('・'))+'を手に入れました');if(!$('#modal').hidden&&document.getElementById('pf-modal'))A.profile()}
 }
 setInterval(profCheck,5000);
 
 // ---------- 画面 ----------
 function profItem(k,id,x){
   const p=profData(),own=p[k].includes(id),eq=p[PROF_KIND[k].key]===id,name=onlineName()||'プレイヤー';
-  const prev=k==='t'?profTitleHtml(id):profName(name,null,id);
-  const how=own?'':x.need?`<p class="pf-need">条件：${esc(x.need.d)}</p>`:x.cost==null?'<p class="pf-need">手に入れ方は準備中</p>':'';
+  const prev=k==='t'?profTitleHtml(id):auraBox(id,p.title,name);let now='';if(!own&&x.need?.now)try{now=x.need.now()}catch(e){}
+  const how=own?'':x.need?`<p class="pf-need">条件：${esc(x.need.d)}${now?`<small>いま ${esc(now)}</small>`:''}</p>`:x.cost==null?'<p class="pf-need">手に入れ方は準備中</p>':'';
   const act=eq?`<span class="tag">使用中</span><button class="btn sm" data-a="pfset" data-k="${k}" data-id="">外す</button>`
     :own?`<button class="btn sm pri" data-a="pfset" data-k="${k}" data-id="${id}">使う</button>`
     :x.cost!=null?`<button class="btn sm gold" data-a="pfbuy" data-k="${k}" data-id="${id}" ${S.coins<x.cost?'disabled':''}>${coin(x.cost)}</button>`
     :'<span class="mut">未獲得</span>';
-  return `<div class="pf-item${own?' own':''}${eq?' eq':''}"><div class="pf-prev">${prev}</div><div class="pf-info"><b class="pr${x.r}">${esc(x.n)}</b>${x.d?`<p class="mut">${esc(x.d)}</p>`:''}${how}</div><div class="pf-act">${act}</div></div>`;
+  return `<div class="pf-item${k==='f'?' au':''}${own?' own':''}${eq?' eq':''}"><div class="pf-prev">${prev}</div><div class="pf-info"><b class="pr${x.r}">${esc(x.n)}</b>${x.d?`<p class="mut">${esc(x.d)}</p>`:''}${how}</div><div class="pf-act">${act}</div></div>`;
 }
 A.profile=()=>{
   const sc=document.querySelector('#modal .pf-list')?.scrollTop||0,p=profData(),K=PROF_KIND[profTab];
   const items=Object.entries(K.list).filter(([id,x])=>!x.hide||p[profTab].includes(id));
   const cnt=k=>`${p[k].length}/${Object.entries(PROF_KIND[k].list).filter(([id,x])=>!x.hide||p[k].includes(id)).length}`;
-  modal(`<div id="pf-modal"><div class="mh"><h2>称号・プロフィール枠</h2><button class="btn sm" data-a="close">閉じる</button></div>
-  <div class="card pf-top"><p class="mut">ランキングでの表示</p><div class="pf-big">${profMine(onlineName()||'プレイヤー')}</div><p class="mut">所持 ${coin(S.coins)}</p></div>
+  modal(`<div id="pf-modal"><div class="mh"><h2>称号・オーラ</h2><button class="btn sm" data-a="close">閉じる</button></div>
+  <div class="card pf-top"><p class="mut">画面の上とランキングでの表示</p><div class="pf-big">${profMine(onlineName()||'プレイヤー')}</div><p class="mut">所持 ${coin(S.coins)}</p></div>
   <div class="row pf-tabs" role="tablist">${Object.entries(PROF_KIND).map(([k,x])=>`<button class="btn ${k===profTab?'pri':''}" role="tab" aria-selected="${k===profTab}" data-a="pftab" data-k="${k}">${x.n}（${cnt(k)}）</button>`).join('')}</div>
-  <div class="pf-list">${profTab==='t'?[['実績で手に入る称号',items.filter(([,x])=>x.need)],['コインで買える称号',items.filter(([,x])=>!x.need)]].filter(([,l])=>l.length).map(([h,l])=>`<h3 class="pf-group">${h}</h3>${l.map(([id,x])=>profItem(profTab,id,x)).join('')}`).join(''):items.map(([id,x])=>profItem(profTab,id,x)).join('')||'<p class="mut">まだありません</p>'}</div></div>`);
+  <div class="pf-list${profTab==='f'?' au':''}">${[[profTab==='t'?'実績で手に入る称号':'挑戦で手に入るオーラ',items.filter(([,x])=>x.need)],[`コインで買える${K.n}`,items.filter(([,x])=>!x.need)]].filter(([,l])=>l.length).map(([h,l])=>`<h3 class="pf-group">${h}</h3>${l.map(([id,x])=>profItem(profTab,id,x)).join('')}`).join('')}</div></div>`);
   const l=document.querySelector('#modal .pf-list');if(l)l.scrollTop=sc;
 };
 A.pftab=d=>{if(PROF_KIND[d.k]){profTab=d.k;A.profile()}};
 A.pfset=d=>{
   const K=PROF_KIND[d.k];if(!K)return;const p=profData();
   if(d.id&&!p[d.k].includes(d.id))return;
-  p[K.key]=d.id||null;save();profPush();A.profile();if(TAB==='online')render(true);
+  p[K.key]=d.id||null;save();renderCur();profPush();A.profile();if(TAB==='online')render(true);
 };
 A.pfbuy=d=>{
   const K=PROF_KIND[d.k],x=K?.list[d.id];if(!x||x.cost==null||profOwned(d.k,d.id))return;
   if(S.coins<x.cost)return toast('コインが足りません');
-  modal(`<h2>購入しますか？</h2><div class="card pf-top"><p class="mut">${K.n}</p><div class="pf-big">${d.k==='t'?profName(onlineName()||'プレイヤー',d.id,profData().frame):profName(onlineName()||'プレイヤー',profData().title,d.id)}</div></div>
+  modal(`<h2>購入しますか？</h2><div class="card pf-top"><p class="mut">${d.k==='f'?x.n:K.n}</p><div class="pf-big">${d.k==='t'?profName(onlineName()||'プレイヤー',d.id,profData().frame):profName(onlineName()||'プレイヤー',profData().title,d.id)}</div></div>
   <p>${coin(x.cost)}（所持 ${coin(S.coins)} → ${coin(S.coins-x.cost)}）</p><p class="mut">購入するとすぐに使います。</p>
   <div class="row"><button class="btn" data-a="profile">やめる</button><button class="btn gold" data-a="pfbuyok" data-k="${d.k}" data-id="${d.id}">購入する</button></div>`);
 };
@@ -12890,11 +12959,11 @@ A.pfbuyok=d=>{
   const K=PROF_KIND[d.k],x=K?.list[d.id];if(!x||x.cost==null)return;const p=profData();
   if(p[d.k].includes(d.id))return A.profile();
   if(S.coins<x.cost){toast('コインが足りません');return A.profile()}
-  S.coins-=x.cost;p[d.k].push(d.id);p[K.key]=d.id;save();renderCur();profPush();
-  toast(`${K.n}「${x.n}」を購入して使いました`);A.profile();if(TAB==='online')render(true);
+  S.coins-=x.cost;p[d.k].push(d.id);if(d.k==='f')(p.b??=[]).push(d.id);p[K.key]=d.id;save();renderCur();profPush();
+  toast(`${d.k==='f'?x.n:`${K.n}「${x.n}」`}を購入して使いました`);A.profile();if(TAB==='online')render(true);
 };
 
-// ---------- サーバー（Supabase の表 abyss_profiles。作り方は docs/sql/abyss_profiles.sql） ----------
+// ---------- サーバー（Supabase の表 abyss_profiles。作り方は docs/sql/abyss_profiles.sql。frame の列にオーラの id を入れる） ----------
 // 表がまだ無いときは profServer=false になり、自分の称号だけが表示される
 const profMissing=e=>/PGRST205|PGRST106|42P01|does not exist|Could not find the table|schema cache/i.test(`${e?.code||''} ${e?.message||e||''}`);
 async function profPush(){
@@ -13288,7 +13357,7 @@ function twinEnd(){ // 30_ui.js の endBattle から呼ばれる
   ${ups.length?`<p style="text-align:center;margin:4px 0">レベルアップ！ ${ups.join('、')}</p>`:''}
   ${first&&f<TWIN_N?`<p class="mut" style="text-align:center;margin:4px 0">${f+1}階が開いた。</p>`:''}
   ${qolResult()}${logDetails()}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-a="twback">戻る</button><button class="btn" data-a="twagain" data-f="${f}" data-go="1">もう一度</button>${f<TWIN_N?`<button class="btn pri" data-a="twagain" data-f="${f+1}">次の階へ</button>`:''}</div>`,true,true);
-  profCheck(); // 称号・枠の条件をすぐに確かめる
+  profCheck(); // 称号・オーラの条件をすぐに確かめる
 }
 //@@file js/89_twin_reward.js
 // ============================== 二手の塔の限定報酬（受け取り・効果を上げる・画面） ==============================
@@ -13368,15 +13437,15 @@ const twItems=()=>{const W=twWeek(),Z=twinSt(),n3=g=>[1,11,21].map(g).join('・'
   {k:'road',ic:roadIcon,n:ROAD.n,v:roadN(),d:ROAD.d,L:[['初クリア','1個',by(Math.min(twinClN(),Z.rd||0),TWIN_N)],wk('1個',W.r,ROAD.week)]}]};
 const TW_TITLES=['twin_10','twin_20','twin_30','twin_star'];
 A.twtre=()=>{
-  if(BT||!twinOpen())return;const sc=$('#modal .tw-tre')?$('#modal .mb').scrollTop:0,p=profData(),nm0=onlineName()||'プレイヤー';
-  const row=(own,prev,x)=>`<div class="tw-p${own?' own':''}"><span>${prev}</span><small>${own?'獲得済み':'条件：'+esc(x.need.d)}</small></div>`;
+  if(BT||!twinOpen())return;const sc=$('#modal .tw-tre')?$('#modal .mb').scrollTop:0,p=profData();
+  const row=(own,prev,x,n)=>`<div class="tw-p${own?' own':''}"><span>${prev}</span>${n?`<b>${x.n}</b>`:''}<small>${own?'獲得済み':'条件：'+esc(x.need.d)}</small></div>`;
   modal(`<div class="tw-tre"><div class="mh"><h2 style="margin:0">二手の塔の宝</h2><button class="btn sm" data-a="close">閉じる</button></div>
   <div class="tw-its">${twItems().map(x=>`<section class="tw-it ${x.k}"><div class="tw-ith">${x.ic()}<div><b>${x.n}</b><span>${fmt(x.v)}個</span></div></div><p>${x.d}</p><dl>${x.L.map(([t,n,c])=>`<div><dt>${t}</dt><dd>${n}</dd><dd class="mut">${c}</dd></div>`).join('')}</dl></section>`).join('')}</div>
   <p class="mut pf-note" style="margin:8px 0 14px">3つ並んだ数は、左から順に1〜10階・11〜20階・21〜30階の分。今週の数は、月曜0時にもどる。</p>
   <div class="tw-g">${twTreSet('sun')}${twTreSet('moon')}</div>
-  <h3 class="sec">称号と枠</h3><div class="tw-ps">${TW_TITLES.map(id=>row(p.t.includes(id),profTitleHtml(id),PROF_TITLES[id])).join('')}${row(p.f.includes('sunmoon'),profName(nm0,null,'sunmoon'),PROF_FRAMES.sunmoon)}</div>
-  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sm" data-a="profile">称号と枠を選ぶ</button></div>
-  <p class="mut pf-note">ここの装備・${TWSTAR.n}・称号・枠は、二手の塔でしか手に入らない。${TWIG.n}と${ROAD.n}は、${PROOF.n}の交換所でも手に入る。装備の絵は、手に入れると見られる。必殺ゲージの増え方は、蘇生の必殺技を持つ仲間とヴォイダリスでは小さくなる。</p></div>`,true);
+  <h3 class="sec">称号とオーラ</h3><div class="tw-ps">${TW_TITLES.map(id=>row(p.t.includes(id),profTitleHtml(id),PROF_TITLES[id])).join('')}${row(p.f.includes('sunmoon'),auraBox('sunmoon','twin_30'),PROF_AURAS.sunmoon,1)}</div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sm" data-a="profile">称号とオーラを選ぶ</button></div>
+  <p class="mut pf-note">ここの装備・${TWSTAR.n}・称号・オーラは、二手の塔でしか手に入らない。${TWIG.n}と${ROAD.n}は、${PROOF.n}の交換所でも手に入る。装備の絵は、手に入れると見られる。必殺ゲージの増え方は、蘇生の必殺技を持つ仲間とヴォイダリスでは小さくなる。</p></div>`,true);
   $('#modal .mb').scrollTop=sc;
 };
 
@@ -13392,6 +13461,226 @@ function twBand(){
 function twFloorGear(f){
   const id=twGearAt(f);if(!id)return '';const G=TW_GEAR[id],own=mythClaimed(id);
   return `<div class="twfg ${G.s}"><span class="tw-ic">${twGearIcon(id)}</span><div><small>初クリアの限定装備（${SETS[G.s].n}・${SLOTS[G.slot].n}）${own?'・獲得済み':''}</small><b>${G.n}</b><p><em>${G.pn}</em>　${G.t(twgV(id))}</p></div></div>`;
+}
+//@@file js/90_title_aura.js
+// ---------- 称号のオーラ：称号の形に沿って、まわりに光・炎・花びらなどを描く ----------
+// 1つのオーラ＝うしろの絵（B）と前の絵（F）を N コマ。1ドット＝1px（プレートの絵と同じ細かさ）
+const TitleAura=(()=>{
+const MX=26,MT=26,MB=18; // 称号のまわりに足す余白（左右・上・下）
+const PI2=Math.PI*2,fl=Math.floor,mn=Math.min,mx=Math.max,ab=Math.abs,sin=Math.sin,cos=Math.cos,ro=Math.round;
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const C=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)}; // a から b へなめらかに 0→1（a>b なら逆向き）
+const h3=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967295};
+const wrap=(v,p)=>((v%p)+p)%p;
+// なめらかな乱れ（0〜1）。y は py ますでくり返すので、py ますぶん流せば継ぎ目が出ない
+function n2(x,y,py,s=0){const X=fl(x),Y=fl(y);let a=x-X,b=y-Y;a=a*a*(3-2*a);b=b*b*(3-2*b);const y0=wrap(Y,py),y1=wrap(Y+1,py),p=h3(X,y0,s),q=h3(X+1,y0,s),r=h3(X,y1,s),t=h3(X+1,y1,s);return p+(q-p)*a+((r+(t-r)*a)-(p+(q-p)*a))*b}
+// 時間でゆらぐ乱れ：z を pz ますで1周
+function n3(x,y,z,pz,s=0){const Z=fl(z);let c=z-Z;c=c*c*(3-2*c);const a=n2(x,y,4096,s+wrap(Z,pz)*17),b=n2(x,y,4096,s+wrap(Z+1,pz)*17);return a+(b-a)*c}
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+// ---- 地図：称号の形からの距離（D）、いちばん近い点への向き（DX,DY）、まわりを1周する道のり（P） ----
+function map(W,H,mask){
+  const cw=W+MX*2,ch=H+MT+MB,n=cw*ch,X=new Int16Array(n),Y=new Int16Array(n),IN=new Uint8Array(n),BIG=999;
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=y*cw+x,u=x-MX,v=y-MT,on=u>=0&&v>=0&&u<W&&v<H&&(!mask||mask[v*W+u]);IN[i]=on?1:0;X[i]=Y[i]=on?0:BIG}
+  const t=(i,x,y,ox,oy)=>{const a=x+ox,b=y+oy;if(a<0||b<0||a>=cw||b>=ch)return;const j=b*cw+a,p=X[j]+ox,q=Y[j]+oy;if(X[j]!==BIG&&p*p+q*q<X[i]*X[i]+Y[i]*Y[i]){X[i]=p;Y[i]=q}};
+  for(let y=0;y<ch;y++){for(let x=0;x<cw;x++){const i=y*cw+x;t(i,x,y,-1,0);t(i,x,y,0,-1);t(i,x,y,-1,-1);t(i,x,y,1,-1)}for(let x=cw-1;x>=0;x--)t(y*cw+x,x,y,1,0)}
+  for(let y=ch-1;y>=0;y--){for(let x=cw-1;x>=0;x--){const i=y*cw+x;t(i,x,y,1,0);t(i,x,y,0,1);t(i,x,y,-1,1);t(i,x,y,1,1)}for(let x=0;x<cw;x++)t(y*cw+x,x,y,-1,0)}
+  const D=new Float32Array(n),P=new Float32Array(n),act=[];
+  for(let i=0;i<n;i++){const x=i%cw-MX,y=fl(i/cw)-MT;D[i]=Math.hypot(X[i],Y[i]);
+    const a=cl(x,0,W),b=cl(y,0,H),l=ab(x-a)>0?0:mn(x,W-x)/W,ex=(x-W/2)/(W/2),ey=(y-H/2)/(H/2);let p;
+    if(y<0||(ab(ey)>=ab(ex)&&ey<0))p=a;else if(x>=W||(ab(ex)>ab(ey)&&ex>0))p=W+b;else if(y>=H||ey>0&&ab(ey)>=ab(ex))p=W+H+W-a;else p=2*W+H+H-b;
+    P[i]=p;if(!IN[i]&&D[i]<27)act.push(i)}
+  const tp=[],bt=[],lf=[],rt=[];
+  for(let x=0;x<W;x++){let a=0,b=H-1;while(a<H-1&&!IN[(a+MT)*cw+x+MX])a++;while(b>a&&!IN[(b+MT)*cw+x+MX])b--;if(!IN[(a+MT)*cw+x+MX]){a=fl(H/2);b=a}tp[x]=a;bt[x]=b+1}
+  for(let y=0;y<H;y++){let a=0,b=W-1;while(a<W-1&&!IN[(y+MT)*cw+a+MX])a++;while(b>a&&!IN[(y+MT)*cw+b+MX])b--;if(!IN[(y+MT)*cw+a+MX]){a=0;b=W-1}lf[y]=mn(a,H*.4);rt[y]=mx(b+1,W-H*.4)}
+  return {W,H,cw,ch,n,X,Y,D,P,IN,act:Int32Array.from(act),per:2*(W+H),tp,bt,lf,rt};
+}
+// ---- 塗り：B と F は「色×濃さ」をためた配列（光は足し算、物は重ね塗り） ----
+function ov(b,i,c,a){if(i<0||i*4>=b.length)return;i*=4;const k=1-a;b[i]=c[0]*a+b[i]*k;b[i+1]=c[1]*a+b[i+1]*k;b[i+2]=c[2]*a+b[i+2]*k;b[i+3]=a+b[i+3]*k}
+function ad(b,i,c,a){if(i<0||i*4>=b.length)return;i*=4;b[i]+=c[0]*a;b[i+1]+=c[1]*a;b[i+2]+=c[2]*a}
+const at=(g,x,y)=>{x=ro(x);y=ro(y);return x<0||y<0||x>=g.cw||y>=g.ch?-1:y*g.cw+x};
+const dot=(g,b,x,y,c,a=1)=>{const i=at(g,x,y);if(i>=0)ov(b,i,c,a)};
+const lit=(g,b,x,y,c,a=1)=>{const i=at(g,x,y);if(i>=0)ad(b,i,c,a)};
+// 4方向にのびる、きらめき
+function spark(g,b,x,y,c,r,a){if(a<=.02||r<=0)return;x=ro(x);y=ro(y);dot(g,b,x,y,[1,1,1],cl(a*1.3));for(let k=1;k<=r;k++){const v=a*(1-k/(r+1));for(const [p,q] of [[k,0],[-k,0],[0,k],[0,-k]])lit(g,b,x+p,y+q,c,v)}if(r>1)for(const [p,q] of [[1,1],[-1,1],[1,-1],[-1,-1]])lit(g,b,x+p,y+q,c,a*.25)}
+function line(g,x0,y0,x1,y1,f){x0=ro(x0);y0=ro(y0);x1=ro(x1);y1=ro(y1);const n=mx(ab(x1-x0),ab(y1-y0),1);for(let k=0;k<=n;k++)f(x0+(x1-x0)*k/n,y0+(y1-y0)*k/n,k/n)}
+function sprite(g,b,x,y,rows,pal,a=1){const h=rows.length,w=rows[0].length;x=ro(x-w/2);y=ro(y-h/2);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const c=pal[rows[j][i]];if(c)dot(g,b,x+i,y+j,c,a)}}
+// まわりの点：道のり p（0〜per）の場所と外向き
+function rim(g,p){p=wrap(p,g.per);const {W,H}=g,k=(a,i)=>a[mn(a.length-1,fl(i))];if(p<W)return [MX+p,MT+k(g.tp,p),0,-1];p-=W;if(p<H)return [MX+k(g.rt,p),MT+p,1,0];p-=H;if(p<W)return [MX+W-p,MT+k(g.bt,mx(0,W-p-1)),0,1];p-=W;return [MX+k(g.lf,mx(0,H-p-1)),MT+H-p,-1,0]}
+
+// ---- 光のオーラ（銅・銀・金・深淵・日月）：いままでの枠のグラデーションを、まわりへにじむ光にする ----
+function planes(g,s,fx,fy,pz){const k='p'+s;return g[k]??=Array.from({length:pz},(_,z)=>Float32Array.from(g.act,i=>n2(fx(i),fy(i),4096,s+z*17)))}
+function glow(g,b,T,o){
+  const L=planes(g,o.s,i=>g.P[i]/15,i=>g.D[i]/9,3),z=fl(T*3),A=L[z%3],B2=L[(z+1)%3];let c=T*3-z;c=c*c*(3-2*c);const act=g.act,K=o.k||1;
+  for(let j=0;j<act.length;j++){const i=act[j],d=g.D[i],n=A[j]+(B2[j]-A[j])*c,x=i%g.cw-MX,R=o.r*(.72+.56*n)*(o.rx?o.rx(x/g.W):1);if(d>R*1.9)continue;ad(b,i,o.col(x/g.W,0,d/R),K*Math.exp(-(d*d)/(R*R*.42)))}
+}
+function sheen(g,b,T,c,w,n,k){for(const i of g.act){const d=g.D[i];if(d>7)continue;let q=0;for(let j=0;j<n;j++){let e=ab(wrap(g.P[i]-(T+j/n)*g.per+g.per/2,g.per)-g.per/2);q=mx(q,Math.exp(-(e*e)/(w*w)))}if(q>.02)ad(b,i,c,q*k*Math.exp(-d/2.6))}}
+const stops=(L)=>{const S=L.map(([p,h])=>[p,C(h)]);return v=>{v=cl(v);for(let i=1;i<S.length;i++)if(v<=S[i][0]){const [a,c]=S[i-1],[b,d]=S[i];return mixc(c,d,(v-a)/(b-a||1))}return S[S.length-1][1]}};
+// ---- 炎：外へ行くほど細くちぎれる。up・sd・dn＝上・横・下へのびる長さ ----
+function fire(g,b,T,o){
+  const {pal,up,sd,dn,sp=4,wx=6.5,wy=11,bias=.5,cut=[.98,.8,.62,.45,.3,.17],al=[1,1,1,.96,.8,.42]}=o;
+  for(const i of g.act){const x=i%g.cw,y=fl(i/g.cw),dx=g.X[i],dy=g.Y[i],vy=dy>0?dy/up:dy/dn,q=Math.hypot(dx/sd,vy);if(q>1.25)continue;
+    const w=x+sin(y/5.5+T*PI2*2)*1.4,v=n2(w/wx,y/wy+T*sp,sp,o.s||3)*.62+n2(w/(wx*.47),y/(wy*.5)+T*sp*2,sp*2,(o.s||3)+9)*.38,e=v*1.25+bias-q*1.32;
+    for(let k=0;k<cut.length;k++)if(e>cut[k]){ov(b,i,pal[k],al[k]);break}}
+}
+const embers=(g,b,T,R,n,cs,o={})=>{for(let k=0;k<n;k++){const x0=MX+R()*g.W*1.06-g.W*.03,ph=R(),w=R()*PI2,am=2+R()*4,sp=R()<.4?2:1,p=(T*sp+ph)%1,y=(o.y0??MT+4)+R()*(o.dy??g.H*.5)-p*(o.rise||24)*(.7+R()*.5),x=x0+sin(w+p*PI2)*am,c=cs[mn(cs.length-1,fl(p*cs.length))];dot(g,b,x,y,c,cl((1-p)*1.6)*(o.a||1));if(R()<.35&&p<.45)dot(g,b,x+1,y,c,.8)}};
+
+const G={}; // id: {n:コマ数, ms:1コマの長さ, d(g,B,F,T,f,N)}
+G.bronze={n:24,ms:120,d(g,B,F,T){const a=C('#ffb476'),b=C('#c07a3e'),c=C('#5e2f12');glow(g,B,T,{r:9,k:.86+.14*sin(T*PI2),s:5,col:(x,y,d)=>d<.4?mixc(a,b,d/.4):mixc(b,c,cl((d-.4)/.8))});sheen(g,B,T,C('#ffe2c0'),16,2,.7)}};
+G.silver={n:24,ms:120,d(g,B,F,T){const a=C('#f6fbff'),b=C('#c3cedd'),c=C('#4b5f86');glow(g,B,T,{r:10,k:.86+.14*sin(T*PI2),s:6,col:(x,y,d)=>d<.4?mixc(a,b,d/.4):mixc(b,c,cl((d-.4)/.8))});sheen(g,B,T,C('#ffffff'),18,2,.95);
+  const R=rng(21);for(let k=0;k<5;k++){const [x,y,nx,ny]=rim(g,R()*g.per),e=3+R()*5,p=(T+R())%1;spark(g,F,x+nx*e,y+ny*e,C('#d8e8ff'),2,mx(0,sin(p*Math.PI*2))**3)}}};
+G.gold={n:24,ms:110,d(g,B,F,T){const a=C('#fff3b8'),b=C('#ffd24a'),c=C('#a85a08');glow(g,B,T,{r:11,k:.9+.12*sin(T*PI2),s:7,col:(x,y,d)=>d<.38?mixc(a,b,d/.38):mixc(b,c,cl((d-.38)/.85))});sheen(g,B,T,C('#fffbe6'),22,3,.9);
+  const R=rng(8);for(let k=0;k<11;k++){const [x,y,nx,ny]=rim(g,R()*g.per),e=1+R()*9,p=(T+R())%1;spark(g,R()<.7?F:B,x+nx*e,y+ny*e,C('#ffe27a'),1+fl(R()*3),mx(0,sin(p*Math.PI*2))**3)}
+  embers(g,B,T,R,8,[C('#fff6c0'),C('#ffd54a'),C('#c9861a')],{rise:20})}};
+G.abyss={n:24,ms:100,d(g,B,F,T){const a=C('#f0d0ff'),b=C('#b45cff'),c=C('#3b0f7a'),p=.5-.5*cos(T*PI2);fire(g,B,T,{pal:[C('#8a3ae0'),C('#7a30cc'),C('#6424b0'),C('#4c1a90'),C('#371170'),C('#260a50')],al:[.95,.9,.85,.7,.5,.3],up:21,sd:15,dn:12,sp:3,wx:9,wy:14,bias:.34,s:12});
+  glow(g,B,T,{r:8+3*p,k:.62+.34*p,s:9,col:(x,y,d)=>d<.35?mixc(a,b,d/.35):mixc(b,c,cl((d-.35)/.9))});
+  const R=rng(4);embers(g,B,T,R,12,[C('#f0d8ff'),C('#c078ff'),C('#6a2cc0')],{rise:26,y0:MT,dy:g.H})}};
+const SMC=stops([[0,'#ff8a32'],[.28,'#ffd75a'],[.5,'#fff8e0'],[.72,'#c8d8ff'],[1,'#6a86f0']]) /* 前の「日月の枠」と同じ色の並び */;
+G.sunmoon={n:24,ms:110,d(g,B,F,T){const p=.5-.5*cos(T*PI2);
+  glow(g,B,T,{r:10+3*p,k:.78+.26*p,s:14,rx:x=>.8+.75*ab(2*cl(x)-1)**2,col:x=>SMC(x)});
+  const cy=MT+g.H/2,R=rng(31); // 左＝日の光のすじ、右＝月の輪と星
+  for(const i of g.act){const x=i%g.cw,y=fl(i/g.cw),u=x-MX-g.H*.45,v=y-cy;if(u<10&&g.D[i]<21){const a=Math.atan2(v,u),q=cos(a*14+T*PI2)*.5+.5,L=8+9*q;const d=g.D[i];if(d<L)ad(B,i,SMC(.12),(1-d/L)*q*.9*sm(10,-8,u))}
+    const m=x-(MX+g.W-g.H*.45);if(m>-12){const r=g.D[i],w=ab(r-(5+9*T)),z=ab(r-(5+9*((T+.5)%1)));ad(B,i,SMC(.9),(cl(1-w/1.6)*(1-T)+cl(1-z/1.6)*(1-(T+.5)%1))*.6*sm(-12,4,m))}}
+  for(let k=0;k<9;k++){const e=R(),x=MX+g.W*(.62+.5*e),y=MT-14+R()*(g.H+24),s=(T+R())%1;if(at(g,x,y)>=0&&!g.IN[at(g,x,y)])spark(g,B,x,y,C('#dfe8ff'),1+fl(R()*2),mx(0,sin(s*PI2))**2)}
+  for(let k=0;k<8;k++){const x0=MX-10+R()*g.W*.42,s=(T+R())%1;dot(g,B,x0+sin(s*PI2)*2,MT+g.H*.4-s*24,C(s<.4?'#fff2b0':'#ffb040'),cl(1.5*(1-s)))}}};
+
+// ---- 新しいオーラ ----
+const FP=['#fff6cf','#ffd84a','#ff9a26','#f2501c','#a51f1c','#4a0f18'].map(C);
+G.flame={n:20,ms:75,d(g,B,F,T){glow(g,B,T,{r:15,k:.3,s:2,col:()=>C('#ff5a1c')});fire(g,B,T,{pal:FP,up:25,sd:14,dn:8,sp:4,s:3});
+  const R=rng(5);embers(g,B,T,R,16,[C('#fff0a0'),C('#ffb52e'),C('#ff6a20'),C('#b02a1a')],{rise:30});embers(g,F,T,R,7,[C('#fff0a0'),C('#ffb52e'),C('#ff6a20')],{rise:26,y0:MT+g.H*.7,dy:g.H*.35})}};
+// 氷：両はしに結晶がひらき、下につららが下がり、雪がおりる
+function shard(g,b,x,y,a,l,w,gl){const ux=cos(a),uy=sin(a),R=l+w+2;for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){const s=u*ux+v*uy,c=-u*uy+v*ux;if(s<-3||s>l)continue;const h=s<l*.5?w*(.62+.38*cl((s+3)/(l*.5+3))):w*(1-(s-l*.5)/(l*.5));if(ab(c)>h+.35)continue;const i=at(g,x+u,y+v);if(i<0)continue;
+  const e=c/(h+.01),q=ab(s/l-gl)<.09;ov(b,i,q?[1,1,1]:e<-.55?C('#ffffff'):e<.05?C('#c4efff'):e<.6?C('#6fc0f5'):C('#2f72cc'),.97)}}
+G.ice={n:32,ms:90,d(g,B,F,T){const {W,H}=g;glow(g,B,T,{r:13,k:.6+.1*sin(T*PI2),s:17,col:(x,y,d)=>mixc(C('#bdf0ff'),C('#2468cc'),cl(d*.95))});
+  const R=rng(77),cy=MT+H/2,gl=k=>((T+k)%1)*3-.4;
+  for(const s of [-1,1]){const ex=s<0?MX+3:MX+W-3;for(const [q,l,w,k] of [[-1.25,9,1.7,.3],[1.2,8,1.6,.5],[-.82,14,2.4,.15],[.8,12,2.2,.62],[-.42,12,2.1,.4],[.4,15,2.5,.05],[0,19,3,0]])shard(g,B,ex,cy+q*H*.36,s>0?q*.78:Math.PI-q*.78,l*(.92+.16*R()),w,gl(k+(s>0?.5:0)))}
+  for(let x=W*.07;x<W*.95;x+=5+R()*11){const l=4+R()*8*(.5+ab(x/W-.5)*1.3),b=MT+g.bt[fl(x)]-2;for(let k=0;k<l;k++){const h=1.9*(1-k/l);for(let u=-2;u<=2;u++)if(ab(u)<=h){const i=at(g,MX+x+u,b+k);if(i>=0&&!g.IN[i])ov(B,i,u<0?C('#e8faff'):u===0?C('#a8e2ff'):C('#4f9be4'),.95)}}} // つらら
+  for(let x=W*.05;x<W*.97;x+=6+R()*24)shard(g,B,MX+x,MT+g.tp[fl(x)]+3,-Math.PI/2+(x/W-.5)*1.5+(R()-.5)*.7,6+R()*8*(.5+ab(x/W-.5)),1.3+R()*.9,gl(R()));
+  for(let k=0;k<22;k++){const f=k%3===0?F:B,x0=R()*g.cw,ph=R(),sz=R(),w=R(),p=(T+ph)%1,x=x0+sin((p+w)*PI2)*4,y=p*(g.ch+6)-3,a=mn(1,p*6,(1-p)*6)*.95;if(f===F&&ab(x-g.cw/2)<W*.33&&y>MT&&y<MT+H)continue;dot(g,f,x,y,C('#f4fcff'),a);if(sz>.5)for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]])dot(g,f,x+u,y+v,C('#a8e2ff'),a*.75);if(sz>.8)for(const [u,v] of [[2,0],[-2,0],[0,2],[0,-2]])dot(g,f,x+u,y+v,C('#d8f4ff'),a*.6)}
+  for(let k=0;k<8;k++){const [x,y,nx,ny]=rim(g,R()*g.per),e=2+R()*9;spark(g,F,x+nx*e,y+ny*e,C('#bff0ff'),1+fl(R()*2.6),mx(0,sin(((T+R())%1)*PI2))**4)}}};
+// 雷：縁を走る稲妻。数コマだけ強く光って消える
+G.bolt={n:24,ms:62,d(g,B,F,T,f,N){const R=rng(19),A=[];for(let k=0;k<17;k++)A.push({s:fl(k*N/17+R()*2),p:R()*g.per,l:40+R()*74,h:R(),q:fl(R()*1e6)});
+  let fx=0;for(const a of A){const e=wrap(f-a.s,N);if(e<4)fx=mx(fx,[1,.7,.4,.2][e])}
+  glow(g,B,T,{r:12+3*fx,k:.42+.4*fx,s:23,col:(x,y,d)=>d<.22?mixc(C('#fff6b8'),C('#8a8cff'),d/.22):mixc(C('#8a8cff'),C('#2a20b8'),cl((d-.22)/.8))});
+  const Y=[C('#ffffff'),C('#fff27a'),C('#ffd21e')],V=C('#7a7cff');
+  for(const a of A){const e=wrap(f-a.s,N);if(e>=4)continue;const r=rng(a.q+(e>1?7:0)),al=[1,1,.75,.4][e];let P0=null;const pts=[];for(let u=0;u<=a.l;u+=5+r()*3){const [x,y,nx,ny]=rim(g,a.p+u),o=u===0||u>a.l-6?1:2+r()*11;pts.push([x+nx*o+(r()-.5)*3,y+ny*o+(r()-.5)*3,nx,ny])}
+    const seg=(x0,y0,x1,y1,w)=>line(g,x0,y0,x1,y1,(x,y)=>{for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]])lit(g,B,x+u,y+v,e<2?Y[2]:V,.42*al*w);const i=at(g,x,y);if(i>=0)ov(B,i,e===0?Y[0]:e===1?Y[1]:e===2?Y[2]:V,al*w)});
+    for(let k=1;k<pts.length;k++){seg(pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1],1);if(r()<.42&&e<3){const [x,y,nx,ny]=pts[k],L=5+r()*8,q=(r()-.5)*1.6;seg(x,y,x+(nx+q)*L*.6,y+(ny+q*.3)*L*.6,.8);}}
+    if(e<3)for(const [x,y] of [pts[0],pts[pts.length-1]])spark(g,F,x,y,Y[1],3-e,al);
+    if(a.h<.45&&e<3){const lf=a.h<.22,x0=MX+(lf?6+r()*g.W*.13:g.W*.87-6+r()*g.W*.13);let x=x0,y=MT-5;while(y<MT+g.H+6){const nx=x+(r()-.5)*9,ny=y+4+r()*4;line(g,x,y,nx,ny,(u,v)=>{for(const s of [1,-1])lit(g,F,u+s,v,Y[2],.35*al);dot(g,F,u,v,e===0?Y[0]:Y[1],al*.95)});x=nx;y=ny}}}}};
+// 風：先が渦をまく風のすじと、舞う葉
+const LF=[['..gG.','.gGGd','gGGd.','.dd..'],['...g.','..gGd','.gGGd','.Gd..','d....'],['..g..','.gGG.','.GGd.','..d..','..d..'],['.g...','gGd..','gGGd.','.dGGd','...d.']],LP={g:C('#d6ffae'),G:C('#6bd061'),d:C('#2a7d45')};
+G.gale={n:28,ms:65,d(g,B,F,T){glow(g,B,T,{r:11,k:.46,s:27,col:(x,y,d)=>mixc(C('#b8ffdc'),C('#0b6e4c'),cl(d))});
+  const cx=g.cw/2,cy=MT+g.H/2,R=rng(66),S=[C('#ffffff'),C('#d4ffe8'),C('#8af0bc'),C('#3cc487'),C('#1a8f63')];
+  for(let q3=0;q3<3;q3++){const ph0=q3/9+R()*.04,o=(q3+R()*.8)/3,rx=g.W/2+3+o*14,ry=g.H/2+3+o*12,tl=1.05+R()*.75,tt=(R()-.5)*8,wv=R()*PI2,pos=a=>[cx+cos(a)*rx,cy+sin(a)*ry+cos(a)*tt+sin(a*5+wv)*1.6],n=420;for(let j=0;j<3;j++){const h=(T/3+ph0+j/3)*PI2;
+    for(let s=n;s>=0;s--){const q=s/n,a=h-q*tl,[x,y]=pos(a),b=sin(a)>.12&&ab(cos(a))<.94?F:B,c=S[mn(4,fl(q*5))],w=(1-q)**.9;dot(g,b,x,y,c,w);if(q<.72)dot(g,b,x,y+1,S[mn(4,fl(q*5)+1)],w*.85);if(q<.3)dot(g,b,x,y-1,S[2],w*.5)}
+    const [x0,y0]=pos(h),b=sin(h)>.12&&ab(cos(h))<.94?F:B,dr=-Math.sign(sin(h)||1),r0=4.4;for(let s=0;s<80;s++){const q=s/80,a=q*8.6,r=r0*(1-q*.82),x=x0+dr*sin(a)*r,y=y0+(sin(h)>0?-1:1)*(r0-cos(a)*r);dot(g,b,x,y,S[q<.6?0:1],.95)}}}
+  for(let k=0;k<4;k++){const ph=R(),rx=g.W/2+2+R()*18,ry=g.H/2+4+R()*13,fr=R();for(let j=0;j<3;j++){const a=(T/3+ph+j/3)*PI2;sprite(g,sin(a)>0?F:B,cx+cos(a)*rx,cy+sin(a)*ry+sin(a*2+k)*3,LF[fl(((T*2+fr)%1)*4)],LP,1)}}}};
+// 桜：枝に花が咲き、花びらが流れる
+const PT=[['.aa.','aaab','.bbc'],['aa..','aab.','.abc','..c.'],['.a..','aab.','aabc','.bc.'],['..aa','.aab','abb.','.c..'],['aaab','.bbc']],PP={a:C('#ffe6f0'),b:C('#ffa9cb'),c:C('#e8639b')};
+function blossom(g,b,x,y,r,rot){for(let v=-r-1;v<=r+1;v++)for(let u=-r-1;u<=r+1;u++){const d=Math.hypot(u,v),a=Math.atan2(v,u)+rot,w=ab(cos(a*2.5)),R=r*(.56+.5*w**.7)-(w>.97?r*.13:0);if(d>R)continue;const q=d/r;dot(g,b,x+u,y+v,q<.2?C('#ffe98a'):q<.38?C('#d83a7c'):w<.34?C('#f58ab6'):q>.72?C('#ffeaf3'):C('#ffc3da'),1)}}
+G.sakura={n:32,ms:95,d(g,B,F,T){const {W,H}=g;glow(g,B,T,{r:13,k:.6+.08*sin(T*PI2),s:37,col:(x,y,d)=>mixc(C('#ffcfe4'),C('#c22a78'),cl(d))});
+  const R=rng(12),br=[C('#7a4a44'),C('#54302e')],tw=(x,y)=>{dot(g,B,x,y,br[0]);dot(g,B,x,y+1,br[1])};
+  for(let k=0;k<=W;k++){const q=k/W,x=MX+W+15-q*W*.42,y=MT-3-sin(q*2.6)*9+q*5;tw(x,y);if(q<.55)tw(x,y+1)} // 右上の枝
+  for(let k=0;k<=W;k++){const q=k/W;tw(MX-15+q*W*.32,MT+H+3+sin(q*2.7)*6-q*3)} // 左下の枝
+  for(const [x,y,r,a] of [[W+4,-9,6,.2],[W-9,-13,4,1],[W+13,-1,4,.5],[W-24,-9,5,.9],[W-40,-12,3,.1],[W-52,-6,4,.6],[-5,H+6,6,.5],[7,H+11,4,0],[-14,H-1,4,.9],[20,H+7,5,.3],[33,H+11,3,.7]])blossom(g,B,MX+x,MT+y,r,a);
+  for(let k=0;k<26;k++){const ph=R(),x0=R()*(g.cw+44)-4,sw=R()*PI2,fr=R(),f=R()<.4?F:B,p=(T+ph)%1,x=x0-p*38+sin(p*PI2+sw)*5,y=p*(g.ch+8)-4,a=mn(1,p*7,(1-p)*7);if(f===F&&y>MT+2&&y<MT+H-2&&ab(x-g.cw/2)<W*.34)continue;sprite(g,f,x,y,PT[fl(((T*2+fr)%1)*5)],PP,a)}}};
+// 聖光：縁から光のすじがのび、羽根が舞う
+const FT=[['.....www.','...wwwwg.','..wwwwgg.','.wwwwgg..','wwwggg...','.ggg.....','b........'],['..www....','.wwwwww..','.gwwwwwg.','..ggwwwgg','....gggb.'],['www......','wwwww....','.gwwwww..','..ggwwwg.','....gggb.','.......b.']],FTP={w:C('#ffffff'),g:C('#cfdcf5'),b:C('#93a4c8')};
+G.halo={n:32,ms:95,d(g,B,F,T){const a=C('#fffdf0'),b=C('#ffe594'),c=C('#d9902a'),p=.5-.5*cos(T*PI2);
+  for(const i of g.act){const d=g.D[i],P=g.P[i]+(g.X[i]&&g.Y[i]?Math.atan2(g.Y[i],g.X[i])*9:0),v=n3(P/5.2,0,T*4,4,41)*.6+n3(P/2.3,0,T*4,4,43)*.4,L=5+(19-9*cl(-g.Y[i]/(d||1)))*sm(.38,.82,v);if(d>L)continue;ad(B,i,mixc(b,c,cl(d/20)),(1-d/L)**1.1*(.25+.95*sm(.35,.8,v)))}
+  glow(g,B,T,{r:7+2*p,k:.85,s:44,col:(x,y,d)=>d<.45?mixc(a,b,d/.45):mixc(b,c,cl((d-.45)/.8))});
+  const R=rng(91);for(let k=0;k<9;k++){const ph=R(),x0=MX-14+R()*(g.W+28),p=(T+ph)%1,x=x0+sin((p*1.0+R())*PI2)*8,y=p*(g.ch+8)-4,f=k%2?F:B;if(f===F&&y>MT&&y<MT+g.H&&ab(x-g.cw/2)<g.W*.35)continue;sprite(g,f,x,y,FT[fl(((p*3+R())%1)*3)],FTP,mn(1,p*7,(1-p)*7))}
+  embers(g,B,T,R,14,[[1,1,1],C('#fff2b0'),C('#ffd35a')],{rise:26,y0:MT,dy:g.H});for(let k=0;k<6;k++){const [x,y,nx,ny]=rim(g,R()*g.per),e=2+R()*8;spark(g,F,x+nx*e,y+ny*e,C('#fff0b0'),2+fl(R()*2),mx(0,sin(((T+R())%1)*PI2))**4)}}};
+// 鬼火：下に霧がたまり、青い火の玉がまわりをめぐる
+const WP=['#f4fffb','#a8ffe6','#3fe6d0','#1b98b8','#1a4f8a','#122a52'].map(C);
+G.wisp={n:32,ms:85,d(g,B,F,T){fire(g,B,T,{pal:[C('#2f8f9a'),C('#257a8c'),C('#1c5f78'),C('#174a66'),C('#123752'),C('#0d2740')],al:[.8,.75,.68,.55,.4,.24],up:14,sd:16,dn:14,sp:2,wx:12,wy:10,bias:.36,s:52});
+  glow(g,B,T,{r:7,k:.4+.08*sin(T*PI2),s:53,col:(x,y,d)=>mixc(C('#8ffff0'),C('#0f5f86'),cl(d))});
+  const cx=g.cw/2,cy=MT+g.H/2-1,R=rng(3);for(let k=0;k<7;k++){const a=(T+k)/7*PI2,rx=g.W/2+11,ry=g.H/2+7,x=cx+cos(a)*rx,y=cy+sin(a)*ry-3+sin(T*PI2*2+a*7)*2,ft=sin(a)>0,b=ft?F:B,sc=.86+.26*sin(a),r=6.6*sc,X0=fl(x-r*2),X1=fl(x+r*2);
+    for(let yy=fl(y-r*2.6);yy<=y+r*1.4;yy++)for(let xx=X0;xx<=X1;xx++){const i=at(g,xx,yy);if(i<0)continue;const u=xx-x+sin((yy-y)/2.6+T*PI2*3+x*.09)*(yy<y?mn(2,(y-yy)*.22):0),v=yy-y,q=Math.hypot(u,v*(v<0?.46:1.05))/r,e=1.02-q+(n2(xx/2.4,yy/3+T*8,8,60)-.5)*.42;for(let z=0;z<6;z++)if(e>[.72,.5,.3,.14,.02,-.12][z]){ov(b,i,WP[z],[1,1,.98,.9,ft?.4:.6,ft?.14:.3][z]);break}}}
+  embers(g,B,T,R,9,[C('#d8fff4'),C('#5fe8d8'),C('#1b7a9a')],{rise:22,y0:MT+4,dy:g.H})}};
+// 星海：星雲と、またたく星、流れ星
+G.galaxy={n:36,ms:90,d(g,B,F,T){const A=C('#2a1f8f'),Bc=C('#8a2fc8'),Cc=C('#ff5fb8'),Dc=C('#2f8fff');
+  for(const i of g.act){const x=i%g.cw,y=fl(i/g.cw),d=g.D[i]*(1+.55*cl(-g.Y[i]/(g.D[i]||1))),n=n3(x/17,y/12,T*3,3,71)*.6+n3(x/7,y/6,T*3,3,73)*.4,R=9+17*n;if(d>R)continue;const h=n3(x/26+9,y/15,T*2,2,75),k=(1-d/R)**.85*(.45+.85*n);ad(B,i,h<.42?mixc(Dc,A,h/.42):h<.62?mixc(A,Bc,(h-.42)/.2):mixc(Bc,Cc,cl((h-.62)/.22)),k)}
+  const R=rng(100);for(let k=0;k<58;k++){const x=R()*g.cw,y=R()*g.ch,i=at(g,x,y),z=R(),w=1+fl(R()*3),a=.35+.65*mx(0,sin((T*w+R())*PI2));if(i<0||g.IN[i]||g.D[i]>22)continue;const c=C(['#ffffff','#bfe0ff','#ffd8f4','#fff0b8'][k&3]);if(z>.8)spark(g,B,x,y,c,2,a);else dot(g,B,x,y,c,a)}
+  for(const [t0,x0,y0,dx,dy] of [[.05,.02,-17,1,.17],[.55,.98,-20,-.8,.2]]){const p=(T-t0+1)%1*2.6;if(p<1){const L=30,hx=MX+x0*g.W+dx*p*g.W*.95,hy=MT+y0+dy*p*g.H*2.2;for(let s=0;s<L;s++){const u=1-s/L;lit(g,B,hx-dx*s,hy-dy*s*.42,mixc(C('#6fa8ff'),[1,1,1],u),u*mn(1,(1-p)*5))}spark(g,B,hx,hy,C('#dff0ff'),2,mn(1,(1-p)*5))}}}};
+// 虹彩：縁を流れる虹と、ゆれる光の幕
+const HUE=h=>{h=wrap(h,1)*6;const f=k=>cl(ab((h+k)%6-3)-1);return [f(0),f(4),f(2)]};
+const RB=h=>mixc(HUE(h),[1,1,1],.16);
+G.rainbow={n:32,ms:80,d(g,B,F,T){for(const i of g.act){const d=g.D[i],P=g.P[i],Q=P+(g.X[i]&&g.Y[i]?Math.atan2(g.Y[i],g.X[i])*9:0),c=RB(P/g.per*2-T+d*.012),v=n3(Q/6.5,0,T*4,4,81)*.6+n3(Q/3,0,T*4,4,83)*.4,u=sm(-.7,1,g.Y[i]/(d||1)),L=6+3*u+(9+8*u)*sm(.3,.8,v);if(d<L)ad(B,i,c,(1-d/L)**1.15*(.55+.6*v));if(d<3.2)ad(B,i,mixc(c,[1,1,1],.35),(1-d/3.2)*.55)}
+  const R=rng(55);for(let k=0;k<13;k++){const [x,y,nx,ny]=rim(g,R()*g.per),e=1+R()*13,p=(T+R())%1;spark(g,R()<.6?F:B,x+nx*e,y+ny*e,RB(R()),1+fl(R()*3),mx(0,sin(p*PI2))**3)}
+  embers(g,B,T,R,10,[[1,1,1],C('#d8f0ff'),C('#a0b8ff')],{rise:24})}};
+// 黄金雨：コインがふき上がって降る
+const CN=[['..ooooo..','.oyyyyyo.','oywwyyyyo','oywyoyydo','oywyoyydo','oyyyoyydo','oyyyyyddo','.oyyydddo.'.slice(0,9),'..ooooo..'],['..oooo..','.oyyyyo.','.owyoyo.','.owyoyo.','.owyoyo.','.oyyoyo.','.oyyydo.','.oyyddo.','..oooo..'],['..ooo.','.oyyo.','.owyo.','.owyo.','.owyo.','.owyo.','.oydo.','.oydo.','..ooo.'],['.oo.','.yo.','.wo.','.wo.','.wo.','.yo.','.yo.','.do.','.oo.'],['.ooo..','.oyyo.','.oywo.','.oywo.','.oywo.','.oywo.','.odyo.','.odyo.','.ooo..']],CNP={o:C('#7a3e06'),y:C('#ffcb32'),w:C('#fffbd8'),d:C('#dd9018')};
+G.jackpot={n:28,ms:80,d(g,B,F,T){const a=C('#fff0a8'),b=C('#ffb01e'),c=C('#9a3c08');glow(g,B,T,{r:12,k:.72+.12*sin(T*PI2),s:61,col:(x,y,d)=>d<.36?mixc(a,b,d/.36):mixc(b,c,cl((d-.36)/.8))});
+  const R=rng(7);for(let k=0;k<22;k++){const ph=(k+R()*.6)/22,p=(T+ph)%1,sd=R()*2-1,x0=MX+g.W/2+sd*g.W*.44,vx=sd*g.W*.1+(R()-.5)*24,ap=g.H*.5+7+R()*13,t1=.36+R()*.06,gr=2*ap/(t1*t1)/2,x=x0+vx*p,y=MT+g.H*.5-ap+gr*(p-t1)**2,rr=R(),sp=R()<.5?2:3,f=p>t1&&rr<.55&&(ab(x-g.cw/2)>g.W*.36||y>MT+g.H-2||y<MT-2)?F:B;if(y>g.ch+5)continue;sprite(g,f,x,y,CN[[0,1,2,3,4][fl(((p*sp+R())%1)*5)]],CNP,cl((g.ch-2-y)/7))}
+  for(let k=0;k<13;k++){const [x,y,nx,ny]=rim(g,R()*g.per),e=1+R()*13,p=(T+R())%1;spark(g,R()<.6?F:B,x+nx*e,y+ny*e,C('#ffe88a'),1+fl(R()*3),mx(0,sin(p*PI2))**3)}}};
+// ひみつ：器の文字がまわりをめぐる
+const GL=['#####..#...###..#..#####','#...######...##...######','.#..#####..#..#####.#.#.#','#####.#.#.#####...#.#####','..#..####.#.#.#####.#..#'];
+function glyph(k){const r=rng(900+k*13),o=[];const put=(x,y,l,h)=>{for(let j=0;j<h;j++)for(let i=0;i<l;i++)o.push([x+i,y+j])};put(0,0,5,1);if(r()<.7)put(1,3,3,1);if(r()<.6)put(0,6,5,1);if(r()<.65)put(2,0,1,r()<.5?9:5);else{put(0,0,1,7);put(4,0,1,7)}if(r()<.5){put(0,3,1,5);put(4,4,1,4)}if(r()<.5)put(0,8,2,1);if(r()<.5)put(3,8,2,1);if(r()<.4)put(4,2,1,1);return o}
+G.glyph={n:36,ms:85,d(g,B,F,T){const a=C('#ffe2c4'),b=C('#ff3f4e'),c=C('#5a0618'),p=.5-.5*cos(T*PI2),GD=C('#ffd35a'),GW=C('#fff6d2'),GB=C('#a8641c');
+  fire(g,B,T,{pal:[C('#9c1426'),C('#821022'),C('#680c1e'),C('#4e081a'),C('#380616'),C('#260410')],al:[.95,.9,.82,.68,.5,.3],up:20,sd:15,dn:12,sp:2,wx:11,wy:15,bias:.36,s:68});
+  glow(g,B,T,{r:8+2*p,k:.62+.2*p,s:65,col:(x,y,d)=>d<.26?mixc(a,b,d/.26):mixc(b,c,cl((d-.26)/.8))});
+  for(const i of g.act){const P=g.P[i],d=g.D[i],v=n2(P/3,T*3,3,67),L=6+17*sm(.62,.95,v);if(g.Y[i]>0&&g.X[i]===0&&d<L)ad(B,i,GD,(1-d/L)*.6*sm(.6,.9,v))}
+  const cx=g.cw/2,cy=MT+g.H/2,rp=g.W<140?3:4,n=rp*5;for(let k=0;k<n;k++){const A=(T/rp+k/n)*PI2,x=cx+cos(A)*(g.W/2+14),y=cy+sin(A)*(g.H/2+11),ft=sin(A)>0,al=.5+.45*sin(A),hot=wrap(T*2-(k%5)/5,1)<.1,b2=ft?F:B;
+    for(const [u,v] of glyph(k%5*2+(k%5>2?1:0))){const X=x+u-2,Y=y+v-4;for(const [q,w] of [[1,0],[-1,0],[0,1],[0,-1]])lit(g,b2,X+q,Y+w,C('#c8321e'),.1+.2*al);dot(g,b2,X,Y,hot?[1,1,1]:ft?mixc(GD,GW,al):mixc(GB,GD,al*1.3),.5+.5*al)}}
+  const R=rng(41);embers(g,B,T,R,10,[GW,GD,C('#b0481c')],{rise:24,y0:MT,dy:g.H})}};
+
+// 1つ分の絵を作る。{cw,ch,n,ms,b:縦に並べた絵,f:同}
+function render(id,W,H,mask,mk,step){
+  const A=G[id];if(!A)return null;const g=map(W,H,mask),N=A.n,out=[0,1].map(()=>{const c=mk(g.cw,g.ch*N);return {c,x:c.getContext('2d')}});
+  const B=new Float32Array(g.n*4),F=new Float32Array(g.n*4),im=out[0].x.createImageData(g.cw,g.ch);let any=false;
+  const flush=(b,o,f)=>{const q=im.data;let z=0;for(let i=0;i<b.length;i+=4){const r=b[i],s=b[i+1],t=b[i+2],a=mn(1,mx(b[i+3],r,s,t));if(a<.012||i<g.cw*4||i>=b.length-g.cw*4){q[i+3]=0;continue}z=1;q[i]=mn(255,r/a*255);q[i+1]=mn(255,s/a*255);q[i+2]=mn(255,t/a*255);q[i+3]=a*255}o.x.putImageData(im,0,f*g.ch);return z};
+  const one=f=>{B.fill(0);F.fill(0);A.d(g,B,F,f/N,f,N);flush(B,out[0],f);if(flush(F,out[1],f))any=true};
+  const res={cw:g.cw,ch:g.ch,n:N,ms:A.ms,b:out[0].c,f:out[1].c,get front(){return any}};
+  if(step)return {res,N,one};for(let f=0;f<N;f++)one(f);return res;
+}
+return {render,G,MX,MT,MB};
+})();
+
+// ---------- オーラを画面に出す ----------
+// 使い方：auraBox(オーラのid, 称号のid（なければ null）, 名前) を HTML に入れるだけ。絵は後から描いて、class（au-… うしろ・af-… 前）に CSS で当てる。
+//   絵はオーラ×称号ごとに1回だけ作る（1コマずつ、手のあいた時間に）。戦闘中は作らない。動きは CSS のコマ送りなので、出したあとは計算しない。
+const AUR={st:new Map(),q:[],run:false,mask:{},w:{},max:48};
+const auraTick=ms=>new Promise(r=>setTimeout(r,ms||0));
+function auraTxtW(s,px){return AUR.w[px+s]??=(()=>{const g=cvs(1,1).getContext('2d');g.font=`${px}px ${getComputedStyle(document.body).fontFamily}`;return Math.ceil(g.measureText(s).width)})()}
+function auraBox(au,title,name){
+  const t=PROF_TITLES[title];let w,h,key,src=null,inner;
+  if(t?.img){w=t.w;h=t.h;key=title;src=t.img;inner=profTitleHtml(title)}
+  else if(t){w=auraTxtW(t.n,12)+18;h=22;key='t'+w;inner=`<span class="pft pr${t.r} pfw" style="width:${w}px">${esc(t.n)}</span>`}
+  else{w=Math.ceil((auraTxtW(name,16)+26)/6)*6;h=28;key='n'+w;inner=`<span class="pfnm pfw" style="width:${w}px">${esc(name)}</span>`} // 称号がないときは名前にまとう
+  auraNeed(au,key,w,h,src);
+  return `<span class="pfa"><i class="pfa-b au-${au}-${key}" aria-hidden="true"></i>${inner}<i class="pfa-f af-${au}-${key}" aria-hidden="true"></i></span>`;
+}
+function auraNeed(id,key,w,h,src){
+  const k=id+'-'+key;if(AUR.st.has(k)||!TitleAura.G[id])return;
+  AUR.st.set(k,null);AUR.q.push({id,k,key,w,h,src});if(!AUR.run){AUR.run=true;setTimeout(auraWork,0)}
+}
+// プレートの絵の、透明でない所（1＝あり）
+async function auraMask(j){
+  if(!j.src)return null;if(AUR.mask[j.key])return AUR.mask[j.key];
+  const im=new Image();im.src=j.src;await im.decode();const c=cvs(j.w,j.h),x=c.getContext('2d');x.drawImage(im,0,0,j.w,j.h);
+  const d=x.getImageData(0,0,j.w,j.h).data,m=new Uint8Array(j.w*j.h);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>60?1:0;return AUR.mask[j.key]=m;
+}
+const auraUrl=c=>new Promise(r=>c.toBlob(b=>r(b?URL.createObjectURL(b):c.toDataURL())));
+const auraShown=k=>document.getElementsByClassName('au-'+k).length>0;
+async function auraMake(j){
+  const {res,N,one}=TitleAura.render(j.id,j.w,j.h,await auraMask(j),cvs,true);
+  let t=performance.now();for(let f=0;f<N;f++){one(f);if(performance.now()-t>9){await auraTick();while(BT)await auraTick(600);t=performance.now()}}
+  const b=await auraUrl(res.b),f=res.front?await auraUrl(res.f):null,H=res.ch*N,s=document.createElement('style');res.b.width=res.f.width=0;
+  s.textContent=`.pfa>.au-${j.k},.pfa>.af-${j.k}{width:${res.cw}px;height:${res.ch}px;background-size:${res.cw}px ${H}px;--ah:-${H}px;animation:pfau ${N*res.ms}ms steps(${N}) infinite;opacity:1}.pfa>.au-${j.k}{background-image:url(${b})}.pfa>.af-${j.k}{${f?`background-image:url(${f})`:'display:none'}}`;
+  document.head.appendChild(s);AUR.st.set(j.k,{s,u:[b,f]});
+  for(const [k,v] of AUR.st){if(AUR.st.size<=AUR.max)break;if(!v||auraShown(k))continue;v.s.remove();v.u.forEach(u=>u?.startsWith('blob:')&&URL.revokeObjectURL(u));AUR.st.delete(k)} // 古い物から片づける
+}
+async function auraWork(){
+  while(AUR.q.length){const j=AUR.q.shift();
+    if(!auraShown(j.k)){AUR.st.delete(j.k);continue} // もう画面にない
+    try{while(BT)await auraTick(600);await auraMake(j)}catch(e){console.warn('オーラを描けませんでした',j.k,e?.message||e)}
+    await auraTick();
+  }
+  AUR.run=false;
 }
 //@@file js/99_start.js
 cloudBoot();
