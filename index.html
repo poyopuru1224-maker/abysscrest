@@ -1563,7 +1563,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .dbPlan .dbWho{grid-area:1/3}.dbPlan .dbPts{grid-area:2/3}
 .dbPlan .dbSlot small{font-size:10px}
 }
-</style><style>/*@@css 35@@*/#dbFlash{position:fixed;z-index:2147483000;right:12px;top:calc(12px + env(safe-area-inset-top));width:min(352px,calc(100vw - 24px));max-width:none;display:grid;gap:7px;background:linear-gradient(115deg,#331e32,#160f22);border:2px solid #e6b568;box-shadow:0 0 0 3px #150b14,0 6px 20px #0009;padding:10px 12px;color:#fff3da;font-size:14px;line-height:1.3;white-space:normal;font-variant-numeric:tabular-nums;cursor:pointer}
+</style><style>/*@@css 35@@*/#dbFlash{position:fixed;z-index:2147483000;right:12px;top:calc(12px + env(safe-area-inset-top));width:min(352px,calc(100vw - 24px));max-width:none;display:grid;gap:7px;background:linear-gradient(115deg,#331e32,#160f22);border:2px solid #e6b568;box-shadow:0 0 0 3px #150b14,0 6px 20px #0009;padding:10px 12px;color:#fff3da;font-size:14px;line-height:1.3;white-space:normal;font-variant-numeric:tabular-nums;cursor:pointer;isolation:isolate}
 #dbFlash .dbFlashHead{color:#ffda86;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
 #dbFlash small{font-size:11px;color:#ecd6c2}
 #dbFlash .dbFlashPlaces{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -1571,12 +1571,58 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 #dbFlash .dbFlashPlaces b{font-size:17px;color:#fff}
 #dbFlash .dbFlashPlaces span:first-child b{color:#ffda86}
 #dbFlash .dbFlashMoney{font-size:13px}
-</style><style>/*@@css 36@@*/.gpCalls{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0 5px}
-.gpCalls button{flex:1 0 auto;color:#ffe5a2}
+#dbFlash :is(.dbFlashPlaces,.dbFlashMoney,.fwMore){text-align:center}#dbFlash .dbFlashPlaces .me{box-shadow:inset 0 0 0 2px #ffcf5a}
+#dbFlash>.btn{margin:0;justify-self:stretch}
+/* 自分の馬がいるとき。勝ったら金色の札 */
+.fwOwn{display:flex;align-items:center;gap:8px;padding:7px 9px;background:#100c17}.fwOwn>span{flex:1;min-width:0;display:grid;gap:1px}.fwOwn strong{font-weight:400;font-size:16px;line-height:1.3;color:#e6dfe6;display:flex;align-items:center;gap:5px}.fwOwn b{font-weight:400;font-size:17px;color:#ffe9b0;display:flex;align-items:center;gap:6px}.fwMn{font-size:13px}.fwMn em{font-style:normal;color:#79ffd2;font-size:16px}.fwMn small{display:inline-block}.fwMore{font-size:12.5px;color:#ecd6c2}
+.fwOwn canvas{flex:none;width:78px;height:69px;margin:-8px 0 -2px -4px}
+.fwOwn.p2{box-shadow:inset 0 0 0 2px #b9c4d8}.fwOwn.p2 strong{color:#e6eefc}.fwOwn.p3{box-shadow:inset 0 0 0 2px #c08a5a}.fwOwn.p3 strong{color:#f4c89a}
+#dbFlash.win{border-color:#ffe27a;background:linear-gradient(115deg,#6a3a08,#331a10 55%,#5a2f08);box-shadow:0 0 0 3px #150b14,0 0 26px #ffb52e99,0 6px 20px #0009;animation:fwIn .5s steps(8) both,fwGlow 1.6s steps(8) .5s infinite alternate;overflow:hidden}
+#dbFlash.late{animation-delay:var(--late),calc(var(--late) + .5s)} /* 高さのない画面では、帯が終わってから札を出す */
+#dbFlash.win:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#fff6c055 48% 52%,transparent 60%) no-repeat;background-size:220% 100%;animation:fwShine 2.8s steps(28) .6s infinite;pointer-events:none}
+#dbFlash.win .fwOwn{background:linear-gradient(#2a1208cc,#160a06cc);box-shadow:inset 0 0 0 2px #ffcf5a}#dbFlash.win .fwOwn strong{font-size:20px;color:#ffe27a;text-shadow:0 2px #5a2600}
+@keyframes fwIn{from{transform:translateX(110%)}}@keyframes fwGlow{to{box-shadow:0 0 0 3px #150b14,0 0 40px #ffd45ecc,0 6px 20px #0009}}@keyframes fwShine{from{background-position:160% 0}to{background-position:-80% 0}}
+/* 持ち馬が勝ったときの帯 */
+#winCut{--ink:#ffcf54;position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden;contain:strict}
+#winCut[data-g=G3]{--ink:#75ebc2}#winCut[data-g=G2]{--ink:#7dcfff}#winCut[data-g=G1]{--ink:#ff826c}#winCut[data-g=GP]{--ink:#ffe27a}
+.wcRay{position:absolute;left:50%;top:51%;width:170vmax;height:170vmax;margin:-85vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--ink) 34%,transparent) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 34%);mask:radial-gradient(circle,#000 6%,transparent 34%);animation:wcFade var(--ms) both,wcSpin 14s linear infinite}
+.wcBand{position:absolute;left:0;right:0;top:51%;height:clamp(150px,25vw,236px);transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,28px);background:linear-gradient(90deg,#16060ecc,#2c0f1cf5 22% 78%,#16060ecc);border-block:6px double var(--ink);box-shadow:0 0 0 4px #12060a,0 0 44px color-mix(in srgb,var(--ink) 50%,transparent);animation:wcBand var(--ms) both}
+.wcLine{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 60px,#fff3 60px 116px,transparent 116px 150px,#ffd97a33 150px 230px,transparent 230px 300px) 0 18%/300px 3px repeat-x,repeating-linear-gradient(90deg,#fff2 0 80px,transparent 80px 220px) 0 52%/220px 3px repeat-x,repeating-linear-gradient(90deg,transparent 0 40px,#ffd97a40 40px 150px,transparent 150px 260px) 0 84%/260px 3px repeat-x;animation:wcLine .5s linear infinite}
+.wcBand canvas{position:relative;flex:none;width:clamp(130px,24vw,312px);height:auto;margin-bottom:clamp(0px,1vw,10px);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ink) 70%,transparent));animation:wcHorse .75s steps(14) .16s both}
+.wcTx{position:relative;display:grid;gap:clamp(1px,.6vw,7px);justify-items:start;min-width:0;text-shadow:0 3px #12060a}
+.wcTx small{font-size:clamp(12px,1.6vw,18px);color:var(--ink);letter-spacing:.08em}
+.wcTx strong{font-weight:400;font-size:clamp(21px,5vw,60px);line-height:1.15;white-space:nowrap;color:#fff4c8}
+.wcTx strong i{display:inline-block;font-style:normal;text-shadow:none;background:linear-gradient(#fffbe4 22%,#ffdf6a 55%,#f09a2a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6a2c04) drop-shadow(0 2px 0 #1c0a06);animation:wcPop .34s steps(6) calc(.42s + var(--n)*.055s) both}
+.wcTx b{font-weight:400;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:clamp(16px,2.6vw,30px);color:#fff3da;animation:wcUp .35s steps(6) .95s both}.wcTx em{font-style:normal;color:#ffe27a}.wcTx u{text-decoration:none}
+#winCut s{position:absolute;top:-14px;width:8px;height:12px;animation:wcRain var(--t) linear var(--d) both}#winCut s:nth-child(3n){width:6px;height:6px}
+#winCut[data-g=GP] .wcBand{border-image:linear-gradient(90deg,#ff7a8a,#ffd45e,#8af0a0,#7dcfff,#c79aff) 6}
+@keyframes wcBand{0%{clip-path:inset(50% 0)}7%,91%{clip-path:inset(-20px 0)}100%{clip-path:inset(50% 0)}}
+@keyframes wcFade{0%,100%{opacity:0}10%,86%{opacity:1}}@keyframes wcSpin{to{rotate:1turn}}@keyframes wcLine{to{background-position:-300px 18%,-220px 52%,-260px 84%}}
+@keyframes wcHorse{from{transform:translateX(-70vw)}}@keyframes wcPop{from{opacity:0;transform:translateY(-60%) scale(1.9)}70%{transform:translateY(4%) scale(.94)}}@keyframes wcUp{from{opacity:0;transform:translateY(60%)}}
+@keyframes wcRain{to{transform:translate(var(--x),112vh) rotate(720deg)}}
+</style><style>/*@@css 36@@*/.gpCalls{display:grid;gap:6px;margin:10px 0 5px}
+.gpTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.gpTabs button{min-height:36px;padding:3px 2px;font-size:15px;line-height:1.2;white-space:nowrap;color:#cdb4b0;background:#26121a;border:3px solid #5e3446}
+.gpTabs .on{color:#2a1408;background:#ffcf5a;border-color:#fff3c0;text-shadow:none}
+.gpSay{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.gpSay .btn{margin:0;min-width:0;min-height:42px;padding:4px 2px;font-size:15px;white-space:nowrap;color:#ffe5a2}
+.gpSay.t-joy .btn{color:#ffb8d0}.gpSay.t-sad .btn{color:#b8d0ff}.gpSay.t-etc .btn{color:#a8f4d4}
+.gpNos{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+.gpNos button{min-height:42px;padding:0;font-size:19px;line-height:1;color:var(--f);background:var(--b);border:3px solid #12060a;text-shadow:none}
+.gpNos .me{box-shadow:0 0 0 3px #ffcf5a}
+.gpCalls button:active{transform:translateY(2px)}
+#gpCallInfo{font-size:13px;text-align:center}
+@media(max-width:1000px){.gpSay{grid-template-columns:repeat(4,minmax(0,1fr))}.gpNos{grid-template-columns:repeat(8,minmax(0,1fr))}.gpNos button{min-height:38px}}
+@media(max-width:560px){.gpCalls{gap:4px;margin:6px 0 2px}.gpTabs button{font-size:min(13.5px,3.4vw);letter-spacing:-.04em;min-height:30px;padding:0}.gpSay{gap:4px}.gpSay .btn{font-size:min(13.5px,3.5vw);letter-spacing:-.03em;min-height:35px;padding:2px}.gpNos{gap:4px}.gpNos button{min-height:35px}#gpCallInfo{font-size:12px;line-height:1.3}} /* レースの絵・野次・参加者の頭が、1画面に入る高さ */
 #gpAir{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
-#gpAir span{position:absolute;border:2px solid #2a1932;color:#271832;background:#fff6dd;padding:4px 7px;font-size:clamp(12px,2vw,19px);font-weight:900;line-height:1.15;white-space:nowrap;box-shadow:2px 3px #190e26;animation:gpShout 1.85s both;transform:translate(-50%,-50%)}
-#gpAir span:after{content:"";position:absolute;left:25%;bottom:-7px;width:7px;height:7px;background:inherit;border:solid #271832;border-width:0 2px 2px 0;transform:rotate(45deg)}
-#gpAir .mine{background:#ffda64}
+#gpAirR{position:fixed;z-index:8800;left:0;right:0;top:calc(env(safe-area-inset-top) + 56px);height:min(46vh,380px);pointer-events:none;overflow:hidden}
+:is(#gpAir,#gpAirR) span{--c:#fff6dd;position:absolute;border:2px solid #2a1932;color:#271832;background:var(--c);padding:4px 7px;font-size:clamp(12px,2vw,19px);font-weight:900;line-height:1.15;white-space:nowrap;box-shadow:2px 3px #190e26;animation:gpShout 1.85s both;transform:translate(-50%,-50%)}
+:is(#gpAir,#gpAirR) span:after{content:"";position:absolute;left:25%;bottom:-7px;width:7px;height:7px;background:inherit;border:solid #271832;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#gpAirR span{font-size:clamp(15px,2vw,21px)}
+:is(#gpAir,#gpAirR) .t-joy{--c:#ffd9e6}:is(#gpAir,#gpAirR) .t-sad{--c:#cfdcf6}:is(#gpAir,#gpAirR) .t-etc{--c:#d6fbe8}
+:is(#gpAir,#gpAirR) .mine{--c:#ffda64}
+:is(#gpAir,#gpAirR) .no{--c:var(--b);color:var(--f);font-size:clamp(15px,2.4vw,23px)}
+:is(#gpAir,#gpAirR) .mine.no{box-shadow:0 0 0 2px #ffda64,3px 4px #190e26}
 @keyframes gpShout{0%{opacity:0;transform:translate(-50%,5%) scale(.65)}12%{opacity:1;transform:translate(-50%,-25%) scale(1.08)}75%{opacity:1}100%{transform:translate(-50%,-85%);opacity:0}}
 </style><style>/*@@css 37@@*/.gpNews{margin:14px 0;padding:clamp(10px,2vw,21px);background:repeating-linear-gradient(0deg,#65421a09 0 1px,transparent 1px 4px),#f2e8cf;color:#251c16;font:15px/1.55 "Yu Mincho","Hiragino Mincho ProN",serif;box-shadow:inset 0 0 0 3px #bfa981;text-align:left}
 .gpNews header,.gpLead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
@@ -1632,7 +1678,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .standDo{margin-left:auto;font-size:12px;color:#84edcc}.standDo b,.standMe small{color:#ffda82}.standMe{border-color:#e0ba69;background:#372a2a}
 /* 狭い画面：横に並べると称号が入らないので、参加者は野次のボタンの下へ回し、レースの絵を幅いっぱいにする */
 @media(max-width:1000px){.dbLive{display:flex;flex-direction:column}.derbyStream{display:contents}.dbLive>*{order:5}.derbyStream>.rv{order:1}.dbLive>.rcom{order:2}.dbLive>.gpCalls,.dbLive>#gpCallInfo{order:3}
- #raceStands{order:4;display:grid;grid-template-columns:auto minmax(0,1fr);margin-top:12px}.standHead{gap:8px}.standInfo{display:grid;align-items:center;justify-content:end;background:#362234;border:0;padding:5px 9px}
+ #raceStands{order:4;display:grid;grid-template-columns:auto minmax(0,1fr);margin-top:7px}.standHead{gap:8px}.standInfo{display:grid;align-items:center;justify-content:end;background:#362234;border:0;padding:5px 9px}
  .standList{grid-column:1/-1;height:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:4px;align-items:end;border-top:1px solid #654734}.standName{margin:0}}
 .dbBtns{margin-top:4px}
 /* 称号とオーラの札（カジノで名前が出る所）。オーラの外側のうすい所は、札のまわりに重ねてよい */
@@ -4423,7 +4469,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612250645'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612250823'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -8400,7 +8446,7 @@ const dbPack=c=>{const {tips,...x}=c;return dbJSON({...x,runners:x.runners.map(r
 const dbIds=c=>c.runners.map(r=>r.d.id);
 function dbUnpack(t){const c=JSON.parse(t);c.runners.forEach(r=>r.d=r.hz?hzDef(r.hz=hzClean(r.hz)):DEFS[r.d]||{...dbAll()[0],id:r.d,name:'？'});return c}
 function dbCompact(l){const s={...l};delete s.book;s.defend=l.book?.defend||{};return s}
-function dbStateSig(l,old){const s=dbCompact(l);if(old)delete s.hb;if(s.gp)s.gp={no:s.gp.no,ids:s.gp.ids};return dbHash(dbJSON(s))}
+function dbStateSig(l,old){const s=dbCompact(l);if(old)delete s.hb;else if(s.hb?.x){s.hb={...s.hb};delete s.hb.x}if(s.gp)s.gp={no:s.gp.no,ids:s.gp.ids};return dbHash(dbJSON(s))}
 function dbAdopt(l,text){
  const s=JSON.parse(text),defend=s.defend||{},book=l.book,hb=l.hb;delete s.defend;
  for(const k of Object.keys(l))delete l[k];
@@ -8761,22 +8807,6 @@ function dbPay(res,c,odds,ticket){
  });
  res.stake=ticket?.stake||0;res.pay=res.tix.reduce((s,b)=>s+b.pay,0);res.photo=!!res.fin&&res.fin[o[1]]-res.fin[o[0]]<.05;return res
 }
-function dbFlash(x){
- if(TAB==='casino'&&SUB==='race'&&!BT&&RACE?.no===x.no)return;
- const net=x.pay-x.stake,sign=net>0?'+':'',who=cloudUid,dev=DEV;
- const btn=document.createElement('button');
- btn.type='button';btn.id='dbFlash';btn.setAttribute('aria-live','polite');
- btn.innerHTML=`<span class="dbFlashHead">入線速報　${dbTime(x.no)}　${dbGrade(x.no)}<small>タップで閉じる ×</small></span>
- <span class="dbFlashPlaces">${x.order.slice(0,3).map((v,i)=>`<span>${place(i,x.tie)}着 <b>${v}番</b></span>`).join('')}</span>
- <span class="dbFlashMoney">払戻 ${fmt(x.pay)}　収支 <b style="color:${net>=0?'#79ffd2':'#ffa6ab'}">${sign}${fmt(net)}</b> コイン</span>`;
- document.getElementById('dbFlash')?.remove();
- btn.onclick=e=>{e.stopPropagation();btn.remove()};
- document.body.appendChild(btn);
- const watch=setInterval(()=>{
-   if(!btn.isConnected||dev!==DEV||who!==cloudUid||(!DEV&&(!cloudReady||cloudSigningOut))){btn.remove();clearInterval(watch)}
- },400)
-}
-
 function dbSettle(key='ticket'){
  const a=S.casino.race,t=a[key];
  if(!t||raidBench||cloudSigningOut||(!DEV&&!cloudReady))return;
@@ -8865,7 +8895,7 @@ function dbRanks(k){
  const pts=k==='day'?dbLeague.days:dbLeague.weeks,slot=dbSlot(),plan=dbOutlook(dbLeague,slot),HB=hzbRows(k==='day'?'d':'w'); // HB＝育てた馬
  const all=[...HB,...dbRank(pts).map(d=>({d,pt:pts[d.id]||0}))].sort((a,b)=>b.pt-a.pt);
  const heads=plan.map(({no,g,fixed})=>`<span class="dbSlot ${fixed?'locked':''}"><strong>${dbDay(no)!==dbDay(slot)?'翌':''}${dbTime(no)}</strong><small>${g}・${fixed?'確定':'仮'}</small></span>`).join('');
- return `<p class="mut">${k==='day'?'毎日0時更新 ／ G1 上位12体・G2 14体・G3 16体':'月曜0時更新 ／ GPは開催日0時の上位10体'}（日本時間）。育てた馬も、走ると同じ表に並びます。</p>${hzbTopHtml(all)}
+ return `<p class="mut">${k==='day'?'毎日0時更新 ／ G1 上位12体・G2 14体・G3 16体':'月曜0時更新 ／ GPは開催日0時の上位10体'}（日本時間）。育てた馬も、走ると同じ表に並びます（引退した馬は外れます）。</p>${hzbTopHtml(all)}
  <h3>次走予定　<span class="mut">直近3レース</span></h3>
  <p class="mut">確定欄は馬番、○ は出走見込み、― は出走予定なし。仮の予定は現在の順位と連闘条件に基づき、レース結果で変わります。</p>
  <div class="dbPlan"><div class="dbPlanTop"><span>順位・キャラ ／ pt</span>${heads}</div>`+all.map(({d,pt},i)=>
@@ -9032,50 +9062,71 @@ function slipHTML(R){
    <div class="row" style="justify-content:space-between;margin:10px 0 6px"><span>${paid?"追加分":"合計"} <b>${coin(tot)}</b></span><span class="mut">所持 ${coin(S.coins)}</span></div>
    <button class="btn pri big" data-a="rgo" ${!tot||S.coins<tot?'disabled':''} style="width:100%">${paid?'追加購入を確定する':'馬券を確定する'}</button>${DEV?'':'<p class="mut" style="font-size:13px">確定後、表示名・買い目・金額が同じレースの「みんなの馬券」に公開されます。</p>'}</div>`;
 }
-// レース中の画面
-const derbyCalls=['差せ！','粘れ！','行けー！','そのまま！','まくれ！','逃げ切れ！'];
-function callBar(){
- return `<div class="gpCalls">${derbyCalls.map((s,k)=>`<button class="btn sm" data-a="dbCall" data-k="${k}">${s}</button>`).join('')}</div><div class="mut" id="gpCallInfo" style="font-size:13px;text-align:center" role="status">${DEV?'開発モード・自分のみ':'野次は観戦中の全員に表示されます（2秒に1回）'}</div>`
+// ---------------- 野次 ----------------
+// 番号はサーバーとほかの端末に送るものなので、あとから並べかえたり、別の言葉に変えたりしない（0〜5は、はじめからある野次）。CALL_NO＋馬番＝その馬の番号を呼ぶ
+// サーバーの野次の版（CALL_V）：2＝0.5秒に1回・新しい野次・結果が出たあとも届く（docs/sql/derby_calls_v2.sql.txt）。1＝0〜5だけが、2秒に1回届く（新しい野次は、自分の画面にだけ出る）
+const CALL_NO=100,CALL_MS=500,CALL_END=75000,CALLS=[
+ ['go','応援',{0:'差せ！',1:'粘れ！',2:'行けー！',3:'そのまま！',4:'まくれ！',5:'逃げ切れ！',6:'がんばれ！',7:'抜け出せ！'}],
+ ['no','番号'],
+ ['joy','よろこび',{20:'やったー！',21:'きたー！',22:'よっしゃ！',23:'的中！',24:'強い！',25:'最高！',26:'信じてた！',27:'感謝！'}],
+ ['sad','無念',{40:'無念…',41:'くやしい！',42:'あと少し…',43:'うそだろ！',44:'はずれた…',45:'なんでだ！',46:'紙くずだ…',47:'次こそは！'}],
+ ['etc','どよめき',{60:'大穴だ！',61:'大接戦！',62:'すごい脚！',63:'速すぎる！',64:'出遅れた！',65:'前が壁だ！',66:'互角だ！',67:'どっちだ！'}]];
+const CALL_TX=Object.assign({},...CALLS.map(c=>c[2]||{})),callText=(k,R)=>k>CALL_NO?k<=CALL_NO+R.card.n?`${k-CALL_NO}番！`:'':CALL_TX[k]||'';
+let CALL_TAB='go',CALL_V=0,CALL_ERR=false;
+function callBtns(R){
+ const T=CALLS.find(c=>c[0]===CALL_TAB)||CALLS[0],mine=new Set(R.card.runners.filter(r=>r.hz&&hzMineR(r)).map(r=>r.i));R.res?.tix.forEach(b=>{if(b.t!=='wak')b.cols.flat().forEach(u=>mine.add(u))}); // 自分の馬と、馬券を買った馬に印をつける
+ return `<div class="gpTabs" role="tablist" aria-label="野次の種類">${CALLS.map(([id,n])=>`<button role="tab" class="${T[0]===id?'on':''}" aria-selected="${T[0]===id}" data-a="callTab" data-k="${id}">${n}</button>`).join('')}</div>`+(T[2]
+  ?`<div class="gpSay t-${T[0]}">${Object.entries(T[2]).map(([k,n])=>`<button class="btn sm" data-a="dbCall" data-k="${k}">${n}</button>`).join('')}</div>`
+  :`<div class="gpNos">${R.card.runners.map(r=>`<button class="${mine.has(r.i)?'me':''}" data-a="dbCall" data-k="${CALL_NO+r.num}" style="--b:${WAKU[r.waku-1][0]};--f:${WAKU[r.waku-1][1]}" aria-label="${r.num}番！">${r.num}</button>`).join('')}</div>`)
 }
+const callInfo=()=>DEV?'開発モード・自分のみ':CALL_ERR?'野次を同期できません。通信とGP用SQLの設定を確認してください。':CALL_V===1?'新しい野次は、いまは自分の画面だけに出ます':'野次は観戦中の全員に表示されます（0.5秒に1回）';
+const callBar=R=>`<div class="gpCalls" id="gpCalls">${callBtns(R)}</div><div class="mut" id="gpCallInfo" role="status">${callInfo()}</div>`;
+// 野次を飛ばせるあいだ：レース中と、結果が出たあとしばらく（発走から CALL_END まで）
+const callOpen=R=>!!R&&R===RACE&&R.owner===S&&R.no===dbSlot()&&(R.phase==='run'&&dbLive()||R.phase==='result'&&dbNow()%DB_STEP<CALL_END);
+const callsOn=R=>callOpen(R)&&TAB==='casino'&&SUB==='race'&&!BT&&!document.hidden&&(DEV||cloudReady&&!cloudSigningOut);
 function watching(R){
  return R&&R===RACE&&R.owner===S&&R.phase==='run'&&TAB==='casino'&&SUB==='race'&&R.no===dbSlot()&&dbLive()&&!document.hidden&&$('#gpAir')&&(DEV||cloudReady&&!cloudSigningOut)
 }
+// 吹き出しを出す所：レース中はレースの絵の上、結果が出たあとは画面の上のほう（画面を描きなおしても消えないように、外に置く）
+function callAir(R){
+ if(R.phase==='run')return $('#gpAir');let e=$('#gpAirR');if(!e){e=document.createElement('div');e.id='gpAirR';e.setAttribute('aria-hidden','true');document.body.appendChild(e)}return e
+}
+const CALL_AT=[[46,12],[14,41],[86,50],[72,11],[14,70],[87,24],[40,24],[14,55],[66,24],[50,88]]; // 吹き出しの場所（横%・縦%）。馬の集まる真ん中・左上の地図・右下の実況の札を避ける。続けて出る4つは、重ならない並び
 function cheerPop(R,k,mine){
- if(!watching(R)||!Number.isInteger(k)||!derbyCalls[k])return;
- const air=$('#gpAir'),b=document.createElement('span');
- R.callIndex=((R.callIndex??-1)+1)%4;
- air.querySelector('[data-lane="'+R.callIndex+'"]')?.remove();
- b.dataset.lane=R.callIndex;b.className=mine?'mine':'';
- b.style.left=[19,77,39,59][R.callIndex]+'%';b.style.top=[26,35,49,22][R.callIndex]+'%';
- b.textContent=derbyCalls[k];air.appendChild(b);setTimeout(()=>b.remove(),1900)
+ const text=callsOn(R)&&callText(k,R),air=text&&callAir(R);if(!air)return;
+ const i=R.callIndex=((R.callIndex??-1)+1)%CALL_AT.length,b=document.createElement('span');
+ air.querySelector('[data-lane="'+i+'"]')?.remove();
+ b.dataset.lane=i;b.className=(mine?'mine ':'')+(k>CALL_NO?'no':'t-'+CALLS.find(c=>c[2]?.[k])[0]);
+ if(k>CALL_NO){const w=WAKU[R.card.runners[k-CALL_NO-1].waku-1];b.style.setProperty('--b',w[0]);b.style.setProperty('--f',w[1])}
+ b.style.left=CALL_AT[i][0]+'%';b.style.top=CALL_AT[i][1]+'%';b.textContent=text;air.appendChild(b);setTimeout(()=>b.remove(),1900)
 }
 async function cheerSync(R,k=-1){
- if(!watching(R)||DEV||k<0&&R.polling)return;
+ if(!callsOn(R)||DEV||k<0&&(R.polling||R.phase==='result'&&CALL_V<2))return;
  if(k<0)R.polling=true;
  try{
-  const c=await cloudClient();if(!watching(R))return;
+  const c=await cloudClient();if(!callsOn(R))return;
   const {data,error}=await c.rpc('abyss_derby_cheer',{p_no:R.no,p_call:k});
-  if(!watching(R))return;
+  if(!callsOn(R))return;
   if(error||!data)throw Error();
-  if(k>=0&&data.sent)cheerPop(R,k,true);
-  R.seenCalls??=new Set();
-  for(const entry of data.calls||[]){
-   if(R.seenCalls.has(entry.id))continue;
-   R.seenCalls.add(entry.id);cheerPop(R,entry.k,false)
-  }
-  const info=$('#gpCallInfo');
-  if(info)info.textContent=k>=0&&!data.sent?'少し待ってから送信してください':'野次は観戦中の全員に表示されます（2秒に1回）'
- }catch{
-  if(watching(R)&&$('#gpCallInfo'))$('#gpCallInfo').textContent='野次を同期できません。通信とGP用SQLの設定を確認してください。'
- }finally{if(k<0)R.polling=false}
+  CALL_V=data.v>=2?2:1;CALL_ERR=false;R.seenCalls??=new Set();
+  const L=(data.calls||[]).filter(e=>!R.seenCalls.has(e.id)).sort((a,b)=>(a.t||0)-(b.t||0));
+  for(const e of L){R.seenCalls.add(e.id);const d=e.t?clamp(e.t-L[0].t,0,900):0;if(d)setTimeout(()=>cheerPop(R,e.k,false),d);else cheerPop(R,e.k,false)} // まとめて届いた分は、飛ばされた間隔のまま出す
+ }catch{CALL_ERR=true}
+ finally{if(k<0)R.polling=false;const e=$('#gpCallInfo');if(e&&callsOn(R))e.textContent=callInfo()}
 }
+A.callTab=d=>{CALL_TAB=d.k;const e=$('#gpCalls');if(e&&RACE)e.innerHTML=callBtns(RACE)};
 A.dbCall=({k})=>{
- const R=RACE;if(!watching(R)||!derbyCalls[+k]||performance.now()<R.callNext)return;
- R.callNext=performance.now()+2000;
- if(DEV)cheerPop(R,+k,true);else cheerSync(R,+k)
+ const R=RACE;k=+k;if(!callsOn(R)||!callText(k,R))return;
+ const wait=(R.callNext||0)-performance.now();
+ if(wait>0){R.callQ=k;R.callT??=setTimeout(()=>{R.callT=null;A.dbCall({k:R.callQ})},wait+5);return} // 続けて押したときは、最後に押した1つを、0.5秒たったところで出す
+ clearTimeout(R.callT);R.callT=null;R.callNext=performance.now()+CALL_MS;cheerPop(R,k,true);cheerSync(R,k) // 待たせていた前の野次は、もう出さない
 };
-setInterval(()=>{if(!DEV&&watching(RACE))cheerSync(RACE)},850);
+setInterval(()=>{
+ const R=RACE;if(callsOn(R)){if(!DEV)cheerSync(R)}
+ else if($('#gpAirR')||R?.phase==='result'&&$('#gpCalls')){$('#gpAirR')?.remove();if(!callOpen(R)){$('#gpCalls')?.remove();$('#gpCallInfo')?.remove()}} // 時間が過ぎたら片づける
+},500);
 
+// レース中の画面
 function standsBody(R,list,note){
  const mine=list.find(p=>p.mine);
  const rows=[{mine:true,name:DEV?'開発者':mine?.name||onlineName()||'冒険者',paid:!!R.res.tix.length||!!mine?.paid,live:true},...list.filter(p=>!p.mine&&(p.live||p.paid))];
@@ -9114,13 +9165,14 @@ setInterval(standsPoll,2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)standsPoll()});
 
 function raceRunHTML(R){
+  if(!R.callRun){R.callRun=1;CALL_TAB='go'}
   return `<div class="dbLive"><div class="derbyStream"><div class="rv"><div class="rord" id="rord"></div>
    <div class="rcvw"><div id="broadcast"></div>
 <div id="gpAir" aria-hidden="true"></div><canvas id="rcv" class="px"></canvas><div class="rtags" id="rtags" aria-hidden="true"></div><div class="rslow" id="rslow" hidden>SLOW</div><div class="rphoto" id="rphoto" hidden>写真判定</div></div>
    <div class="tinfo"><span id="trem">スタート前</span><span id="tseg"></span><span id="ttime">0:00.0</span></div></div>
    ${standPanel(R)}</div><div class="rcom" id="rcom" aria-live="polite">各キャラ、ゲートに入りました</div>
 
-   ${callBar()}<div class="dbBtns">${dbPeerBtn()} <button class="btn sm" data-a="dbagenda" data-k="gp">GP</button></div>
+   ${callBar(R)}<div class="dbBtns">${dbPeerBtn()} <button class="btn sm" data-a="dbagenda" data-k="gp">GP</button></div>
    ${R.res.tix.length?`<div class="card myb"><h3>あなたの馬券</h3><div id="mybets">${myBetsHTML(R,null)}</div></div>`:''}</div>`;
 }
 function myBetsHTML(R,order){
@@ -9159,7 +9211,7 @@ function medalShow(R){
  <div class="prizeBackdrop">${scene(c.venue,'medal'+R.no)}${confetti}</div>
  <header>${medalCup}<div><small>ABYSS DERBY　◆　${c.g}</small><h2>${step?'優勝インタビュー':'表彰式'}</h2></div></header>
  ${step?`<div class="prizeTalk"><div class="prizeStar">${dbSprite(w.d)}</div><div class="prizeWords"><strong>${label(w)}　${win.length>1?'同着優勝':''}</strong><p>― ${qa[0]}</p>「${qa[1]}」</div></div>`:`<div class="prizeLine">${podium}</div>`}
- <footer><button class="btn sm" data-a="medalEnd">結果へスキップ</button><button class="btn pri" data-a="medalNext">${!step?'インタビューへ':step<win.length?'次の優勝者へ':'結果を見る'}</button></footer></section>`
+ <footer><button class="btn sm" data-a="medalEnd">結果へスキップ</button><button class="btn pri" data-a="medalNext">${!step?'インタビューへ':step<win.length?'次の優勝者へ':'結果を見る'}</button></footer></section>${callAfter(R)}`
 }
 function medalActive(R){
  return R&&R.owner===S&&R.phase==='result'&&R.card.g!=='通常'&&R.no===dbSlot()&&TAB==='casino'&&SUB==='race'
@@ -9180,6 +9232,12 @@ setInterval(()=>{
  if(performance.now()-R.medalAt>=(R.medalStep?8500:5200))medalAdvance()
 },250);
 
+// 結果が出たあとも、しばらく野次を飛ばせる
+function callAfter(R){
+ if(!callOpen(R)||R.phase!=='result')return '';const mine=R.card.runners.findIndex(r=>r.hz&&hzMineR(r));
+ if(!R.callRes){R.callRes=1;const lost=R.res.stake?!R.res.pay:mine>=0&&R.res.order.indexOf(mine)>2;CALL_TAB=mine>=0&&R.res.order[0]===mine||!lost?'joy':'sad'}
+ return callBar(R)
+}
 function raceResult(R){
   if(medalActive(R)&&!R.medalDone){
    if(R.medalStep==null){R.medalStep=0;R.medalAt=performance.now();requestAnimationFrame(()=>{if(RACE===R&&$('#medalStage'))V.scrollTop=0})}
@@ -9189,7 +9247,7 @@ function raceResult(R){
   const payRow=t=>{const ks=hitKeys(t,o,c,res.tie);return `<div class="prow"><span class="bt2">${BTY[t].n}</span><span class="pk">${ks.map(k=>`<span><b>${keyLabel(t,k)}</b> ×${fmtO(oddsOf(R,t,k))}<small>${R.odds.rank&&BTY[t].k>1?'':''}</small></span>`).join('')}</span></div>`};
   const mine=res.tix.length?`<div class="blist">${res.tix.map(b=>`<div class="bi ${b.pay?'hit':''}"><span class="bt2">${BTY[b.t].n}</span><span class="bl">${b.m!=='norm'&&BTY[b.t].k>1?METH[b.m]+' ':''}${ticketLabel(R,b)}<small> ${b.keys.length}点</small></span><span>${fmt(ticketCost(b))}</span><b>${b.pay?`的中 +${fmt(b.pay)}`:'はずれ'}</b></div>`).join('')}</div>
    <p class="rsum">賭け金 ${coin(res.stake)} → 払い戻し <b>${coin(res.pay)}</b>（<span class="${net>=0?'up':'dn2'}">${net>=0?'+':''}${fmt(net)}</span>）</p>`:'<p class="mut">今回は観戦のみ</p>';
-  return `<div class="rwin"><div class="bg">${scene(c.venue,'goal'+R.no)}</div><div class="rws">${dbSprite(w.d)}</div><div class="rwt"><p class="mut">${res.tie===1?'同着優勝　'+c.runners[o[1]].num+'番 '+esc(c.runners[o[1]].d.name)+' ／ ':''}1着　タイム ${tfmt(res.fin[o[0]])}${res.photo?'　<span style="white-space:nowrap">写真判定</span>':''}</p><b>${hn(w)} ${w.d.name}</b><p>${R.odds.rank[o[0]]}番人気・単勝 ×${fmtO(R.odds.win[o[0]])}</p>${res.stake?`<p class="rwn ${res.pay?'hit':''}">${res.pay?`的中！ 払い戻し ${coin(res.pay)}`:'はずれ…'}（収支 ${net>=0?'+':''}${fmt(net)}）</p>`:''}</div></div>${hzMineRes(R)}
+  return `<div class="rwin"><div class="bg">${scene(c.venue,'goal'+R.no)}</div><div class="rws">${dbSprite(w.d)}</div><div class="rwt"><p class="mut">${res.tie===1?'同着優勝　'+c.runners[o[1]].num+'番 '+esc(c.runners[o[1]].d.name)+' ／ ':''}1着　タイム ${tfmt(res.fin[o[0]])}${res.photo?'　<span style="white-space:nowrap">写真判定</span>':''}</p><b>${hn(w)} ${w.d.name}</b><p>${R.odds.rank[o[0]]}番人気・単勝 ×${fmtO(R.odds.win[o[0]])}</p>${res.stake?`<p class="rwn ${res.pay?'hit':''}">${res.pay?`的中！ 払い戻し ${coin(res.pay)}`:'はずれ…'}（収支 ${net>=0?'+':''}${fmt(net)}）</p>`:''}</div></div>${callAfter(R)}${hzMineRes(R)}
   ${c.g==='通常'?'':'<button class="btn sm" data-a="medalReplay">表彰式をもう一度見る</button>'}${splitsHTML(c,res)}${derbyPanel(c,o,res.tie)}<div class="dbGrid res"><div class="card"><h3>着順</h3><ol class="ord">${o.map((i,k)=>{const r=c.runners[i];return `<li class="${k<3?'p'+(k+1):''} ${r.hz&&hzMineR(r)?'me':''}"><span class="ok">${place(k,res.tie)}</span>${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><b>${r.d.name}${r.hz?` <small class="hzown">${hzMineR(r)?'自分の馬':esc(r.hz.own)}</small>`:''}</b><span class="mut">${R.odds.rank[i]}番人気</span><span class="tm">${k===res.tie?'同着':k?margin(res.fin[i]-res.fin[o[k-1]]):tfmt(res.fin[i])}</span></li>`}).join('')}</ol></div>
    <div class="card"><h3>払い戻し</h3><div class="pays">${BTK.map(payRow).join('')}</div><h3 style="margin-top:14px">あなたの馬券</h3>${mine}
    <button class="btn pri big" data-a="rnext" style="width:100%;margin-top:10px">次のレースへ</button></div></div>`;
@@ -13184,6 +13242,7 @@ A.qolstatus=(d,button)=>{
 // 新しい日の分をいちばん上に足す。[日付,[[見出し,本文],…]]
 const QOL_NOTES=[
  ['12月25日',[
+  ['観客席の熱気','ダービーの野次に、よろこびや無念、馬の番号など、たくさんの種類がふえました。つぎつぎに飛ばして、レースを盛り上げましょう。結果が出たあとも、しばらく声を上げられます。育てた馬が勝つと、どこにいても、とびきりの知らせが届きます。順位表には、いま走っている馬だけが並ぶようになりました。'],
   ['馬主の勝負どころ','レースに出るとき、いくらかけるかを、自分で決められるようになりました。大きくかけて勝てば大もうけ。でも、着順が悪ければ、ひとつも戻りません。ていねいな調教と、レースの見きわめが、そのままもうけになります。はじめの1頭は、育てる費用もかかりません。'],
   ['格式の高い舞台','育てた馬も、ダービーの日間・週間の順位争いに加わりました。大きな舞台ほど、積み重ねた実績がものを言います。実績の足りないまま挑む馬は、本来の力を出しきれません。じっくり育てて、胸を張って送り出しましょう。'],
   ['オーラの新しい輝き','称号のまわりにまとうオーラが、たくさんふえました。すぐに手が届くものから、長い道のりの先でしか出会えないものまで。もう乗りこえた挑戦の分は、すぐに受け取れます。'],
@@ -15031,10 +15090,10 @@ A.hzbreed=()=>{
 };
 A.hzhome=()=>{HU.page='';HU.act=null;HU.new=null;HU.tab='farm';HU.sel='train';HZP=[];render();if(!hzCur()?.tn)A.hztn()};
 A.hzret=()=>{const h=hzCur();if(!h)return;modal(`<h2>早めに引退させますか？</h2><p>${esc(h.n)}の現役は、あと${HZ_LAST-h.w}週残っています。引退すると、もうレースには出られません。</p><div class="row"><button class="btn" data-a="close">やめる</button><button class="btn warn" data-a="hzretok">引退させる</button></div>`)};
-A.hzretok=()=>{const h=hzCur();if(!h||!(h.w>=48||h.g)||h.rv.length)return;h.w=HZ_LAST;delete h.ev;delete h.bl;save();closeM();hzR()};
-A.hzhall=d=>{const h=hzCur(),H=hzS();if(!h||h.w<HZ_LAST)return;const i=+d.i;if(i>=0)H.hall.splice(i,1);else if(H.hall.length>=HZ_HALL)return;hzRetire(h,true);save();vib([20,40,60]);toast(`${h.n}を殿堂に迎えました`);HU.tab='breed';HU.f=HU.m=null;render();A.hzsug({k:'q'})};
+A.hzretok=()=>{const h=hzCur();if(!h||!(h.w>=48||h.g)||h.rv.length)return;h.w=HZ_LAST;delete h.ev;delete h.bl;save();hzTouch();closeM();hzR()};
+A.hzhall=d=>{const h=hzCur(),H=hzS();if(!h||h.w<HZ_LAST)return;const i=+d.i;if(i>=0)H.hall.splice(i,1);else if(H.hall.length>=HZ_HALL)return;hzRetire(h,true);save();hzTouch();vib([20,40,60]);toast(`${h.n}を殿堂に迎えました`);HU.tab='breed';HU.f=HU.m=null;render();A.hzsug({k:'q'})};
 A.hzbye=()=>{const h=hzCur();if(!h||h.w<HZ_LAST)return;modal(`<h2>見送りますか？</h2><p>${esc(h.n)}は殿堂に入らず、牧場を去ります。次の馬の親にはなれません。</p><div class="row"><button class="btn" data-a="close">やめる</button><button class="btn warn" data-a="hzbyeok">見送る</button></div>`)};
-A.hzbyeok=()=>{const h=hzCur();if(!h||h.w<HZ_LAST)return;hzRetire(h,false);save();closeM();toast(`${h.n}を見送りました`);HU.tab=hzS().list.length?'farm':'breed';render()};
+A.hzbyeok=()=>{const h=hzCur();if(!h||h.w<HZ_LAST)return;hzRetire(h,false);save();hzTouch();closeM();toast(`${h.n}を見送りました`);HU.tab=hzS().list.length?'farm':'breed';render()};
 A.hztack=d=>{const H=hzS(),i=+d.i,l=H.tk[i];if(!(i in HZ_TACK)||l>=10)return;const c=hzTackCost(l);if(S.coins<c)return toast('コインが足りません');hzPay(c);H.tk[i]=l+1;save();renderCur();vib(20);toast(`${HZ_TACK[i].n}を +${l+1} にしました`);hzR()};
 
 // ---------------- ダービーの画面に出すもの（41_derby.js から呼ばれる） ----------------
@@ -15051,7 +15110,7 @@ function hzCheer(R){
 const hzGpEntry=r=>`<div class="gpEntry"><strong>★</strong><div><b>${r.num}番 ${r.d.name}〈${STY[r.sty]}〉</b><small>馬主 ${esc(r.hz.own)}　レースポイント ${fmt(r.hz.pt)}　近走 ${r.past.join('・')||'―'}</small>${r.hz.rc}戦${r.hz.wn}勝。${r.hz.dn?`規定のポイントに届かないまま、格上の舞台に挑む（能力 −${r.hz.dn}%）。`:'育てられた馬が、頂点の舞台に挑む。'}<details><summary>陣営の声・資料</summary>「${r.note}」<br>調教師 ${hzTn(r.hz.tn).n}　相棒 ${esc(DEFS[r.hz.rd]?.name||'なし')}</details></div></div>`;
 // ダービーの日間・週間ポイントの順位表に並べる、育てた馬（41_derby.js の dbRanks から呼ばれる。中身は 95_horse_race.js の l.hb）
 function hzbRows(k){
-  const B=dbLeague.hb||{},P=B[k]||{},L=Object.keys(P).filter(id=>B.i?.[id]).map(id=>{const [,u,x]=id.split('_'),[n,own,el,c,m,r]=B.i[id];return {d:hzDef(hzClean({u,k:x,n,own,el:ELS.includes(el)?el:'wind',c:hzInt(c,0,6),m:hzInt(m,0,3),r:hzInt(r,3,6),rd:''})),pt:hzInt(P[id],0,1e6)}});
+  const B=dbLeague.hb||{},P=B[k]||{},L=Object.keys(P).filter(id=>B.i?.[id]&&!hzGone(id)).map(id=>{const [,u,x]=id.split('_'),[n,own,el,c,m,r]=B.i[id];return {d:hzDef(hzClean({u,k:x,n,own,el:ELS.includes(el)?el:'wind',c:hzInt(c,0,6),m:hzInt(m,0,3),r:hzInt(r,3,6),rd:''})),pt:hzInt(P[id],0,1e6)}});
   if(L.length&&!HA_IX)haLoad().then(()=>{if($('#dbAgenda'))dbSyncUI()});return L;
 }
 const hzbRv=(id,no)=>[...HZO[no]||[],...HZE[no]||[]].some(e=>`hz_${e.u}_${e.k}`===id); // そのレースに予約があるか
@@ -15338,22 +15397,32 @@ const HZ_EF=[
 ];
 
 // ---------------- 日間・週間ポイント：育てた馬も、キャラクターと同じ順位表に乗る ----------------
-// l.hb＝{n,day,week,d:{馬:日間},w:{馬:週間},i:{馬:[名前,馬主,属性,毛色,模様,★]}}。n＝この番号の手前のレースまで、もれなく数えてある
+// l.hb＝{n,day,week,d:{馬:日間},w:{馬:週間},i:{馬:[名前,馬主,属性,毛色,模様,★]},x:{馬:1}}。n＝この番号の手前のレースまで、もれなく数えてある。x＝引退した馬（順位に数えず、表にも出さない）
 // キャラクターの表（l.days・l.weeks）とは分けておく（前の版の端末がまざっても、キャラクターの出走は変わらない）
 const HZ_TOPN={G3:16,G2:14,G1:12,GP:10}; // キャラクターがグレードレースに出られる順位（G3〜G1は日間、GPは当日0時の週間）
-function hzbReset(l,no){const B=l.hb??={},d=dbDay(no),w=dbWeek(no);if(B.week!==w){B.week=w;B.w={};B.i={};B.n=Math.max(HZ_FROM,(w*7-3)*288-108)}if(B.day!==d){B.day=d;B.d={}}} // 週の始まりは月曜0時
+function hzbReset(l,no){const B=l.hb??={},d=dbDay(no),w=dbWeek(no);if(B.week!==w){B.week=w;B.w={};B.i={};delete B.x;B.n=Math.max(HZ_FROM,(w*7-3)*288-108)}if(B.day!==d){B.day=d;B.d={}}} // 週の始まりは月曜0時
 let HZB_AP={}; // 公式の着順がまだなくて、自分の端末の計算でつけた分 {番号:[格,[[馬,ポイント],…]]}
 const hzbPts=(g,off)=>off.ids.map((id,i)=>[id,dbPoints(g,place(off.ord.indexOf(i),off.tie)-1)]).filter(x=>x[0].startsWith('hz_'));
 function hzbPut(B,no,L,c){ // 1レースぶんを足す。c＝出走表（なければ、予約の一覧から名前や毛色を読む）
   for(const [id,pt] of L){if(B.day===dbDay(no))B.d[id]=(B.d[id]||0)+pt;if(B.week===dbWeek(no))B.w[id]=(B.w[id]||0)+pt;const z=c?.runners.find(r=>r.d.id===id)?.hz||hzeOf(no).find(e=>`hz_${e.u}_${e.k}`===id);if(z)B.i[id]=[z.n,z.own,z.el,z.c,z.m,z.r]}
 }
 function hzbAdd(l,c,rows,off){ // レースが終わるたびに呼ばれる。公式の着順があればそれで、なければ自分の端末の計算でつける
-  const B=l.hb;if(!B||B.n!==c.no)return;const L=off?.ord?hzbPts(c.g,off):rows.filter(r=>r.hz).map(r=>[r.id,r.pt]);if(L.length&&!off?.ord)HZB_AP[c.no]=[c.g,L];hzbPut(B,c.no,L,c);B.n=c.no+1;
+  const B=l.hb;if(!B||B.n!==c.no)return;const L=off?.ord?hzbPts(c.g,off):rows.filter(r=>r.hz).map(r=>[r.id,r.pt]);if(L.length&&!off?.ord)HZB_AP[c.no]=[c.g,L];hzbPut(B,c.no,L,c);hzbEnd(B,c.no,L);B.n=c.no+1;
 }
+// 引退した馬に印をつける。締切ずみの予約に入っている「走り終えたときの週（lw）」と「持ち主の現役の馬（al）」だけから決めるので、どの端末でも同じになる
+const hzGoneBy=(al,k)=>al.length>1&&parseInt(k,36)<=al[1]&&!al.slice(2).includes(k); // al＝[版, いままでに生まれた数, 現役の馬…]。その一覧より前に生まれていて、一覧にいない馬は、もう引退している
+function hzbEnd(B,no,L){
+  for(const e of hzeOf(no)){
+    const id=`hz_${e.u}_${e.k}`;if(e.lw&&e.lw+2>HZ_LAST&&L.some(x=>x[0]===id))(B.x??={})[id]=1; // これが最後のレースだった
+    if(e.al.length)for(const q in B.w){const [,u,k]=q.split('_');if(u===e.u&&hzGoneBy(e.al,k))(B.x??={})[q]=1}
+  }
+}
+// 表に出さない馬か（表示用）。自分の馬は牧場の一覧から、友達の馬は、いちばん新しい予約からも分かる
+const HZ_AL={},hzGone=id=>{const [,u,k]=id.split('_');return !!dbLeague.hb?.x?.[id]||(u===(DEV?'dev':HZ_U)?!S.horse?.list.some(h=>h.id.toString(36)===k&&h.w<HZ_LAST):hzGoneBy(HZ_AL[u]||[],k))};
 async function hzbCatch(client,l){ // 数えていないレースがあれば（はじめての端末や、前の版の端末が残した記録を読みこんだとき）、公式の着順から埋め合わせる
   hzbReset(l,l.next);const B=l.hb,a=B.n,z=l.next-1;if(a>z)return;for(let n=a;n<=z;n++)if(dbOff[n]===undefined){await dbFetch(client,a,z);break}
   const R=[];for(let n=a;n<=z;n++){const off=dbOff[n];if(off?.ord&&off.ids.some(x=>x.startsWith('hz_')))R.push(n)}if(R.some(n=>!HZE[n]))await hzFetch(client,R[0],R[R.length-1]);
-  for(const n of R)hzbPut(B,n,hzbPts(dbGrade(n),dbOff[n]));B.n=l.next;
+  for(const n of R){const L=hzbPts(dbGrade(n),dbOff[n]);hzbPut(B,n,L);hzbEnd(B,n,L)}B.n=l.next;
 }
 function hzbFix(l){ // あとから分かった公式の着順が、自分の計算と違っていたら、その差を直す（dbSync の終わりに呼ぶ）
   for(const no in HZB_AP){
@@ -15362,8 +15431,8 @@ function hzbFix(l){ // あとから分かった公式の着順が、自分の計
   }
 }
 // サーバーの記録を読みこんだとき：前の版の端末が残した記録には、育てた馬のぶんがない（または古い）ので、より先まで数えてあるほうを残す
-const hzbMerge=(l,o)=>{const a=l.hb;if(o&&o.week===l.week&&!(a?.week===l.week&&a.n>=o.n))l.hb=o};
-const hzbRank=(l,k,id)=>{const B=l.hb?.[k]||{},p=B[id]||0,C=k==='d'?l.days:l.weeks;let r=1;if(!p)return 0;for(const x in C)if(C[x]>p)r++;for(const x in B)if(B[x]>p)r++;return r}; // 順位（まだポイントがなければ0）
+const hzbMerge=(l,o)=>{const a=l.hb,x=Object.assign({},...[a,o].map(B=>B?.week===l.week?B.x:null));if(o&&o.week===l.week&&!(a?.week===l.week&&a.n>=o.n))l.hb=o;if(l.hb?.week===l.week&&Object.keys(x).length)l.hb.x=x};
+const hzbRank=(l,k,id)=>{const B=l.hb?.[k]||{},X=l.hb?.x||{},p=B[id]||0,C=k==='d'?l.days:l.weeks;let r=1;if(!p||X[id])return 0;for(const x in C)if(C[x]>p)r++;for(const x in B)if(B[x]>p&&!X[x])r++;return r}; // 順位（まだポイントがなければ0）。引退した馬は数えない
 const hzbTop=(l,n)=>Object.keys(l.hb?.w||{}).filter(id=>{const r=hzbRank(l,'w',id);return r&&r<=n});
 const hzTopIn=(l,no,g,id)=>{if(g==='GP')return !!(l.gp?.no===no&&l.gp.ht?.includes(id));if(!HZ_TOPN[g]||l.day!==dbDay(no))return false;const r=hzbRank(l,'d',id);return r>0&&r<=HZ_TOPN[g]}; // キャラクターと同じ条件で出られるか
 // グレードレースの出走条件：レースポイントが規定（HZ_G の req）の半分に届けば予約できる。いつもの力で走れるのは、規定に届いているか、順位表の上位に入っている馬。どちらでもない馬は、足りないぶんだけ能力が大きく下がる
@@ -15423,7 +15492,7 @@ function hzRead(row){ // 予約の中身を、使ってよい形と範囲にそ�
   const g=A(h.g).slice(0,3).map(v=>hzInt(v,0,15));
   return {u:hzStrip(row.u,8),own:hzStrip(row.own,16)||'冒険者',k:hzStrip(h.k,8),n:hzStrip(h.n,9)||'名無し',el:ELS.includes(h.el)?h.el:'wind',c:hzInt(h.c,0,6),m:hzInt(h.m,0,3),r:hzInt(h.r,3,6),s,a,g:g.length?g:[3],
     cd:hzInt(h.cd,0,4,2),ft:hzInt(h.ft,0,100),kg:hzInt(h.kg,-60,60,0),bd:hzInt(h.bd,0,100),y:HZ_STY.includes(h.y)?h.y:'senko',y0:HZ_STY.includes(h.y0)?h.y0:HZ_STY.includes(h.y)?h.y:'senko',e:hzInt(h.e,0,3,1),t:hzInt(+h.t*100,0,100,50)/100,rd:DEFS[h.rd]?h.rd:'',tn:hzStrip(h.tn,6),
-    p:A(h.p).slice(0,5).map(v=>hzInt(v,1,16)),pt:hzInt(h.pt,0,99999),rc:hzInt(h.rc,0,999),wn:hzInt(h.wn,0,999),sk:hzInt(h.sk,0,99),tw:hzInt(h.tw,0,9),we:[0,1,2,3].map(i=>hzInt(A(h.we)[i],0,1e12)),wp:A(h.we).length>4?hzInt(h.we[4],0,1e12):-1,te:hzInt(h.te,0,1e12),b:hzInt(h.b,0,1e7,0)};
+    p:A(h.p).slice(0,5).map(v=>hzInt(v,1,16)),pt:hzInt(h.pt,0,99999),rc:hzInt(h.rc,0,999),wn:hzInt(h.wn,0,999),sk:hzInt(h.sk,0,99),tw:hzInt(h.tw,0,9),we:[0,1,2,3].map(i=>hzInt(A(h.we)[i],0,1e12)),wp:A(h.we).length>4?hzInt(h.we[4],0,1e12):-1,te:hzInt(h.te,0,1e12),b:hzInt(h.b,0,1e7,0),lw:hzInt(h.lw,0,HZ_LAST,0),al:A(h.al).slice(0,8).map((v,i)=>i<2?hzInt(v,0,1e6):hzStrip(v,8))};
 }
 // 公式の出走表（ほかの端末が送ったもの）から読んだ馬も、名前や数字を使ってよい形にそろえる。正しい出走表なら、何も変わらない
 const hzClean=z=>({...z,u:hzStrip(z.u,8),own:hzStrip(z.own,16),k:hzStrip(z.k,8),n:hzStrip(z.n,9),e:hzInt(z.e,0,3,1),pt:hzInt(z.pt,0,99999),rc:hzInt(z.rc,0,999),wn:hzInt(z.wn,0,999),sk:hzInt(z.sk,0,99),T:hzInt(z.T,0,1000),...(z.dn?{dn:hzInt(z.dn,1,90)}:{})});
@@ -15435,7 +15504,7 @@ async function hzFetch(client,from,to){
   if(error||!data)throw Error('出走する馬の一覧を取得できません。通信を確認してください。');
   HZ_SRV=true;HZ_U=data.u;const shut=n=>hzLate(n)<=data.ms-3000; // 締切の直後は、すべりこみの予約が届ききっていないことがあるので、3秒待ってから確定とみなす
   for(let n=from;n<=to;n++){delete HZO[n];if(shut(n))HZE[n]=[]}
-  for(const r of data.rows||[]){const e=hzRead(r);(shut(r.no)?HZE[r.no]??=[]:HZO[r.no]??=[]).push(e);hzSeen(e,r.no)}
+  for(const r of data.rows||[]){const e=hzRead(r);if(e.al.length>1&&!(HZ_AL[e.u]?.[0]>e.al[0]))HZ_AL[e.u]=e.al;(shut(r.no)?HZE[r.no]??=[]:HZO[r.no]??=[]).push(e);hzSeen(e,r.no)}
   return true;
 }
 // GPの前売り（0時から）は、出走する馬の一覧がそろってから始める
@@ -15475,11 +15544,13 @@ function hzWhy(h,no){ // 予約できない理由（できるときは空）
   const o=hzS().list.find(x=>x!==h&&x.rv.some(v=>v.no===no));if(o)return `${o.n}が予約している`;
   return '';
 }
+// 現役の馬の一覧（友達の端末の順位表から、引退した馬を外すため）。[版（生まれたり引退したりするたびに増える数）, いままでに生まれた数, 現役の馬…]
+const hzAlive=()=>{const H=hzS(),L=H.list.filter(h=>h.w<HZ_LAST);return [Math.max(0,H.no*2-L.length),H.no,...L.map(h=>h.id.toString(36))]};
 // 予約といっしょに送る、馬の状態。先に走る予約があるときは、そのぶんの疲れを見こむ（GPは当日の0時の状態で走るので、0時より前のレースだけ）
 function hzSnap(h,v){
   const k=h.rv.indexOf(v),b=h.rv.slice(0,Math.max(0,k)).filter(x=>x.no*DB_STEP<hzLate(v.no)||dbGrade(v.no)!=='GP'),W=hzWk(),ft=clamp(h.ft+b.reduce((a,x)=>a+HZ_EF[x.e].ft,0),0,100);
   return {k:h.id.toString(36),n:h.n,el:h.el,c:h.coat,m:hzLook(h).mk,r:h.star,x:h.sex,s:h.s.map(x=>Math.round(clamp(x,1,1000))),a:h.apt,g:h.gf.slice(0,3),cd:h.cd,ft:Math.round(ft),kg:Math.round(h.kg-h.bw),bd:Math.round(h.bd),y:v.y,y0:h.sty,e:v.e,t:Math.round(h.tmp*100)/100,
-    rd:h.rd&&S.units[h.rd]?h.rd:'',tn:h.tn,p:h.log.slice(0,5).map(l=>l[4]),pt:h.pt||0,rc:h.rc,wn:h.wn,sk:b.length?0:h.sk||0,tw:b.length?Math.min(1,h.tw):h.tw,we:[W.n,W.e,W.r,W.w,W.p||0],te:hzS().rec.earn,b:v.bt||0};
+    rd:h.rd&&S.units[h.rd]?h.rd:'',tn:h.tn,p:h.log.slice(0,5).map(l=>l[4]),pt:h.pt||0,rc:h.rc,wn:h.wn,sk:b.length?0:h.sk||0,tw:b.length?Math.min(1,h.tw):h.tw,we:[W.n,W.e,W.r,W.w,W.p||0],te:hzS().rec.earn,b:v.bt||0,lw:Math.min(HZ_LAST,h.w+2*(k<0?1:k+1)),al:hzAlive()};
 }
 async function hzSend(no,horse){
   if(DEV)return {ok:true,u:'dev'};
@@ -15572,14 +15643,14 @@ function hzFinish(h,v,k,o){
   h.ft=clamp(h.ft+E.ft*(1-H.tk[1]*.02)*(1-hzRider(h).f)*(1+(hzTn(h).f||0)),0,100);h.kg+=-7+Math.round(R()*4);h.bd=clamp(h.bd+(k?k<3?5:3:9)*hzRider(h).bd*(1+H.tk[2]*.05),0,100);
   hzCond(h,(k?0:.2)+Math.max(0,E.cd)+(hzTn(h).cd||0),(k>=8?.15:0)+Math.max(0,-E.cd),R);hzClampS(h);
   h.log.unshift([v.no,v.nm,v.g,v.D,k+1,n,prize,v.el,v.bt||0]);h.log.length=Math.min(h.log.length,30);h.tw=0;h.w=Math.min(HZ_LAST,h.w+2);hzAfter(h,R);
-  Object.assign(r,{s1:h.s.slice(),ft1:h.ft,cd1:h.cd,bd1:h.bd,kg1:h.kg});h.last=r;H.nw.push({h:h.id,n:h.n,no:v.no,g:v.g,nm:v.nm,pos:k+1,c:n,prize,bt:v.bt||0});while(H.nw.length>12){const o=H.nw.shift(),x=H.nwx??={n:0,p:0};x.n++;x.p+=o.prize;x.b=(x.b||0)+(o.bt||0)}return {h,r};
+  Object.assign(r,{s1:h.s.slice(),ft1:h.ft,cd1:h.cd,bd1:h.bd,kg1:h.kg});h.last=r;H.nw.push({h:h.id,n:h.n,no:v.no,g:v.g,nm:v.nm,pos:k+1,c:n,prize,bt:v.bt||0});while(H.nw.length>12){const o=H.nw.shift(),x=H.nwx??={n:0,p:0};x.n++;x.p+=o.prize;x.b=(x.b||0)+(o.bt||0)}return {h,r,num:me+1,ord:o.ord.slice(0,3).map(i=>i+1),tie:o.tie??-1};
 }
-// 知らせ方：レースを見ていたら結果の画面に、牧場にいたら牧場に、それ以外の場所では小さな知らせを出す
+// 知らせ方：レースを見ていたら結果の画面に、牧場にいたら牧場に出す。それ以外の場所では、入線速報（96_horse_flash.js）で知らせる。勝ったときは、牧場でも速報を出す（大きな優勝の場面が出ているときを除く）
 function hzNews(got){
-  const x=got[got.length-1];if(x.r.pos===1)vib([20,40,60]);
-  if(TAB==='casino'&&!BT&&SUB==='race'){if(RACE?.phase==='result')render(true);return}
-  if(hzOnFarm()){if(!HU.busy)render(true);return}
-  const {h,r}=x;hzPop(`<span class="dbFlashHead">出走の結果　${dbTime(r.no)}　${esc(r.nm)}<small>タップで牧場へ</small></span><span class="dbFlashMoney"><b style="color:#ffe27a">${esc(h.n)}　${r.pos}着</b>${r.prize?`　賞金 <b style="color:#79ffd2">+${fmt(r.prize)}</b> コイン`:r.bt?`　登録料 ${fmt(r.bt)}コインは戻りません`:''}</span>${got.length>1?`<span class="dbFlashMoney">ほか ${got.length-1}レース</span>`:''}`,'horse',20000); // 結果は牧場にも残るので、20秒で消す
+  const win=L=>L.filter(g=>g.r.pos===1);if(win(got).length)vib([20,40,60]);
+  if(TAB==='casino'&&!BT&&SUB==='race'){if(RACE?.phase==='result')render(true);const L=win(got).filter(g=>g.r.no!==RACE?.no);if(L.length)raceFlash(L);return}
+  if(hzOnFarm()){if(!HU.busy)render(true);const L=win(got).filter(g=>HU.busy||HU.res?.last!==g.r);if(L.length)raceFlash(L);return}
+  raceFlash(got);
 }
 function hzPop(html,to,ms=0){
   document.getElementById('hzFlash')?.remove();const b=document.createElement('button');b.type='button';b.id='hzFlash';b.innerHTML=html;b.setAttribute('aria-live','polite');
@@ -15662,6 +15733,57 @@ setInterval(()=>{
   document.querySelectorAll('[data-hzclock]').forEach(e=>e.textContent=hzLeft(+e.dataset.hzclock));
   hzAutoTick();
 },1000);
+//@@file js/96_horse_flash.js
+// ============================== 入線速報（2026-12-25） ==============================
+// 見ていなかったレースの結果を、右上の札で知らせる。馬券の払戻（41_derby.js の dbSettle）と、自分の馬の着順（95_horse_race.js の hzNews）は別々に届くので、いっしょに届いたものは1枚に合わせる
+// 自分の馬が勝ったときは、札が金色になり、画面を横切る帯で「持ち馬が勝ちました！」と知らせる（戦闘中と、演出をひかえめにしているときは、札だけ）
+let FLASH=null; // {x:馬券の精算, own:{h,r,num,ord,tie}＝自分の馬の結果, more:ほかの出走の数, at}
+const flashKeep=no=>FLASH&&$('#dbFlash')&&(FLASH.x?.no===no||FLASH.own?.r.no===no||performance.now()-FLASH.at<4000)?FLASH:{};
+function dbFlash(x){
+  if(TAB==='casino'&&SUB==='race'&&!BT&&RACE?.no===x.no)return;
+  FLASH={...flashKeep(x.no),x,at:performance.now()};flashDraw();
+}
+// got＝まとめて届いた結果。勝ったものがあれば、いちばん格の高い勝ちを、なければ最後のものを出す
+function raceFlash(got){
+  const W=got.filter(g=>g.r.pos===1).sort((a,b)=>['GP','G1','G2','G3','通常'].indexOf(a.r.g)-['GP','G1','G2','G3','通常'].indexOf(b.r.g)||b.r.no-a.r.no),own=W[0]||got[got.length-1];
+  FLASH={...flashKeep(own.r.no),own,more:got.length-1,at:performance.now()};flashDraw();
+  const ms=own.r.pos===1&&winCut(own),e=$('#dbFlash');if(ms&&innerHeight<560){e.classList.add('late');e.style.setProperty('--late',ms/1000-.3+'s')}
+}
+// 走っている馬の絵。画面からなくなったら止まる
+function flashRun(cv,h){
+  if(!cv)return;const k=hzLook(h),d=DEFS[h.rd]&&S.units[h.rd]?DEFS[h.rd]:null,g=cv.getContext('2d'),t0=performance.now();let last=-1;
+  haLoad().then(()=>{const f=now=>{if(!cv.isConnected)return;const i=motionReduced()?0:Math.floor((now-t0)/70);if(i!==last){last=i;g.clearRect(0,0,cv.width,cv.height);g.drawImage(haMount(k,d,'run',i),0,0)}requestAnimationFrame(f)};requestAnimationFrame(f)});
+}
+function flashOwn({h,r},more){
+  const net=r.bt?r.prize-r.bt:null,money=r.prize?`賞金 <em>+${fmt(r.prize)}</em> コイン${net==null?'':`<small>（登録料を引いて ${net>=0?'+':'−'}${fmt(Math.abs(net))}）</small>`}`:r.bt?`登録料 ${fmt(r.bt)}コインは戻りません`:'';
+  const tx=r.pos===1?'持ち馬が勝ちました！':r.pos<=3?`持ち馬が${r.pos}着に入りました`:`持ち馬は${r.pos}着でした`;
+  return `<span class="fwOwn p${Math.min(r.pos,4)}">${r.pos<=3?`<canvas class="px" width="${HA_W}" height="${HA_H+HA_UP}" aria-hidden="true"></canvas>`:''}<span><strong>${tx}</strong><b>${r.pos===1&&r.g!=='通常'?haIcon(({G3:14,G2:15,G1:16,GP:17})[r.g],22):''}${esc(h.n)}</b><span class="fwMn">${money}</span></span></span>${more>0?`<span class="fwMore">ほかに ${more}レースの結果があります</span>`:''}`;
+}
+function flashDraw(){
+  const {x,own,more}=FLASH,r=own?.r,no=x?x.no:r.no,order=x?x.order:own.ord,tie=x?x.tie:own.tie,mine=own&&r.no===no?own.num:0,who=cloudUid,dev=DEV,net=x?x.pay-x.stake:0,win=r?.pos===1,el=document.createElement('div');
+  el.id='dbFlash';el.className=win?'win':r&&r.pos<=3?'plc':'';el.setAttribute('role','status');
+  el.innerHTML=`<span class="dbFlashHead">入線速報　${dbTime(no)}　${r&&r.no===no&&r.g!=='通常'?esc(r.nm):dbGrade(no)}<small>タップで閉じる ×</small></span>
+ ${own?flashOwn(own,more):''}
+ <span class="dbFlashPlaces">${order.slice(0,3).map((v,i)=>`<span class="${v===mine?'me':''}">${place(i,tie)}着 <b>${v}番</b></span>`).join('')}</span>
+ ${x?`<span class="dbFlashMoney">払戻 ${fmt(x.pay)}　収支 <b style="color:${net>=0?'#79ffd2':'#ffa6ab'}">${net>0?'+':''}${fmt(net)}</b> コイン</span>`:''}
+ ${own&&!hzOnFarm()&&!BT&&!raidBench?'<button type="button" class="btn sm" data-fw="farm">牧場へ</button>':''}`;
+  document.getElementById('dbFlash')?.remove();
+  el.onclick=e=>{e.stopPropagation();el.remove();document.getElementById('winCut')?.remove();if(e.target.closest('[data-fw=farm]')&&!BT&&!raidBench){czLeave();closeM();go('casino','horse')}};
+  document.body.appendChild(el);if(own&&r.pos<=3)flashRun(el.querySelector('.fwOwn canvas'),own.h);
+  const end=x?Infinity:performance.now()+(win?45000:20000); // 馬券の払戻がないものは、牧場にも結果が残るので、しばらくしたら消す
+  const watch=setInterval(()=>{if(!el.isConnected||performance.now()>end||dev!==DEV||who!==cloudUid||(!DEV&&(!cloudReady||cloudSigningOut))){el.remove();clearInterval(watch)}},400);
+}
+// 画面を横切る帯。下の画面は、そのまま操作できる。戦闘・召喚・潜行の演出の上には重ねない
+const flashBusy=()=>!!BT||!!raidBench||!!abyssPending||motionReduced()||[...document.querySelectorAll('.rcg,#kkrv,#kkd')].some(e=>!e.hidden&&e.getClientRects().length);
+function winCut(own){
+  if(flashBusy())return 0;if(document.hidden){document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FLASH?.own===own&&$('#dbFlash'))winCut(own)},{once:true});return 0}
+  const {h,r}=own,big=r.g!=='通常',ms=big?5600:4600,el=document.createElement('div'),tx=[...'持ち馬が勝ちました！'],C=['#ffcf54','#fff8d7','#ef6485','#68e6ea','#a8f07a'];
+  document.getElementById('winCut')?.remove();el.id='winCut';el.dataset.g=r.g;el.setAttribute('aria-hidden','true');el.style.setProperty('--ms',ms+'ms');
+  el.innerHTML=`<div class="wcRay"></div><div class="wcBand"><i class="wcLine"></i><canvas class="px" width="${HA_W}" height="${HA_H+HA_UP}"></canvas><div class="wcTx"><small>${dbTime(r.no)}　${big?`${r.g}　${esc(r.nm)}`:'通常レース'}</small><strong>${tx.map((c,i)=>`<i style="--n:${i}">${c}</i>`).join('')}</strong><b>${big?haIcon(({G3:14,G2:15,G1:16,GP:17})[r.g],34):''}<span>${esc(h.n)}</span><em>賞金 +<u>0</u></em></b></div></div>${Array.from({length:big?64:40},(_,i)=>`<s style="left:${(i*37.3)%100}%;--d:${((i*53)%100)/100*1.6}s;--t:${2+((i*29)%100)/70}s;--x:${((i*71)%100)-50}px;background:${C[i%5]}"></s>`).join('')}`;
+  document.body.appendChild(el);flashRun(el.querySelector('canvas'),h);
+  const u=el.querySelector('u'),t0=performance.now()+900,f=now=>{if(!el.isConnected)return;const k=clamp((now-t0)/1100,0,1);u.textContent=fmt(Math.round(r.prize*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+  setTimeout(()=>el.remove(),ms+80);return ms;
+}
 //@@file js/99_start.js
 cloudBoot();
 })();
