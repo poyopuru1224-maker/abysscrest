@@ -3924,7 +3924,7 @@ SK.u_raid_chronos={id:'u_raid_chronos',name:'時界消滅',el:'light',pow:250,cd
 PS.p_ark={n:'万物の起源',d:'攻撃・防御・素早さが常時30%上昇し、編成属性1種追加ごとに10%加算（最大80%）'};PS.p_arkgem={n:'元素共鳴',d:'編成属性数に応じて与ダメージ増加・被ダメージ軽減'};
 const ARKELS=['fire','water','wind','earth','light','dark'];
 for(const [i,n,stats,skills] of [[1,'元素の創造主',[500000,3800,6000,90],[['創世の一撃',120,0],['原初の炎',130,3,{tg:'foes',fx:[ST('burn',100)]}],['大地の拘束',100,4,{tg:'foes',fx:[DN('spd',-1)]}],['生命の創造',0,5,{tg:'self',fx:[{k:'heal',p:5}]}],['元素の崩落',180,6,{tg:'foes',fx:[DN('def',-1)]}]]],[2,'万象の捕食者',[400000,4800,4500,130],[['捕食の触腕',150,0],['元素吸収',180,3,{fx:[{k:'drain',p:30}]}],['万象侵食',150,4,{tg:'foes'}],['虚無の波動',180,5,{tg:'foes',fx:[{k:'clearstage'}]}],['原初の飢餓',240,6]]],[3,'原初回帰アルケー',[300000,6200,3200,170],[['原初の断絶',180,0],['存在否定',230,3],['因果崩壊',180,4,{tg:'foes',fx:[{k:'ctshift',p:1}]}],['神性剥奪',160,5,{tg:'foes',fx:[{k:'clearstage'}]}],['無への回帰',250,6,{tg:'foes'}]]]]){const id='raid_ark'+i;const keys=skills.map(([n,p,c,o],j)=>{const k=id+'_'+j;sk(k,n,'none',p,c,o||{});return k});DEFS[id]={id,name:n,el:'none',rar:5,role:'BOSS',base:{hp:stats[0],atk:stats[1],def:stats[2],spd:stats[3]},crt:10,sk:keys,ps:'p_boss',boss:true,art:id,ult:'u_'+id};SK['u_'+id]={id:'u_'+id,name:['天地創造','万物捕食','創世以前の虚無'][i-1],el:'none',pow:[250,280,320][i-1],cd:0,pri:0,hits:1,tg:'foes',fx:i===2?[{k:'ugloss',p:30}]:i===3?[{k:'ugloss',p:20}]:[],ult:true,quote:'万物よ、還れ',vfx:'vortex'};}
-sk('ark_basic','元素の一撃','none',120,0,{fx:[{k:'drain',p:25}]});sk('ark_change','万象変換','none',0,2,{tg:'self'});sk('ark_buff','創世の加護','none',0,5,{tg:'allies',fx:[TUP('atk',2),TUP('def',2),TUP('spd',1),{k:'heal',p:30},{k:'cleanse'}]});sk('ark_wave','元素崩壊','none',240,5,{tg:'foes',pierce:true,fx:[DN('def',2),{k:'clearstage'}]});
+sk('ark_basic','元素の一撃','none',120,0,{fx:[{k:'drain',p:25}]});sk('ark_change','万象変換','none',0,2,{tg:'self'});sk('ark_buff','創世の加護','none',0,5,{tg:'allies',fx:[TUP('atk',2),TUP('def',2),TUP('spd',1),{k:'heal',p:30},{k:'cleanse'}]});sk('ark_wave','元素崩壊','none',240,5,{tg:'foes',pierce:true,fx:[{k:'clearstage'}]});
 mkU(POOL6)(['raid_unit_ark','万象神アルケー','none',6,'ATK','属性変化',['ark_basic','ark_change','ark_buff','ark_wave'],['p_ark','万物の起源'],{hp:1.5,atk:1.5,def:1.5,spd:1.25},'レイド限定',['#222222','#ffffff','#d4b65b']]);DEFS.raid_unit_ark.raidOnly=true;
 const psName=(d,k=d.ps)=>k===d.ps&&d.psn?d.psn:PS[k].n; // パッシブの表示名（キャラ固有の名前があればそれ）
 BOSS_RAW.forEach(([k,name,el,hp,atk,def,spd,crt,s,col])=>{DEFS['b_'+k]={id:'b_'+k,name,el,rar:5,role:'BOSS',base:{hp,atk,def,spd},crt,sk:s,ps:'p_boss',boss:true,art:'b_'+k,col}});
@@ -4474,7 +4474,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612251152'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612251201'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
