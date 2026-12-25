@@ -4474,7 +4474,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612251201'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612251254'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -8042,7 +8042,7 @@ function gpNewspaper(gp){
  <div class="gpDateline">第${gp.issue.edition}回 深淵グランプリ　22:00 発走　${course}　${card?.n||10}頭</div>
  <div class="gpLead"><div>${dbSprite(dbMask(DEFS[best.id],num(best)))}</div><div><strong>${who(best)}<br>${title}</strong><p>対抗は${STY[other.sty]}の${who(other)}。${gp.issue.escape?'逃げ候補は'+field.filter(x=>x.sty==='nige').map(x=>num(x)+'番').join('・')+'。':''} ${pace}</p></div></div>
  <div class="gpDateline">本紙の印　◎ 本命　○ 対抗　▲ 単穴　△ 連下　☆ 穴</div>
- <section>${field.map(r=>`<div class="gpEntry"><strong>${['◎','○','▲','△','☆'][picks.indexOf(r.num)]||'　'}</strong><div><b>${who(r)}〈${STY[r.sty]}〉</b><small>週間${r.rank}位　${fmt(r.pts)}pt　近走 ${r.past.join('・')||'―'}</small>${r.copy}<details><summary>陣営の声・資料</summary>「${r.note}」<br>${r.form}</details></div></div>`).join('')}${(card?.runners||[]).filter(r=>r.hz).map(hzGpEntry).join('')}</section>
+ <section>${field.map(r=>`<div class="gpEntry"><strong>${['◎','○','▲','△','☆'][picks.indexOf(r.num)]||'　'}</strong><div><b>${who(r)}〈${STY[r.sty]}〉</b><small>週間${r.rank}位　${fmt(r.pts)}pt　近走 ${r.past.join('・')||'―'}</small>${r.copy}<details><summary>陣営の声・資料</summary>「${r.note}」<br>${r.form}</details></div></div>`).join('')}${(card?.runners||[]).filter(r=>r.hz).map(r=>hzGpEntry(r,card.no)).join('')}</section>
  <footer>近走は左から新しい順。順位・戦績は発行時点の記録です。</footer></article>`
 }
 const preRaceGrade=(no,ms)=>no*DB_STEP>ms&&no*DB_STEP-ms<=5000&&dbGrade(no)!=='通常'?dbGrade(no):'';
@@ -8071,7 +8071,7 @@ function gpPanel(){
  const open=gp&&gp.no>slot,live=gp&&gp.no===slot&&dbLive(),t=S.casino.race.gpTicket;
  return `<section class="card"><h3 style="color:var(--gold)">GP　水・日曜 22:00 発走</h3>
  <p>開催日0時の週間ポイント上位10体が出走。馬番とオッズは固定です。当日の経験値と疲労は発走時に反映されます。</p>
- <p>育てた馬も、レースポイントが${HZ_G.GP.req}たまれば出走できます。予約は前の日のうちに、牧場から。馬は、当日0時の仕上がりで走ります。</p>
+ <p>育てた馬も、レースポイントが${hzMinP('GP')}たまれば出走できます（${HZ_G.GP.req}に届けば、いつもの力で走れます）。予約は前の日のうちに、牧場から。馬は、当日0時の仕上がりで走ります。</p>
  ${(open||live)&&!hzGpOk()?(queueMicrotask(hzGpLoad),'<p>出走する馬を確認しています…</p>'):open||live?`<button class="btn pri big" data-a="gpOpen">${live?'GPを観戦する':'GP前売り馬券を購入する'}</button>
  ${t?.no===gp.no?`<p>購入済み ${t.bets.length}件　${coin(t.stake)}</p>`:''}
 `:
@@ -9036,7 +9036,7 @@ function markCard(R){
   const head=`<div class="mkh"><span>${wk?'枠':'馬番・馬名 ／ 近5走は左が最新'}</span><span class="mkhr">${O&&!wk?(R.t==='plc'?'複勝':'単勝'):''}</span><span class="mkcs">${cols.map((col,ci)=>`<button class="mka" data-a="mkall" data-c="${ci}" ${col.max===1?'disabled':''} title="${col.max===1?'':'この列をすべて選ぶ／外す'}">${col.n}</button>`).join('')}</span></div>`;
   const rows=wk?units.map(w=>{const hs=c.runners.filter(r=>r.waku===w);return `<div class="mkr wkr">${wkTag(w)}<span class="rnm">${hs.map(r=>`${hn(r)} ${r.d.name}${betBio(c,r)}`).join('<br>')}</span><span class="mkcs">${btns(w)}</span></div>`}).join('')
    :c.runners.map(r=>{const cd=COND[r.cond],od=O?(R.t==='plc'?O.plc[r.i]:O.win[r.i]):null;
-    return `<div class="mkr ${r.hz?`hzmk ${hzMineR(r)?'me':''}`:''}">${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><span class="rnm"><b>${r.d.name}</b> ${r.hz?`<small class="hzown">${hzMineR(r)?'自分の馬':`馬主 ${esc(r.hz.own)}`}</small> ${r.hz.dn?`<small class="hzdn">能力 −${r.hz.dn}%</small> `:''}`:''}${elChip(r.d.el)} ${stars(r.d.rar)} ${r.wins>0?`<small style="color:var(--gold)">GP ${r.wins}勝</small>`:""}<br>
+    return `<div class="mkr ${r.hz?`hzmk ${hzMineR(r)?'me':''}`:''}">${hn(r)}<span class="rsp">${dbSprite(r.d)}</span><span class="rnm"><b>${r.d.name}</b> ${r.hz?`<small class="hzown">${hzMineR(r)?'自分の馬':`馬主 ${esc(r.hz.own)}`}</small> ${hzTrue(c.no,r.hz).dn?`<small class="hzdn">能力 −${hzTrue(c.no,r.hz).dn}%</small> `:''}`:''}${elChip(r.d.el)} ${stars(r.d.rar)} ${r.wins>0?`<small style="color:var(--gold)">GP ${r.wins}勝</small>`:""}<br>
      <span class="rmeta"><span class="sty s-${r.sty}">${STY[r.sty]}</span><span style="color:${cd.c}">${cd.a}${cd.n}</span><span>速さ<b>${grade(r.s)}</b> 持久<b>${grade(r.t)}</b> 末脚<b>${grade(r.p)}</b></span></span></span>
      <span class="rod">${od!=null?`<b>${fmtO(od)}</b><small>${O.rank[r.i]}番人気</small>`:'<small>集計中</small>'}<small class="dbPast" title="前走から順に5走の着順">${Array.from({length:5},(_,i)=>r.past[i]||'–').join('·')}</small></span><span class="mkcs">${btns(r.i)}</span><div class="dbForm"><span>調教 <b>${['微妙','やや重い','普通','良好','絶好'][r.train]}</b>　疲労 <meter min="0" max="100" low="30" high="65" optimum="0" value="${r.fat}"></meter> ${r.fat}%</span><details><summary>陣営</summary><small>「${r.note}」</small></details></div>${betBio(c,r)}</div>`}).join('');
   return `<div class="bty">${BTK.map(t=>`<button class="${R.t===t?'on':''}" data-a="rtype" data-k="${t}">${BTY[t].n}</button>`).join('')}</div>
@@ -13247,6 +13247,7 @@ A.qolstatus=(d,button)=>{
 // 新しい日の分をいちばん上に足す。[日付,[[見出し,本文],…]]
 const QOL_NOTES=[
  ['12月25日',[
+  ['晴れ舞台への道','育てた馬が大きな舞台へ進むまでの道のりを見直しました。一日のどの時間から育て始めても、挑むチャンスがめぐってきます。実績があと少し足りないくらいなら、思いきって送り出してみるのも手です。積み重ねるほど、本来の力に近づきます。それでも、頂点への壁は高いままです。'],
   ['強敵の本気','時間制レイドの強敵たちが、本来の力を取り戻しました。攻めの勢いや守り、足並みを乱してくることがあります。支えてくれる仲間の顔ぶれも、見直してみてください。'],
   ['力の均衡','飛び抜けた強さを見せていた一部のユニットの、技と必殺技を見直しました。技の分かれ道の先にある技も、あわせて調整しています。これまで控えにいた仲間にも、出番がめぐってくるかもしれません。'],
   ['おまかせの流儀','牧場の「調教師におまかせ」に、育て方の好みを伝えられるようになりました。じっくりきたえるか、どんどん走らせるか、それとも大きな舞台をねらうか。何をどのくらい重んじるかは、あなたしだいです。それでも、いちばん強く育つのは、自分の手で育てた馬。ここぞという一頭には、手をかけてあげましょう。'],
@@ -14870,7 +14871,7 @@ const hzPals=no=>[...HZO[no]||[],...HZE[no]||[]].filter(e=>e.u!==HZ_U);
 const hzWith=no=>hzPals(no).map(e=>`${esc(e.own)}の${esc(e.n)}`);
 function hzRvRow(h,v){ // 予約ずみ
   const lk=hzLock(h)===v||dbNow()>=hzLate(v.no)-1500,run=dbNow()>=v.no*DB_STEP,pal=hzPals(v.no).length;
-  return `<div class="hzq tg"><span class="hztm"><small>${hzDayTx(v.no)}</small><b>${dbTime(v.no)}</b>${hzGrade(v.g)}</span><div class="hzqt"><b>${esc(v.nm)}</b><span class="mut">${RVEN[v.el].n}・${v.D}m　${HZ_EF[v.e].n}・${STY[v.y]}</span>${v.bt?`<span class="hzpr"><b>登録料 ${fmt(v.bt)}</b><span class="mut">1着 ${hzKane(hzPrize(v.g,0,pal,v.bt))}</span></span>`:''}${run||lk?'':hzEvTag(hzEst(h,v.no,v.e,v.y))}${v.g==='GP'?`<span class="mut">${lk?'当日0時の仕上がりで走ります':`締切まで ${hzClk(hzLate(v.no))}　0時の仕上がりで走ります`}</span>`:''}${run?'':hzPtLine(h,v.no)}${pal?`<span class="hzwi">友達の馬 ${pal}頭　賞金 +${Math.round((hzMul(pal)-1)*100)}%</span>`:''}${v.ok?'':'<span class="bad">予約を送っています…</span>'}</div>${lk?`<span class="hzlk">${run?'レース中':'出走確定'}</span>`:`<button class="btn sm" data-a="hzres" data-no="${v.no}">変更</button>`}</div>`;
+  return `<div class="hzq tg"><span class="hztm"><small>${hzDayTx(v.no)}</small><b>${dbTime(v.no)}</b>${hzGrade(v.g)}</span><div class="hzqt"><b>${esc(v.nm)}</b><span class="mut">${RVEN[v.el].n}・${v.D}m　${HZ_EF[v.e].n}・${STY[v.y]}</span>${v.bt?`<span class="hzpr"><b>登録料 ${fmt(v.bt)}</b><span class="mut">1着 ${hzKane(hzPrize(v.g,0,pal,v.bt))}</span></span>`:''}${run||lk?'':hzEvTag(hzEst(h,v.no,v.e,v.y))}${v.g==='GP'?`<span class="mut">${lk?'当日0時の仕上がりで走ります':`締切まで ${hzClk(hzLate(v.no))}　0時の仕上がりで走ります`}</span>`:''}${run?'':hzPtLine(h,v.no,v)}${pal?`<span class="hzwi">友達の馬 ${pal}頭　賞金 +${Math.round((hzMul(pal)-1)*100)}%</span>`:''}${v.ok?'':'<span class="bad">予約を送っています…</span>'}</div>${lk?`<span class="hzlk">${run?'レース中':'出走確定'}</span>`:`<button class="btn sm" data-a="hzres" data-no="${v.no}">変更</button>`}</div>`;
 }
 function hzRow(h,no){
   const g=dbGrade(no),G=HZ_G[g],P=dbProg(no),why=hzWhy(h,no),a=h.apt[hzAptI(P.dist.m)],v=h.rv.find(v=>v.no===no),w=hzWith(no);if(v)return hzRvRow(h,v);
@@ -14881,10 +14882,14 @@ const hzGrades=(from,n)=>{const L=[];for(let no=from;L.length<n&&no<from+2016;no
 // レースポイント（通算）と日間・週間の順位、グレードごとの規定。規定に届いた／足りないので能力が下がる／まだ出られない、の3通り
 const hzPtBar=h=>{const p=h.pt||0,id=hzId(h),B=dbLeague.hb||{},rk=(k,n)=>{const r=hzbRank(dbLeague,k,id);return `<i>${n} <b>${fmt(B[k]?.[id]||0)}</b>${r?` ${r}位`:''}</i>`};
   return `<div class="hzpb"><span><span>レースポイント <b>${fmt(p)}</b></span>${rk('d','日間')}${rk('w','週間')}</span>${HZ_GS.map(g=>{const q=HZ_G[g].req,m=hzMinP(g);return p>=q?`<span class="on">${g}<small>規定に届いた</small></span>`:p>=m?`<span class="ch">${g}<small>規定まで ${q-p}</small><small>能力 −${hzDrop(g,p)}%</small></span>`:`<span>${g}<small>挑戦まで ${m-p}</small></span>`}).join('')}</div>`};
-// そのグレードレースを、いつもの力で走れるか（予約の一覧に出す1行）
-const hzPtLine=(h,no)=>{const g=dbGrade(no);if(g==='通常')return '';const d=hzDn(h,no);return d?`<span class="hzdn"><span class="hznb">規定まで ${HZ_G[g].req-(h.pt||0)}ポイント　</span><span class="hznb">能力 −${d}%</span></span>`:(h.pt||0)<HZ_G[g].req?`<span class="up">いまは${g==='GP'?'週間':'日間'}ポイントの上位なので、いつもの力で走れる</span>`:''};
+// そのグレードレースを、いつもの力で走れるか（予約の一覧に出す1行）。v＝予約ずみのもの。締切を過ぎたら、送ってある中身で決まっているので、そこから読む
+const hzPtLine=(h,no,v)=>{
+  const g=dbGrade(no),q=HZ_G[g].req;if(g==='通常')return '';let d=hzDn(h,no),p=h.pt||0;
+  if(v?.sn&&dbNow()>=hzLate(no)-1500){const e=JSON.parse(v.sn);p=e.rp??e.pt;d=e.rp==null?hzOldDn(g,p):e.dn}
+  return d?`<span class="hzdn">${p<q?`<span class="hznb">規定まで ${q-p}ポイント　</span>`:''}<span class="hznb">能力 −${d}%</span></span>`:p<q?`<span class="up">${g==='GP'?'週間':'日間'}ポイントの上位なので、いつもの力で走れる</span>`:'';
+};
 // 予約の画面に出す、くわしい説明
-const hzPtNote=(h,no)=>{const g=dbGrade(no);if(g==='通常')return '';const d=hzDn(h,no),q=HZ_G[g].req,p=h.pt||0;return d?`<div class="hzdnb"><b>能力 −${d}%</b><p>${g}の規定は${q}ポイント。${esc(h.n)}はいま${p}ポイントで、${q-p}足りません。このまま走ると、すべての能力が${d}%下がります。</p><p class="mut">${g==='GP'?'前の日のうちに':'締切までに'}規定へ届くか、${g==='GP'?'週間':'日間'}ポイントで${HZ_TOPN[g]}位までに入れば、いつもの力で走れます。</p></div>`:''};
+const hzPtNote=(h,no)=>{const g=dbGrade(no);if(g==='通常')return '';const d=hzDn(h,no),q=HZ_G[g].req,p=h.pt||0;return d?`<div class="hzdnb"><b>能力 −${d}%</b><p>${g}の規定は${q}ポイント。いま${p}なので、${q-p}足りません。このまま走ると、すべての能力が${d}%下がります。</p><p class="mut">${g==='GP'?'前の日のうちに':'締切までに'}ためるほど、下がる量はへります（通常レースは、${HZ_PT3}）。</p></div>`:''};
 function hzRacePanel(h){
   if(!HZ_SRV)return '<p class="mut hzd">出走の受付は、サーバーの準備ができると始まります。</p>';
   if(!dbNow()||!dbReady())return `<p class="mut hzd">${esc(dbError||'レースの時刻を確認しています…')}</p>`;
@@ -14940,7 +14945,7 @@ const hzWhen=no=>{const d=dbDate(no),t=dbNow()&&dbDay(no)===dbDay(dbSlot());retu
 // GPの受付が24時間以内に終わるのに、出られる馬をまだ予約していないとき
 function hzGpNote(){
   const g=dbNow()&&dbReady()&&HZ_SRV?hzNextGP():0,L=hzS().list;if(!g||hzLate(g)-dbNow()>86400000||L.some(h=>h.rv.some(v=>v.no===g)))return '';const h=L.find(h=>!hzLock(h)&&!hzWhy(h,g));
-  return h?`<div class="card hzgpn">${hzGrade('GP')}<span><b>${HZ_GPN}の受付は、あと ${hzClk(hzLate(g))}</b><small>${esc(h.n)}が出られます${hzDn(h,g)?`（ポイントが足りないので、能力 −${hzDn(h,g)}%）`:''}。登録料は${hzKane(HZ_G.GP.bt[0])}から、1着で${HZ_G.GP.x[0]}倍</small></span><button class="btn sm gold" data-a="hzgpn" data-no="${g}" data-i="${L.indexOf(h)}">予約する</button></div>`:'';
+  return h?`<div class="card hzgpn">${hzGrade('GP')}<span><b>${HZ_GPN}の受付は、あと ${hzClk(hzLate(g))}</b><small>${esc(h.n)}が出られます${hzDn(h,g)?`（ポイントが${HZ_G.GP.req-(h.pt||0)}足りないので、能力 −${hzDn(h,g)}%）`:''}。登録料は${hzKane(HZ_G.GP.bt[0])}から、1着で${HZ_G.GP.x[0]}倍</small></span><button class="btn sm gold" data-a="hzgpn" data-no="${g}" data-i="${L.indexOf(h)}">予約する</button></div>`:'';
 }
 A.hzgpn=d=>{if(HU.busy)return;hzS().cur=+d.i;hzR();A.hzres({no:d.no})};
 function hzFarmHtml(h){
@@ -14953,7 +14958,7 @@ function hzFarmHtml(h){
   return `${sw}${hzNewHtml()}${hzGpNote()}<div class="hzgrid"><div class="hzl">${hzScene(over+st)}${hzRepHtml()}<div class="card hzcd">${hzBars(v,T)}</div>${hzInfo(v)}</div><div class="hzr">${hzPanel(h)}${h.log.length?`<div class="card hzls"><h3>近走</h3>${h.log.slice(0,6).map(l=>`<div class="hznx"><span class="mut">${hzWhen(l[0])}</span>${hzGrade(l[2])}<b>${l[2]==='通常'?`${RVEN[l[7]]?.n||''} ${l[3]}m`:esc(l[1])}</b><span class="${l[4]===1?'up':'mut'}">${l[4]}着<small> / ${l[5]}頭</small></span><span class="hzlp">${hzRz(l[6],l[8])}</span>${dbNow()&&l[0]>dbSlot()-270&&!DEV?`<button class="btn sm hzre" data-a="hzrep" data-no="${l[0]}" aria-label="レースを見直す">▶</button>`:''}</div>`).join('')}</div>`:''}
    ${(h.w>=48||h.g)&&h.w<HZ_LAST&&!HU.busy&&!h.rv.length?`<p class="hzend"><button class="btn sm" data-a="hzret">早めに引退させる</button></p>`:''}</div></div>${hzHelp()}`;
 }
-const hzHelp=()=>`<details class="card dbRecords hzhelp"><summary>遊び方</summary><p>・育てた馬は、5分ごとに走る「アビス・ダービー」に、キャラクターといっしょに出走します。みんなが同じレースを見て、だれでも馬券を買えます（自分の馬にも賭けられます）。レース中は、見守るだけです。<br>・出たいレースを選んで、出走予約を入れます。締切は、ひとつ前のレースが始まる時刻。1頭につき${HZ_RV}つまで予約でき、ゲームを閉じていても走ります。<br>・通常レースは、どの馬でも出られます。着順でレースポイントがたまり、ダービーの日間・週間ポイントの順位表にも、キャラクターといっしょに並びます。<br>・グレードレースの規定は、${HZ_GS.map(g=>`${g}が${HZ_G[g].req}`).join('、')}ポイント。規定の半分から出られますが、足りないあいだは、すべての能力が30〜60%下がります。日間ポイントの上位（G3 ${HZ_TOPN.G3}位・G2 ${HZ_TOPN.G2}位・G1 ${HZ_TOPN.G1}位まで）に入っていれば、規定に届いていなくても、いつもの力で走れます。<br>・GP（水・日曜 22:00）の予約は前の日のうちに。馬は、当日0時の仕上がりで走ります。<br>・走らせ方は「勝負・ふつう・軽め・経験」から選べます。勝負は力を出しきるぶん、疲れが残ります。<br>・勝ち続けた馬は、まわりに警戒されます。実績のある馬が通常レースに出ると、重い荷を背負います。<br>・馬は3歳1月にデビューし、4歳12月に引退します。毎週、調教と飼葉を選んで育てます。前のレースから2週は調教してから出ると、よく走ります。<br>・レースに出るときは、登録料を選びます。賞金は、1着で登録料の${HZ_G.通常.x[0]}倍（グレードレースは${HZ_G.G3.x[0]}倍）。通常レースは3着、グレードレースは4着までに入れば、もとが取れます。6着からは、何も戻りません。<br>・「勝つ見込み」と「見返り」は、いまの仕上がりで計算しています。見返りは、平均で登録料の何倍が戻るかです。見返りの高いレースに大きく、低いレースには小さくかけるのがコツです。疲れを抜く、得意な距離を選ぶ、体重をベストに合わせる、といった準備で上がります。<br>・育てるには、世話・調教・飼葉のコインがかかります。一杯の調教は高いぶん、よく伸びます。${`厩舎レベル${HZ_EASY}までは半額です。`}${hzPalTx(0)}。<br>・調教師は、馬ごとに選べます。「調教師におまかせ」にすると、調教から出走予約まで進めてくれます。パラメータ・レース・グレードレース・登録料をそれぞれどのくらい重視するか、弱・中・強から選べます。<br>・自分で調教した週は、伸びが${HZ_OWN}倍になり、きたえた能力の上限も少しずつ（生まれたときの${Math.round(HZ_OWNX*100-100)}%増しまで）上がります。いちばん強く育つのは、自分で調教した馬です。<br>・引退した馬は殿堂に入り、次の馬の父か母になれます（1頭につき、子は1頭）。</p></details>`;
+const hzHelp=()=>`<details class="card dbRecords hzhelp"><summary>遊び方</summary><p>・育てた馬は、5分ごとに走る「アビス・ダービー」に、キャラクターといっしょに出走します。みんなが同じレースを見て、だれでも馬券を買えます（自分の馬にも賭けられます）。レース中は、見守るだけです。<br>・出たいレースを選んで、出走予約を入れます。締切は、ひとつ前のレースが始まる時刻。1頭につき${HZ_RV}つまで予約でき、ゲームを閉じていても走ります。<br>・通常レースは、どの馬でも出られます。着順でレースポイントがたまり（${HZ_PT3}・4着${dbPoints('通常',3)}・5着${dbPoints('通常',4)}。G3は3倍、G2は5倍、G1は10倍）、ダービーの日間・週間ポイントの順位表にも、キャラクターといっしょに並びます。<br>・グレードレースの規定は、${HZ_GS.map(g=>`${g}が${HZ_G[g].req}`).join('、')}ポイント。規定の半分から出られます。足りないあいだは、足りないぶんだけ、すべての能力が下がります（1割足りないと${hzLkP(.9)}%、半分だと${hzLkP(.5)}%）。規定は、デビューしてからためたポイントの合計で決まるので、一日のどの時刻に育て始めても同じです。日間ポイントの上位（G3 ${HZ_TOPN.G3}位・G2 ${HZ_TOPN.G2}位・G1 ${HZ_TOPN.G1}位まで）で締切をむかえた馬も、いつもの力で走れます。<br>・GP（水・日曜 22:00）の予約は前の日のうちに。馬は、当日0時の仕上がりで走ります。<br>・走らせ方は「勝負・ふつう・軽め・経験」から選べます。勝負は力を出しきるぶん、疲れが残ります。<br>・勝ち続けた馬は、まわりに警戒されます。実績のある馬が通常レースに出ると、重い荷を背負います。<br>・馬は3歳1月にデビューし、4歳12月に引退します。毎週、調教と飼葉を選んで育てます。前のレースから2週は調教してから出ると、よく走ります。<br>・レースに出るときは、登録料を選びます。賞金は、1着で登録料の${HZ_G.通常.x[0]}倍（グレードレースは${HZ_G.G3.x[0]}倍）。通常レースは3着、グレードレースは4着までに入れば、もとが取れます。6着からは、何も戻りません。<br>・「勝つ見込み」と「見返り」は、いまの仕上がりで計算しています。見返りは、平均で登録料の何倍が戻るかです。見返りの高いレースに大きく、低いレースには小さくかけるのがコツです。疲れを抜く、得意な距離を選ぶ、体重をベストに合わせる、といった準備で上がります。<br>・育てるには、世話・調教・飼葉のコインがかかります。一杯の調教は高いぶん、よく伸びます。${`厩舎レベル${HZ_EASY}までは半額です。`}${hzPalTx(0)}。<br>・調教師は、馬ごとに選べます。「調教師におまかせ」にすると、調教から出走予約まで進めてくれます。パラメータ・レース・グレードレース・登録料をそれぞれどのくらい重視するか、弱・中・強から選べます。<br>・自分で調教した週は、伸びが${HZ_OWN}倍になり、きたえた能力の上限も少しずつ（生まれたときの${Math.round(HZ_OWNX*100-100)}%増しまで）上がります。いちばん強く育つのは、自分で調教した馬です。<br>・引退した馬は殿堂に入り、次の馬の父か母になれます（1頭につき、子は1頭）。</p></details>`;
 
 // ---------------- 番組表 ----------------
 function hzCalHtml(h){
@@ -15162,10 +15167,10 @@ const hzBet=r=>{const no=RACE?.no,m=hzMineR(r)?hzPend().find(v=>v.no===no&&v.bt)
 function hzCheer(R){
   const c=R.card,ad=S.horse?.list.length?'':`<div class="hzad"><span><b>${c.g==='通常'?'あなたの馬も、このレースに出られます':'馬を育てれば、この舞台もめざせます'}</b><small>登録料 ${coin(HZ_G[c.g].bt[0])}から、1着で${HZ_G[c.g].x[0]}倍。はじめの1頭は費用なし</small></span><button class="btn sm gold" data-a="cz" data-g="horse">牧場へ</button></div>`;
   if(!c.hz)return ad&&c.no>=HZ_FROM?`<section class="card hzch">${ad}</section>`:'';const O=R.odds,amt=S.casino.amt;
-  return `<section class="card hzch"><h3>育てた馬が走ります</h3>${c.runners.filter(r=>r.hz).sort((a,b)=>hzMineR(b)-hzMineR(a)).map(r=>`<div class="hzcr ${hzMineR(r)?'me':''}">${hn(r)}${dbSprite(r.d)}<div><b>${r.d.name}</b> <small class="hzown">${hzMineR(r)?'自分の馬':`馬主 ${esc(r.hz.own)}`}</small><span class="mut"><i class="hze e${r.hz.e}">${HZ_EF[r.hz.e].n}</i> ${STY[r.sty]}${r.hz.dn?`　<b class="hzdn">能力 −${r.hz.dn}%</b>`:''}${hzBet(r)?`　<i class="hzbtc">登録料 ${hzKane(hzBet(r))}</i>`:''}　${O?`<span class="hznb">${O.rank[r.i]}番人気　</span><span class="hznb">単勝 ×${fmtO(O.win[r.i])}　</span><span class="hznb">複勝 ×${fmtO(O.plc[r.i])}</span>`:'集計中'}</span></div><button class="btn sm gold" data-a="hzbet" data-i="${r.i}" ${O&&S.coins>=amt*2?'':'disabled'}>応援馬券</button></div>`).join('')}${ad}</section>`;
+  return `<section class="card hzch"><h3>育てた馬が走ります</h3>${c.runners.filter(r=>r.hz).sort((a,b)=>hzMineR(b)-hzMineR(a)).map(r=>`<div class="hzcr ${hzMineR(r)?'me':''}">${hn(r)}${dbSprite(r.d)}<div><b>${r.d.name}</b> <small class="hzown">${hzMineR(r)?'自分の馬':`馬主 ${esc(r.hz.own)}`}</small><span class="mut"><i class="hze e${r.hz.e}">${HZ_EF[r.hz.e].n}</i> ${STY[r.sty]}${hzTrue(c.no,r.hz).dn?`　<b class="hzdn">能力 −${hzTrue(c.no,r.hz).dn}%</b>`:''}${hzBet(r)?`　<i class="hzbtc">登録料 ${hzKane(hzBet(r))}</i>`:''}　${O?`<span class="hznb">${O.rank[r.i]}番人気　</span><span class="hznb">単勝 ×${fmtO(O.win[r.i])}　</span><span class="hznb">複勝 ×${fmtO(O.plc[r.i])}</span>`:'集計中'}</span></div><button class="btn sm gold" data-a="hzbet" data-i="${r.i}" ${O&&S.coins>=amt*2?'':'disabled'}>応援馬券</button></div>`).join('')}${ad}</section>`;
 }
 // GPの新聞に載せる、育てた馬の記事
-const hzGpEntry=r=>`<div class="gpEntry"><strong>★</strong><div><b>${r.num}番 ${r.d.name}〈${STY[r.sty]}〉</b><small>馬主 ${esc(r.hz.own)}　レースポイント ${fmt(r.hz.pt)}　近走 ${r.past.join('・')||'―'}</small>${r.hz.rc}戦${r.hz.wn}勝。${r.hz.dn?`規定のポイントに届かないまま、格上の舞台に挑む（能力 −${r.hz.dn}%）。`:'育てられた馬が、頂点の舞台に挑む。'}<details><summary>陣営の声・資料</summary>「${r.note}」<br>調教師 ${hzTn(r.hz.tn).n}　相棒 ${esc(DEFS[r.hz.rd]?.name||'なし')}</details></div></div>`;
+const hzGpEntry=(r,no,q=hzTrue(no,r.hz))=>`<div class="gpEntry"><strong>★</strong><div><b>${r.num}番 ${r.d.name}〈${STY[r.sty]}〉</b><small>馬主 ${esc(r.hz.own)}　レースポイント ${fmt(q.pt)}　近走 ${r.past.join('・')||'―'}</small>${r.hz.rc}戦${r.hz.wn}勝。${q.dn?`規定のポイントに届かないまま、格上の舞台に挑む（能力 −${q.dn}%）。`:'育てられた馬が、頂点の舞台に挑む。'}<details><summary>陣営の声・資料</summary>「${r.note}」<br>調教師 ${hzTn(r.hz.tn).n}　相棒 ${esc(DEFS[r.hz.rd]?.name||'なし')}</details></div></div>`;
 // ダービーの日間・週間ポイントの順位表に並べる、育てた馬（41_derby.js の dbRanks から呼ばれる。中身は 95_horse_race.js の l.hb）
 function hzbRows(k){
   const B=dbLeague.hb||{},P=B[k]||{},L=Object.keys(P).filter(id=>B.i?.[id]&&!hzGone(id)).map(id=>{const [,u,x]=id.split('_'),[n,own,el,c,m,r]=B.i[id];return {d:hzDef(hzClean({u,k:x,n,own,el:ELS.includes(el)?el:'wind',c:hzInt(c,0,6),m:hzInt(m,0,3),r:hzInt(r,3,6),rd:''})),pt:hzInt(P[id],0,1e6)}});
@@ -15186,8 +15191,8 @@ A.hzbetok=d=>{
 };
 function hzBio(c,r){const z=r.hz,[n,d]=gifts[r.a.gift];return `<div class="trackBio"><i class="hze e${z.e}">${HZ_EF[z.e].n}</i>　<b>${n}</b>　${d} ／ 相棒 ${esc(DEFS[z.rd]?.name||'なし')}・調教師 ${hzTn(z.tn).n} ／ 距離の適性 ${HZ_APT[z.a[hzAptI(c.dist.m)]]}<details><summary>戦績・対戦成績</summary>${hzForm(c,r)}</details></div>`}
 function hzForm(c,r){
-  const z=r.hz,v=S.horse?.vs?.[r.d.id];
-  return `総合力 ${hzRank(z.T)}（${z.T}）${z.dn?`<span class="hzdn">　規定のポイントに足りず、能力 −${z.dn}%</span>`:''}　通算 ${z.rc}戦${z.wn}勝　レースポイント ${z.pt}<br>近走（左が最新） ${r.past.join('・')||'これが初めてのレース'}${z.sk>1?`<br>${z.sk}連勝中。まわりに警戒されています`:''}${hzHcap(c.g,z.pt)>=.001?'<br>実績があるため、重い荷を背負っています':''}${v?`<br>自分の馬との対戦　${v.l}勝${v.w}敗`:''}`;
+  const z=r.hz,q=hzTrue(c.no,z),v=S.horse?.vs?.[r.d.id];
+  return `総合力 ${hzRank(z.T)}（${z.T}）${q.dn?`<span class="hzdn">　規定のポイントに足りず、能力 −${q.dn}%</span>`:''}　通算 ${z.rc}戦${z.wn}勝　レースポイント ${q.pt}<br>近走（左が最新） ${r.past.join('・')||'これが初めてのレース'}${z.sk>1?`<br>${z.sk}連勝中。まわりに警戒されています`:''}${hzHcap(c.g,z.pt)>=.001?'<br>実績があるため、重い荷を背負っています':''}${v?`<br>自分の馬との対戦　${v.l}勝${v.w}敗`:''}`;
 }
 // 結果：自分の馬の着順と賞金
 function hzMineRes(R){
@@ -15429,9 +15434,9 @@ async function hzWarm(c){
 // ・着順　：サーバーの公式記録（ids・ord）から読む。そこに自分の馬がいなければ除外で、払ったコインを返す。
 const HZ_FROM=5993784; // この番号のレース（2026-12-25 03:00）から、馬が出走でき、コース（距離・会場・回り）が前もって決まる
 // 登録料と賞金（2026-12-25「投資額（登録代や調教代）と報酬のつり合いで考える、ギャンブル的な感じに。うまく育てると、かなりもうけられる仕組みに」）
-// bt＝選べる登録料、x＝1〜5着の賞金が登録料の何倍か（6着からは、何も戻らない）、req＝いつもの力で走るのに要るレースポイント（規定）、pt＝厩舎レベルの点（1着）
+// bt＝選べる登録料、x＝1〜5着の賞金が登録料の何倍か（6着からは、何も戻らない）、req＝いつもの力で走るのに要るレースポイント（規定。一生ぶんの合計）、pt＝厩舎レベルの点（1着）
 // 通常は3着まで、グレードレースは4着までに入れば、登録料のもとが取れる。数字を変えたら tools/test/horse/season.py で、腕前ごとの収支を確かめる
-const HZ_X=[12,4,2,1,.5],HZ_G={通常:{bt:[3000,10000,30000,100000],x:[7,2.5,1.2,.6,.3],req:0,pt:25},G3:{bt:[20000,50000,100000],x:HZ_X,req:100,pt:60},G2:{bt:[40000,100000,200000],x:HZ_X,req:200,pt:90},G1:{bt:[80000,200000,400000],x:HZ_X,req:350,pt:150},GP:{bt:[150000,400000,800000],x:HZ_X,req:500,pt:300}};
+const HZ_X=[12,4,2,1,.5],HZ_G={通常:{bt:[3000,10000,30000,100000],x:[7,2.5,1.2,.6,.3],req:0,pt:25},G3:{bt:[20000,50000,100000],x:HZ_X,req:60,pt:60},G2:{bt:[40000,100000,200000],x:HZ_X,req:120,pt:90},G1:{bt:[80000,200000,400000],x:HZ_X,req:180,pt:150},GP:{bt:[150000,400000,800000],x:HZ_X,req:300,pt:300}};
 const HZ_GS=['G3','G2','G1','GP'];
 const HZ_PTR=[1,.4,.25,.15,.1]; // 厩舎の点の割合
 const HZ_PAL=.1; // 友達の馬が1頭いっしょに走るごとに、賞金が1割ふえる（みんなで馬を出すほど得になる）
@@ -15493,10 +15498,16 @@ const hzbMerge=(l,o)=>{const a=l.hb,x=Object.assign({},...[a,o].map(B=>B?.week==
 const hzbRank=(l,k,id)=>{const B=l.hb?.[k]||{},X=l.hb?.x||{},p=B[id]||0,C=k==='d'?l.days:l.weeks;let r=1;if(!p||X[id])return 0;for(const x in C)if(C[x]>p)r++;for(const x in B)if(B[x]>p&&!X[x])r++;return r}; // 順位（まだポイントがなければ0）。引退した馬は数えない
 const hzbTop=(l,n)=>Object.keys(l.hb?.w||{}).filter(id=>{const r=hzbRank(l,'w',id);return r&&r<=n});
 const hzTopIn=(l,no,g,id)=>{if(g==='GP')return !!(l.gp?.no===no&&l.gp.ht?.includes(id));if(!HZ_TOPN[g]||l.day!==dbDay(no))return false;const r=hzbRank(l,'d',id);return r>0&&r<=HZ_TOPN[g]}; // キャラクターと同じ条件で出られるか
-// グレードレースの出走条件：レースポイントが規定（HZ_G の req）の半分に届けば予約できる。いつもの力で走れるのは、規定に届いているか、順位表の上位に入っている馬。どちらでもない馬は、足りないぶんだけ能力が大きく下がる
-// （順位は、0時の直後だと数ポイントでも上位になるので、予約できるかどうかには使わない）
-const HZ_MINP=.5,hzMinP=g=>Math.ceil(HZ_G[g].req*HZ_MINP);
-const hzDrop=(g,pt,top)=>{const q=HZ_G[g].req;return !q||top||pt>=q?0:Math.round(100*clamp(.3+(1-pt/q)*.6,.3,.6))}; // 能力が何%下がるか（30〜60）
+// グレードレースの出走条件：レースポイントが規定（HZ_G の req）の半分に届けば予約できる。規定に届けば、いつもの力で走れる。足りないあいだは、足りないぶんだけ能力が下がる（1割足りないと8%、規定の半分で40%）
+// 規定は一生ぶんのポイントなので、一日のどの時刻に育て始めても同じ（2026-12-25 昼。前の決まりは G3 100・G2 200・G1 350・GP 500 で30〜60%下がり、日間ポイントの上位なら下がらない形だったので、昼から始めた馬は、ほとんど必ず下がっていた）
+const HZ_LK={min:.5,dn:80}; // min＝規定のどれだけから予約できるか、dn＝足りない割合の何%ぶん、能力を下げるか
+const hzMinP=g=>Math.ceil(HZ_G[g].req*HZ_LK.min);
+const hzDrop=(g,pt)=>{const q=HZ_G[g].req;return !q||pt>=q?0:Math.max(1,Math.round(HZ_LK.dn*Math.min(HZ_LK.min,1-pt/q)))}; // 能力が何%下がるか
+const hzLkP=r=>Math.round(HZ_LK.dn*(1-r)); // 規定の r 倍までたまっているとき、何%下がるか（説明に使う）
+const HZ_PT3=[0,1,2].map(i=>`${i+1}着${dbPoints('通常',i)}`).join('・'); // 通常レースでもらえるポイント（説明に使う）
+// 前の版の決まり。出走表の計算（hzRunner）には、これが残っている。いまの版は、下げる量を予約のほう（hzSnap）で決めて、下げたあとの能力と、この規定に届いたポイントを送るので、これは働かない
+// （前の版の端末が混ざっていても、どの端末でも同じ出走表になる。前の版の人が入れた予約には、前の決まりがそのまま働く）
+const HZ_OREQ={G3:100,G2:200,G1:350,GP:500},hzOldDn=(g,pt,top)=>{const q=HZ_OREQ[g];return !q||top||pt>=q?0:Math.round(100*clamp(.3+(1-pt/q)*.6,.3,.6))};
 
 // ---------------- 強さ：育てた馬が、公式レースでどのくらい走るか ----------------
 const HZ_DNN=['格上が相手です。胸を借りるつもりで挑みます。','実績ではかないませんが、いい経験をさせたいですね。']; // ポイントが足りずに挑む馬の、陣営の声
@@ -15516,7 +15527,7 @@ const hzMark=sk=>Math.min(4,sk)*.0015; // 連勝中の馬は、まわりに警�
 // 才能は2〜3個持てるが、1つのレースで働くのは、いちばん合うもの1つ
 const hzGiftV=(k,c,sty)=>[sty==='nige'?.003:.008,sty==='nige'||sty==='senko'?.007:.004,c.dist.m===500||c.ground.level>=2?.014:0,.008,.006,.007,.007,.005,sty==='nige'?.008:.001,.005,.008,sty==='sashi'||sty==='oikomi'?.009:.006,.004,[2,3,4,5].includes(c.ground.weather)?.016:0,c.g!=='通常'?.015:0,.006][k]||0;
 function hzRunner(l,c,e,base,vs){ // e＝予約の中身（hzRead）、base＝相手の平均、vs＝会場が得意な相手がいるぶん
-  const D=c.dist.m,id=`hz_${e.u}_${e.k}`,dn=hzDrop(c.g,e.pt,hzTopIn(l,c.no,c.g,id)),s=dn?e.s.map(v=>Math.max(1,v*(1-dn/100))):e.s,mean=s.reduce((a,b)=>a+b,0)/5,E=HZ_EF[e.e],N=hzTn(e.tn),rd=DEFS[e.rd],role=rd?.role,tw=Math.min(4,e.tw); // dn＝ポイントが足りないときに下がる能力（%）
+  const D=c.dist.m,id=`hz_${e.u}_${e.k}`,dn=hzOldDn(c.g,e.pt,hzTopIn(l,c.no,c.g,id)),s=dn?e.s.map(v=>Math.max(1,v*(1-dn/100))):e.s,mean=s.reduce((a,b)=>a+b,0)/5,E=HZ_EF[e.e],N=hzTn(e.tn),rd=DEFS[e.rd],role=rd?.role,tw=Math.min(4,e.tw); // dn＝前の版の予約で、ポイントが足りないときに下がる能力（%）
   // 強さの差は edge だけに入れ、得意・不得意（どの能力が高いか）は s・t・p と a に入れる。こうしておくと、オッズの見込みと実際が合う
   const z=(j,b=0)=>hzR6(clamp((s[j]-mean)/130+b,-1.6,1.6)),q=(j,w,b=0)=>hzR6(clamp(.5+(s[j]-mean)/w+b,.08,.92));
   const form=(tw-2)*.0018-Math.max(0,e.ft-22)*.00022-Math.min(.010,Math.max(0,Math.abs(e.kg)-4)*.0005)+e.bd*.00003+(rd&&(rd.el===e.el||rd.el==='none')?.001:0)+E.f+(e.e===0?N.run||0:0)-HZ_SM[Math.abs(HZ_STY.indexOf(e.y)-HZ_STY.indexOf(e.y0))]-hzMark(e.sk)-hzHcap(c.g,e.pt);
@@ -15550,7 +15561,7 @@ function hzRead(row){ // 予約の中身を、使ってよい形と範囲にそ�
   const g=A(h.g).slice(0,3).map(v=>hzInt(v,0,15));
   return {u:hzStrip(row.u,8),own:hzStrip(row.own,16)||'冒険者',k:hzStrip(h.k,8),n:hzStrip(h.n,9)||'名無し',el:ELS.includes(h.el)?h.el:'wind',c:hzInt(h.c,0,6),m:hzInt(h.m,0,3),r:hzInt(h.r,3,6),s,a,g:g.length?g:[3],
     cd:hzInt(h.cd,0,4,2),ft:hzInt(h.ft,0,100),kg:hzInt(h.kg,-60,60,0),bd:hzInt(h.bd,0,100),y:HZ_STY.includes(h.y)?h.y:'senko',y0:HZ_STY.includes(h.y0)?h.y0:HZ_STY.includes(h.y)?h.y:'senko',e:hzInt(h.e,0,3,1),t:hzInt(+h.t*100,0,100,50)/100,rd:DEFS[h.rd]?h.rd:'',tn:hzStrip(h.tn,6),
-    p:A(h.p).slice(0,5).map(v=>hzInt(v,1,16)),pt:hzInt(h.pt,0,99999),rc:hzInt(h.rc,0,999),wn:hzInt(h.wn,0,999),sk:hzInt(h.sk,0,99),tw:hzInt(h.tw,0,9),we:[0,1,2,3].map(i=>hzInt(A(h.we)[i],0,1e12)),wp:A(h.we).length>4?hzInt(h.we[4],0,1e12):-1,te:hzInt(h.te,0,1e12),b:hzInt(h.b,0,1e7,0),lw:hzInt(h.lw,0,HZ_LAST,0),al:A(h.al).slice(0,8).map((v,i)=>i<2?hzInt(v,0,1e6):hzStrip(v,8))};
+    p:A(h.p).slice(0,5).map(v=>hzInt(v,1,16)),pt:hzInt(h.pt,0,99999),rc:hzInt(h.rc,0,999),wn:hzInt(h.wn,0,999),sk:hzInt(h.sk,0,99),tw:hzInt(h.tw,0,9),we:[0,1,2,3].map(i=>hzInt(A(h.we)[i],0,1e12)),wp:A(h.we).length>4?hzInt(h.we[4],0,1e12):-1,te:hzInt(h.te,0,1e12),b:hzInt(h.b,0,1e7,0),dn:hzInt(h.dn,0,90,0),rp:h.rp==null?-1:hzInt(h.rp,0,99999),lw:hzInt(h.lw,0,HZ_LAST,0),al:A(h.al).slice(0,8).map((v,i)=>i<2?hzInt(v,0,1e6):hzStrip(v,8))};
 }
 // 公式の出走表（ほかの端末が送ったもの）から読んだ馬も、名前や数字を使ってよい形にそろえる。正しい出走表なら、何も変わらない
 const hzClean=z=>({...z,u:hzStrip(z.u,8),own:hzStrip(z.own,16),k:hzStrip(z.k,8),n:hzStrip(z.n,9),e:hzInt(z.e,0,3,1),pt:hzInt(z.pt,0,99999),rc:hzInt(z.rc,0,999),wn:hzInt(z.wn,0,999),sk:hzInt(z.sk,0,99),T:hzInt(z.T,0,1000),...(z.dn?{dn:hzInt(z.dn,1,90)}:{})});
@@ -15589,9 +15600,11 @@ const hzOnFarm=()=>TAB==='casino'&&SUB==='horse'&&!BT;
 const hzLock=h=>h.rv.length&&(!dbNow()||dbNow()>=hzShut(h.rv[0].no))?h.rv[0]:null; // 発走を待っている（または走っている）予約
 const hzFee=(h,g,b=0)=>HZ_G[g].bt[b]+hzKeep(h)*2; // 登録料（b＝何番めのを選ぶか）と、2週ぶんの世話
 const hzNm=(no,g=dbGrade(no))=>g==='通常'?'通常レース':dbCup(no,g)||g;
-// いまの順位で、そのレースに「上位」として出られるか（順位は締切まで動く）。hzDn＝いまのポイントのまま出たときに、能力が何%下がるか
-const hzTopNow=(h,no)=>{const g=dbGrade(no),l=dbLeague,id=hzId(h);if(!HZ_TOPN[g]||(g==='GP'?l.week!==dbWeek(no):l.day!==dbDay(no)))return false;const r=hzbRank(l,g==='GP'?'w':'d',id);return r>0&&r<=HZ_TOPN[g]};
-const hzDn=(h,no,g=dbGrade(no))=>hzDrop(g,h.pt||0,hzTopNow(h,no));
+// 締切が近いとき（3時間前から）、いまの順位で、そのレースに「上位」として出られるか。順位は締切まで動くので、レースが終わるたびに見直して、予約の中身を送り直す（下の hzTouch）
+const HZ_TOPT=10800000,hzTopNow=(h,no)=>{const g=dbGrade(no),l=dbLeague,id=hzId(h);if(!HZ_TOPN[g]||hzLate(no)-dbNow()>HZ_TOPT||(g==='GP'?l.week!==dbWeek(no):l.day!==dbDay(no)))return false;const r=hzbRank(l,g==='GP'?'w':'d',id);return r>0&&r<=HZ_TOPN[g]};
+const hzDn=(h,no,g=dbGrade(no))=>{const d=hzDrop(g,h.pt||0);return d&&hzTopNow(h,no)?0:d}; // いまのポイントのまま出たときに、能力が何%下がるか
+// 出走表の馬の、ほんとうのポイントと、下がった能力（出走表には、前の版とそろえるために、前の規定に届いたポイントが入っている）
+const hzTrue=(no,z)=>{const e=hzeOf(no).find(e=>e.u===z.u&&e.k===z.k);return {dn:e?.dn||z.dn||0,pt:e?.rp>=0?e.rp:z.pt}};
 function hzWhy(h,no){ // 予約できない理由（できるときは空）
   const g=dbGrade(no),G=HZ_G[g];
   if(no<hzFirst()||dbNow()>=hzLate(no)-1500)return g==='GP'?'受付は、当日の0時まで':'受付は終わりました';
@@ -15606,9 +15619,9 @@ function hzWhy(h,no){ // 予約できない理由（できるときは空）
 const hzAlive=()=>{const H=hzS(),L=H.list.filter(h=>h.w<HZ_LAST);return [Math.max(0,H.no*2-L.length),H.no,...L.map(h=>h.id.toString(36))]};
 // 予約といっしょに送る、馬の状態。先に走る予約があるときは、そのぶんの疲れを見こむ（GPは当日の0時の状態で走るので、0時より前のレースだけ）
 function hzSnap(h,v){
-  const k=h.rv.indexOf(v),b=h.rv.slice(0,Math.max(0,k)).filter(x=>x.no*DB_STEP<hzLate(v.no)||dbGrade(v.no)!=='GP'),W=hzWk(),ft=clamp(h.ft+b.reduce((a,x)=>a+HZ_EF[x.e].ft,0),0,100);
-  return {k:h.id.toString(36),n:h.n,el:h.el,c:h.coat,m:hzLook(h).mk,r:h.star,x:h.sex,s:h.s.map(x=>Math.round(clamp(x,1,1000))),a:h.apt,g:h.gf.slice(0,3),cd:h.cd,ft:Math.round(ft),kg:Math.round(h.kg-h.bw),bd:Math.round(h.bd),y:v.y,y0:h.sty,e:v.e,t:Math.round(h.tmp*100)/100,
-    rd:h.rd&&S.units[h.rd]?h.rd:'',tn:h.tn,p:h.log.slice(0,5).map(l=>l[4]),pt:h.pt||0,rc:h.rc,wn:h.wn,sk:b.length?0:h.sk||0,tw:b.length?Math.min(1,h.tw):h.tw,we:[W.n,W.e,W.r,W.w,W.p||0],te:hzS().rec.earn,b:v.bt||0,lw:Math.min(HZ_LAST,h.w+2*(k<0?1:k+1)),al:hzAlive()};
+  const g=dbGrade(v.no),dn=hzDn(h,v.no,g),k=h.rv.indexOf(v),b=h.rv.slice(0,Math.max(0,k)).filter(x=>x.no*DB_STEP<hzLate(v.no)||dbGrade(v.no)!=='GP'),W=hzWk(),ft=clamp(h.ft+b.reduce((a,x)=>a+HZ_EF[x.e].ft,0),0,100);
+  return {k:h.id.toString(36),n:h.n,el:h.el,c:h.coat,m:hzLook(h).mk,r:h.star,x:h.sex,s:h.s.map(x=>Math.round(clamp(x*(1-dn/100),1,1000))),a:h.apt,g:h.gf.slice(0,3),cd:h.cd,ft:Math.round(ft),kg:Math.round(h.kg-h.bw),bd:Math.round(h.bd),y:v.y,y0:h.sty,e:v.e,t:Math.round(h.tmp*100)/100,
+    rd:h.rd&&S.units[h.rd]?h.rd:'',tn:h.tn,p:h.log.slice(0,5).map(l=>l[4]),pt:Math.max(h.pt||0,HZ_OREQ[g]||0),...(g==='通常'?{}:{rp:h.pt||0,dn}),rc:h.rc,wn:h.wn,sk:b.length?0:h.sk||0,tw:b.length?Math.min(1,h.tw):h.tw,we:[W.n,W.e,W.r,W.w,W.p||0],te:hzS().rec.earn,b:v.bt||0,lw:Math.min(HZ_LAST,h.w+2*(k<0?1:k+1)),al:hzAlive()};
 }
 async function hzSend(no,horse){
   if(DEV)return {ok:true,u:'dev'};
@@ -15655,7 +15668,7 @@ function hzEstC(c,snap,pal=0){
   return {p,ret:at(T[0])*hzMul(pal),ok:at(T[1])};
 }
 function hzEst(h,no,e,y=h.sty,pal=hzPals(no).length){
-  const g=dbGrade(no),P=dbProg(no),v={no,e,y,bt:0},sn=hzSnap({...h,rv:[...h.rv.filter(x=>x.no!==no),v].sort((a,b)=>a.no-b.no)},v);if(g!=='通常'&&!hzDn(h,no,g))sn.pt=Math.max(sn.pt,HZ_G[g].req); // 順位の上位で出られるときも、いつもの力
+  const g=dbGrade(no),P=dbProg(no),v={no,e,y,bt:0},sn=hzSnap({...h,rv:[...h.rv.filter(x=>x.no!==no),v].sort((a,b)=>a.no-b.no)},v);
   return hzEstC({g,no,dist:P.dist,venue:P.venue},sn,pal);
 }
 const hzEstNow=h=>hzEstC({g:'通常',no:1,dist:DIST[h.apt.indexOf(0)],venue:''},hzSnap({...h,rv:[]},{no:1,e:1,y:h.sty,bt:0})); // いまの仕上がりで、得意な距離の通常レースに、ふつうに走らせたとき
@@ -15784,13 +15797,14 @@ async function hzAutoRun(){
 // ---------------- 時計 ----------------
 const hzLeft=ms=>{const t=Math.max(0,Math.ceil((ms-dbNow())/1000));return t>=3600?`${Math.floor(t/3600)}時間${Math.floor(t%3600/60)}分`:`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}; // その時刻まで、あとどのくらいか
 const hzClk=(ms,tag='i')=>`<${tag} data-hzclock="${ms}">${hzLeft(ms)}</${tag}>`;
-let HZ_CALL=0;
+let HZ_CALL=0,HZ_SLT=0;
 setInterval(()=>{
   if(TAB==='casino'&&!BT&&(SUB==='horse'||SUB==='race'))document.getElementById('hzFlash')?.remove(); // 見に来たら、知らせは片づける
   if(!S?.casino||raidBench||!casinoOpen()||(!DEV&&(!cloudReady||cloudSigningOut)))return;
   const farm=hzOnFarm(),P=hzPend();if(!farm&&!P.length&&!S.horse?.list.some(h=>h.au))return;
   if(!dbReady()){dbSync();return}
   if(P.some(v=>v.no<dbLeague.next))hzSettle();
+  if(HZ_SLT!==dbSlot()){HZ_SLT=dbSlot();if(P.some(v=>v.g!=='通常'))hzTouch(2500)} // 順位が動いたら、グレードレースの予約に入れた「下がる能力」を見直す（前の版で入れた予約も、ここで新しい形になる）
   const now=dbNow(),v=P.filter(v=>v.no*DB_STEP>now).sort((a,b)=>a.no-b.no)[0];
   if(v&&v.no*DB_STEP-now<40000&&HZ_CALL!==v.no){HZ_CALL=v.no;const h=S.horse.list.find(h=>h.rv.includes(v));if(!BT&&!(TAB==='casino'&&SUB==='race')&&v.ok)hzPop(`<span class="dbFlashHead">まもなく発走　${dbTime(v.no)}　${esc(v.nm)}<small>タップで見に行く</small></span><span class="dbFlashMoney"><b style="color:#ffe27a">${esc(h.n)}</b>　が走ります</span>`,'race',30000)}
   if(P.some(v=>!v.ok&&now<hzLate(v.no)-600)&&!HZ_PB)hzTouch(300);
