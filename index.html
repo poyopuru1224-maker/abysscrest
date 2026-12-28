@@ -1667,7 +1667,7 @@ html.rm #medalStage.gaM .prizeStep{transition:none}
 /* 競馬の見せ場（98_race_show*.js）。#rsO は、レースの絵にぴったり重なる枠で、1em＝絵の1ドット */
 #rsO{position:absolute;z-index:13;overflow:hidden;pointer-events:none;color:#fff8ea;line-height:1.2;text-align:left}#rsO i,#rsO em{font-style:normal}#rsO b,#rsO strong{font-weight:400}
 #rsO .rsl{position:absolute;left:0;top:0}.rsl>i{display:block;padding:.1em .5em .16em;font-size:11em;background:#c4283d;box-shadow:0 0 0 .12em #1a0b10;white-space:nowrap}
-.rcvw[data-scn=duel] :is(#hzrg,#broadcast),.rcvw[data-scn=photo] :is(#hzrg,#broadcast,#gaTop,#rtags),.rcvw[data-scn=board] :is(#hzrg,#broadcast,#gaTop,#rtags){visibility:hidden}
+.rcvw[data-scn=duel] :is(#hzrg,#broadcast),.rcvw[data-scn=photo] :is(#hzrg,#broadcast,#gaTop,#rtags),.rcvw[data-scn=board] :is(#hzrg,#broadcast,#gaTop,#gaCap,#rtags){visibility:hidden}
 .rtag i{display:none}.rcvw[data-scn=duel] .rtag{grid-auto-flow:column;gap:6px;height:27px;min-width:27px;padding:0 8px;font-size:16px;white-space:nowrap}.rcvw[data-scn=duel] .rtag i{display:block;font-style:normal;font-weight:400;font-size:14px}
 .rordw{padding:1px 14px 3px;color:#ffe9a8;background:#2a1a24;font-size:15px}
 .rsg{position:absolute;inset:0}.rsn{display:grid;place-items:center;flex:none;width:1.75em;height:1.5em;background:var(--g);color:var(--gt);box-shadow:0 0 0 .09em #0c0812}.rsn.gold{box-shadow:0 0 0 .09em #0c0812,0 0 0 .2em #ffd84a,0 0 .8em .1em #ffb82a}
@@ -4633,7 +4633,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612281749'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612281959'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -9562,7 +9562,7 @@ function raceAnim(R){
     const el=Math.min(.1,(now-last)/1000);last=now;clk+=el;
     const elapsed=own?own.tick(el):(dbNow()-R.no*DB_STEP)/1000,TL=RS.time(),inSlow=TL.slow(elapsed),was=st;
     st=TL.st(elapsed);R.liveTime=elapsed>=TL.open?Math.max(st,fin[o[0]]):Math.min(st,fin[o[0]]-1e-4); // liveTime＝結果を見せてよいところまでの時刻（写真判定のあいだは、まだ見せない）
-    const scene=elapsed>=TL.run?'run':elapsed>=TL.bd?'board':elapsed>=TL.ph?'photo':'';
+    const scene=elapsed>=TL.bd?'board':elapsed>=TL.run?'run':elapsed>=TL.ph?'photo':'';
     bob+=el*(inSlow?.42:1);const t=Math.max(0,st),dtS=Math.max(0,st-Math.max(0,was));
     const P=new Array(n);for(let i=0;i<n;i++)P[i]=posAt(i,t);RG?.(P,t,clk);
     const ix=[...Array(n).keys()].sort((a,b)=>(t>=fin[a]||t>=fin[b])?fin[a]-fin[b]:P[b]-P[a]);
@@ -9597,7 +9597,7 @@ function raceAnim(R){
       const progress=lead/D,winner=o[0];
       const past=res.traj[clamp(Math.floor(t/dt)-10,0,res.traj.length-1)],back=past.indexOf(Math.min(...past));
       const riser=progress>.44&&D-lead>86?(ix.indexOf(back)<n-2?back:ix.find((i,j)=>past.filter(v=>v>past[i]).length>=j+3)):null;
-      if(lastRun){P[winner]=D+24+(elapsed-TL.run)*10;if(res.tie===1)P[o[1]]=P[winner]}
+      if(lastRun){const u=elapsed-TL.run,w=D+18+u*10;for(let i=0;i<n;i++)P[i]=i===winner||res.tie===1&&i===o[1]?w:w-Math.max(2.4,(fin[i]-fin[winner])*15.5)-u*4.5} // ほかの走者は、勝者のうしろで流しながら、だんだん遅れていく
       const shot=lastRun?'ウイニングラン':st<1.35?'ゲート正面':TL.slow(elapsed)||TL.photo&&elapsed>=TL.eB?'接戦':progress<.16?'スタート':progress<.34?'上空':D-lead<25?'ゴール判定':D-lead<86?'直線正面':myH>=0&&progress>.36&&progress<.5?'自分の馬':riser!=null?'追い上げ':progress<.54?'先頭集団':'コーナー';
       const focus=lastRun?winner:shot==='自分の馬'?myH:shot==='追い上げ'?riser:ix[0];
       const off=shot==='上空'||shot==='ゲート正面'?20:lat[focus],dist=lastRun?D+Math.min(P[focus]-D,70):shot==='ゲート正面'?0:P[focus];
@@ -9659,7 +9659,7 @@ function raceAnim(R){
     for(let k=1;D-200*k>0;k++){const p=pt(s0+D-200*k,-1.2),m=toC(...p,0);if(m[2]>NEAR)items.push([m[2],'post',{p,lab:String(2*k)}])}
     {const p=pt(F,-1.6),m=toC(...p,0);if(m[2]>NEAR)items.push([m[2],'goal',{p}])}
     RS.gateItems(items,st);
-    const run=[];for(const i of ix){if(lastRun&&i!==o[0]&&!(res.tie===1&&i===o[1]))continue;const s=s0+Math.min(P[i],D+70),p=pt(s,lat[i]),m=toC(...p,0);if(m[2]<NEAR)continue;items.push([m[2],'run',{i,p}]);run.push(i)}
+    const run=[],zw=lastRun?toC(...pt(s0+Math.min(P[o[0]],D+70),lat[o[0]]),0)[2]:0;for(const i of ix){const s=s0+Math.min(P[i],D+70),p=pt(s,lat[i]),m=toC(...p,0),fade=lastRun&&P[i]<P[o[0]]?clamp((m[2]-zw-1.2)/3,0,1):undefined;if(m[2]<NEAR||fade===0)continue;items.push([m[2],'run',{i,p,fade}]);run.push(i)} // fade＝ウイニングランで、勝者より手前に来る者は描かない
     GR?.items(items,camK.shot);
     items.sort((a,b)=>b[0]-a[0]);
     const glows=[];
@@ -9687,7 +9687,7 @@ function raceAnim(R){
       else if(k==='goal'){const q=P3(...it.p,0),q2=P3(...it.p,4.2);if(!q||!q2)continue;const w=Math.max(1,40/q[2]);ctx.fillStyle='#f6ece2';ctx.fillRect(Math.round(q[0]-w/2),Math.round(q2[1]),Math.ceil(w),Math.round(q[1]-q2[1]));
         const bw=Math.max(6,Math.round(300/q[2])),bh=Math.round(bw*.7);ctx.fillStyle='#e8394a';ctx.fillRect(Math.round(q2[0]-bw/2),Math.round(q2[1]-bh),bw,bh);ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(q2[0]-bw/4),Math.round(q2[1]-bh*.75),Math.round(bw/2),Math.round(bh/2));glows.push([q2[0],q2[1]-bh/2,bw*1.6,'rgba(255,240,200,'])}
       else if(k==='rsg')RS.gate(it,z,st);
-      else if(k==='run')tagAt[it.i]=RS.runner(it.i,it.p,z,P[it.i],lat,{t,st,run:st>0&&(t<fin[it.i]+6||lastRun),bob,shot:camK.shot,HD});
+      else if(k==='run'){const q=RS.runner(it.i,it.p,z,P[it.i],lat,{t,st,run:st>0&&(t<fin[it.i]+6||lastRun),bob,shot:camK.shot,HD,fade:it.fade});tagAt[it.i]=it.fade===undefined?q:null}
     }
     // ---- 光（松明・内馬場の光・集団を照らす明かり）と暗がり ----
     if(FOC===FOC0){const pc=pt(s0+clamp(lead-8,0,D),TW*.4),q=P3(...pc,0);if(q)glows.push([q[0],q[1],Math.min(W,2600/q[2]),'rgba(255,214,160,'])}
@@ -9713,7 +9713,7 @@ function raceAnim(R){
 
     RS.open(st,ix,tagAt);if(camK.shot==='接戦')RS.duel(t,lat,elapsed,tagAt);
     placeTags();
-    GR?.frame({st,t,el,elapsed,lead,rem:Math.max(0,D-lead),ix,shot:camK.shot,lastRun,done:TL.photo?lastRun:TL.hot?elapsed>=TL.eB:t>=fin[o[0]],tag:tagAt[o[0]]});
+    GR?.frame({st,t,el,elapsed,lead,rem:Math.max(0,D-lead),ix,shot:camK.shot,lastRun,tr:TL.run,done:TL.photo?lastRun:TL.hot?elapsed>=TL.eB:t>=fin[o[0]],tag:tagAt[o[0]]});
     // ミニマップ
     if(st>=0&&camK.shot!=='接戦'&&!(GR&&lastRun)){ctx.drawImage(mm,0,0);for(const i of [...ix].reverse()){const [x,y]=mpt(s0+Math.min(P[i],D),TW/2);ctx.fillStyle=WAKU[c.runners[i].waku-1][0];ctx.fillRect(Math.round(x)-1,Math.round(y)-1,2+(i===ix[0]?1:0),2+(i===ix[0]?1:0))}}
     RS.lamps(elapsed);
@@ -9759,7 +9759,7 @@ function raceAnim(R){
     if(st<0)return;
     if(t>=fin[o[0]]){
       if(elapsed<TL.open)return void(ev.said.wait||(ev.said.wait=1,say('並んだままゴール！ 判定を待ちます！')));
-      if(!ev.finished){ev.finished=true;say(finishLine(c,res,R.odds))}return}
+      if(!ev.finished){ev.finished=true;say(finishLine(c,res,R.odds))}else if(!ev.fixed&&elapsed>=TL.done){ev.fixed=true;say(rsFixed(R))}return}
     const p=lead/D,a=ix[0],b=ix[1],gap=Math.floor((lead-posAt(b,t))/2.4),j=res.surge;
     const call=(k,msg)=>{if(ev.said[k])return false;ev.said[k]=1;ev.at=t;say(msg);return true};
     const duel=res.counter;
@@ -18501,7 +18501,7 @@ function gaRun(R,K){
       if(st>=0&&!late)once('go',()=>{sh=4;Q.fl=.42;for(const s of [-1,1])for(let k=0;k<26+lv*10;k++)rqAdd(Q,{x:s<0?gaRnd(4,16):W-gaRnd(4,16),y:H-4,vx:-s*gaRnd(-10,44)*1,vy:-gaRnd(70,190+lv*20),g:170,l:gaRnd(.5,1.3),s:Math.random()<.3?2:1,c:gaPick(['#ffffff','#fff0b0',T.c])});for(let k=0;k<1+lv*2;k++)gaFire(Q,W*gaRnd(.1,.9),H*gaRnd(.08,.26),T.C,gaRnd(16,26),undefined,k*.14)});
       if(rem<92&&rem>40&&!done&&!cut&&!busy()&&shot==='直線正面'&&!still)cut=clk0;
       if(done)once('goal',()=>{sh=9;Q.fl=.5;const m=[30,46,70,96][lv];gaConf(Q,m,T.C,-1);gaConf(Q,m,T.C,1);for(let k=0;k<2+lv*2;k++)gaFire(Q,W*gaRnd(.06,.94),H*gaRnd(.10,.34),T.C,gaRnd(18,30)+lv*3,undefined,.1+k*.16)});
-      if(lastRun)box.classList.add('win');if(lastRun)once('win',()=>{Q.ps=[];Q.fw=[];Q.cf=[];sh=5;Q.fl=.4;gaConf(Q,60+lv*30,T.C);for(let k=0;k<T.fw;k++)gaFire(Q,W*gaRnd(.05,.95),H*gaRnd(.08,.36),T.C,gaRnd(20,34)+lv*4,undefined,.15+k*3.4/T.fw);const w=wins(),mine=w.some(r=>r.hz&&hzMineR(r));cap.innerHTML=winHtml(w,mine?'あなたの馬が、頂点に立った！':w[0].champ?`${w[0].champ+1}連覇達成！`:'',mine)});
+      if(lastRun)box.classList.add('win');if(lastRun)once('win',()=>{Q.ps=[];Q.fw=[];Q.cf=[];sh=5;Q.fl=.4;gaConf(Q,60+lv*30,T.C);for(let k=0;k<T.fw;k++)gaFire(Q,W*gaRnd(.05,.95),H*gaRnd(.08,.36),T.C,gaRnd(20,34)+lv*4,undefined,.15+k*4/T.fw);const w=wins(),mine=w.some(r=>r.hz&&hzMineR(r));cap.innerHTML=winHtml(w,mine?'あなたの馬が、頂点に立った！':w[0].champ?`${w[0].champ+1}連覇達成！`:'',mine)});
       if(lastRun&&still&&!cap.firstChild)cap.innerHTML=winHtml(wins(),'');
       // 描く
       const tt=tm,intro=!late&&tt<4.4&&st<4,nar=W<400;if(!(intro||cut||lastRun||Q.fl>.02||Q.ps.length||Q.fw.length||Q.cf.length)){if(dirty){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);dirty=0}return}dirty=1;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
@@ -18509,7 +18509,7 @@ function gaRun(R,K){
       gaFires(Q,el);rqParts(Q,el);gaConfs(Q,el);
       if(intro){const u=still?1:rqEase(rqU(tt,.25,.6)),z=1-rqU(tt,3.9,4.35),k=Math.min(u,z),yb=H-(nar?30:10)-up,h=50,lw=gaLine(x.nm,44).w,w=Math.min(W,96+lw+22);g.save();g.translate(Math.round(-(1-k)*(w+30)),0);g.fillStyle='rgba(8,4,14,.90)';g.beginPath();g.moveTo(0,yb-h);g.lineTo(w,yb-h);g.lineTo(w-14,yb);g.lineTo(0,yb);g.fill();g.fillStyle=T.c;g.fillRect(0,yb-h,w,2);g.fillRect(0,yb-2,w-13,2);g.drawImage(gaWord(x.nm,44,x.ramp),92,yb-h+3);g.drawImage(gaEmb(c.g,c.venue,1),4,yb-h-6);const s=rqU(tt,.9,1.5);if(s>0&&s<1){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,255,255,.28)';const X=s*(w+60)-30;g.beginPath();g.moveTo(X,yb-h);g.lineTo(X+16,yb-h);g.lineTo(X+2,yb);g.lineTo(X-14,yb);g.fill();g.globalCompositeOperation='source-over'}g.restore()}
       if(cut){const u=clk0-cut;if(u>1.45)cut=-1e9;else if(u>=0)gaStraight(g,W,H,u,c.runners[ix[0]],c.runners[ix[1]],x,clk0)}
-      if(lastRun)gaWinBand(Q,g,W,H,elapsed-26,x,still,up) /* 26＝勝者が走りはじめる時刻（98_race_show.js の rsClock） */;
+      if(lastRun)gaWinBand(Q,g,W,H,elapsed-i.tr,x,still,up);
       if(Q.fl>.02){Q.fl*=Math.pow(.004,el);g.fillStyle=`rgba(255,252,240,${Math.min(.85,Q.fl).toFixed(3)})`;g.fillRect(0,0,W,H)}
     }};
   return api;
@@ -18642,15 +18642,15 @@ function rsHzNose(r,D,i){
 
 // ---------------- 時計 ----------------
 // 発走からの実時間（秒）→ レースの中の時刻。だれの端末でも同じになる（結果だけから決まる）。30秒の使い方：
-//   0〜1.3 門　／　レース　／（接戦なら、ゴールの手前からゆっくり）／　写真判定 3秒　／　着順掲示板　／　勝者が走る　→ 30
+//   0〜1.3 門　／　レース　／（接戦なら、ゴールの手前からゆっくり）／（差がごくわずかなら、写真判定 2.8秒）／　勝者が走る 約4〜5秒　／　着順掲示板 約3秒　→ 30
 const RS_NEAR=.11; // 1着との差がこの秒数（約3/4身）より小さければ、接戦
 function rsClock(R){
   if(R.pre)return {pre:1,hot:0,K:1,eA:1e9,eB:1e9,ph:1e9,bd:1e9,run:1e9,e1:1e9,open:1e9,done:1e9,st:e=>Math.min(-.02,e-RS_GATE),slow:()=>false};
   const {fin,order:o}=R.res,n=o.length,f=k=>fin[o[Math.min(k,n-1)]],big=gaBig(R.card),a=f(1)-f(0),b=f(2)-f(1),photo=!!R.res.photo;let K=1;if(a<RS_NEAR){K=2;while(K<4&&K<n&&f(K)-f(K-1)<.07)K++}else if(b<.045&&a<.3)K=3; // K＝競っている数
-  const hot=K>1,run=big?26:27.2,bd=run-(photo?2.2:2.7),ph=photo?bd-3:1e9,cut=photo?ph:bd; // run＝勝者が走りはじめる、bd＝掲示板、ph＝写真、cut＝コースの絵が終わる時刻
+  const hot=K>1,bd=photo?27.3:27.2,run=(big?22.4:22.9)+(photo?big?.5:.6:hot?.3:0),ph=photo?run-2.8:1e9,cut=photo?ph:run; // ph＝写真、run＝勝者が走りはじめる、bd＝掲示板、cut＝ゴール前の絵が終わる時刻
   const sA=f(0)-.62,sB=f(K-1)+.10,rho=photo?.21:.25,ts=hot?(sB-sA)/rho:0,sE=photo?sB+.02:Math.max(hot?sB+.3:0,f(0)+.55,Math.min(f(4)+.12,f(0)+1.15)),r=(hot?sA+sE-sB:sE)/(cut-RS_GATE-ts),eA=hot?RS_GATE+sA/r:1e9,eB=hot?eA+ts:1e9; // rho＝ゆっくりの速さ、sE＝コースの絵が終わるときの、レースの時刻
   const st=e=>e<RS_GATE?e-RS_GATE:!hot||e<eA?(e-RS_GATE)*r:e<eB?sA+(e-eA)*rho:sB+(e-eB)*r,at=s=>!hot||s<sA?RS_GATE+s/r:s<sB?eA+(s-sA)/rho:eB+(s-sB)/r;
-  return {hot,K,photo,big,sA,sB,eA,eB,ph,bd,run,r,rho,e1:at(f(0)),open:photo?ph+1.95:at(f(0)),done:bd+(photo?1.75:2.2),st,at,slow:e=>hot&&e>=eA&&e<eB}; // e1＝先頭がゴールする時刻、open＝勝者を言ってよい時刻、done＝掲示板が全部開く時刻
+  return {hot,K,photo,big,sA,sB,eA,eB,ph,bd,run,cut,r,rho,e1:at(f(0)),open:photo?ph+1.95:at(f(0)),done:bd+(photo?1.75:1.9),st,at,slow:e=>hot&&e>=eA&&e<eB}; // e1＝先頭がゴールする時刻、open＝勝者を言ってよい時刻、done＝掲示板が全部開く時刻
 }
 
 // 1着が着いた瞬間の、横の場所（41_derby.js の raceAnim と同じ決め方）
@@ -18662,6 +18662,9 @@ function rsSpread(R,K){
   const L=rsRow(R,K),Z=i=>!!R.card.runners[i].hz;L.forEach((q,j)=>{const g=!Z(q.i)?2.6:!j||Z(L[j-1].i)?3.4:[5.6,4.6,3.6][K-2];q.x=j?L[j-1].x+clamp(q.b-L[j-1].b,g,g+.8):q.b});
   const m=L.reduce((s,q)=>s+q.x-q.b,0)/L.length,d=Math.min(Math.max(-m,1.2-L[0].x),CRS.W-1.2-L[L.length-1].x);return L.map(q=>[q.i,q.x+d-q.b]);
 }
+
+// 着順が決まったときの、実況のことば
+const rsFixed=R=>{const {order:o,tie:t}=R.res,n=k=>`${R.card.runners[o[k]].num}番`;return `着順、確定！　${t===1?`1着は${n(0)}と${n(1)}の同着、3着${n(2)}！`:t===2?`1着${n(0)}、2着は${n(1)}と${n(2)}の同着！`:`1着${n(0)}、2着${n(1)}、3着${n(2)}！`}`};
 
 // ---------------- レースの画面に足す物 ----------------
 // raceAnim の始まりに呼ぶ。K＝raceAnim の道具（FOC と clk は毎こま変わるので、K.FOC・K.clk で読む）
@@ -18690,13 +18693,13 @@ function rsRun(R,K){
       const a=pt(s0+D,q.lm+q.out),t=pt(s0+q.aim,q.lm);CP[0]=a[0];CP[1]=a[1];CP[2]=q.h;CT[0]=t[0];CT[1]=t[1];CT[2]=q.y;return q.S*Math.hypot(q.out,q.h-q.y,D-q.aim);
     },
     // 勝者のまわりをゆっくり回る。ちょうど64ドットに映る近さ
-    orbit(e){const a=still?.9:.62+(e-TL.run)*.26,z=2.55*K.FOC/64,h=4.2,r=Math.sqrt(z*z-(h-1.1)**2);return [r*Math.cos(a),r*Math.sin(a),h]},
+    orbit(e){const a=still?.9:.58+(e-TL.run)*.22,z=2.55*K.FOC/64,h=4.2,r=Math.sqrt(z*z-(h-1.1)**2);return [r*Math.cos(a),r*Math.sin(a),h]},
     // 走る者を1体。p＝鼻先の場所、at＝鼻先の位置（m）。返り値＝番号の丸を出す場所
-    runner(i,p,z,at,lat,{t,st,run,bob,shot,HD}){
+    runner(i,p,z,at,lat,{t,st,run,bob,shot,HD,fade=1}){
       const r=c.runners[i],q=P3(p[0],p[1],0),clk=K.clk,duel=shot==='接戦';if(!q)return null;
       if(duel&&dimT!==clk){dimT=clk;ctx.fillStyle='rgba(8,2,12,.46)';ctx.fillRect(0,0,W,H);api.line(shot)} // 寄っているあいだは、うしろを暗く沈める
       const up=K.FOC/z,bk=pt(s0+at-1.5,lat[i]),v=P3(bk[0],bk[1],0),line=duel||shot==='ゴール判定',sx=!v?0:line?Math.sign(q[0]-v[0]):clamp((q[0]-v[0])/1.5/up,-1.1,1.1),sy=!v||line?0:clamp((q[1]-v[1])/1.5/up,-1.1,1.1); // sx・sy＝画面の上での走る向き（1＝真横。ゴールの真横からは、鼻先が線にぴったり合うように、きっちり1）
-      if(Math.abs(sx)>.14)face[i]=sx>0?1:-1;const dim=duel&&O().indexOf(i)>=TL.K;if(dim)ctx.globalAlpha=.30;
+      if(Math.abs(sx)>.14)face[i]=sx>0?1:-1;const dim=duel&&O().indexOf(i)>=TL.K;const al=dim?.30:fade;ctx.globalAlpha=al;
       if(r.hz){let w=16;for(const v of HA_LOD)if(v<=4.9*up)w=v;const a=HD(ctx,i,q[0]-sx*nose[i]*w,q[1]-sy*nose[i]*w,z,K.FOC,face[i]??1,at,run,clk,dust,p);ctx.globalAlpha=1;return dim||st<0&&!K.mine.has(i)||!a?null:duel?[a[0],a[1],a[2],...plate(i,q[0]-sx*nose[i]*w,q[1],sx,2.45*up,2.9*up)]:a}
       const S=rsSpr(r.d,Math.max(8,2.55*up)),sz=S.q,no=S.f*sz;let X=q[0]-sx*no,Y=q[1]-sy*no,b=0,dir=face[i]??(c.dir==='R'?1:-1),jx=0;
       if(X<-sz||X>W+sz||Y<-sz*2||Y>H+sz){ctx.globalAlpha=1;return null}
@@ -18704,7 +18707,7 @@ function rsRun(R,K){
       else if(run)b=duel?Math.abs(Math.sin(bob*7+i*1.3))*sz*.07:(Math.floor(bob*6+i*.5)&1)?Math.max(1,Math.round(sz/16)):0;
       X=Math.round(X+jx);Y=Math.round(Y);b=Math.round(b);ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(X,Y,sz*.34,Math.max(1,sz*.09),0,0,Math.PI*2);ctx.fill();
       if(run&&Math.random()<.35)dust.push({p:[p[0]+(Math.random()-.5)*.8,p[1]+(Math.random()-.5)*.8,.2],l:.5+Math.random()*.4});
-      const im=dir>0?S.r:S.l,x0=X-(sz>>1),y0=Y-sz+Math.max(1,Math.round(sz/12))-b;if(duel&&!dim&&!still)for(let k=3;k>0;k--){ctx.globalAlpha=.20-.05*k;ctx.drawImage(im,Math.round(x0-dir*k*sz*.10),y0)}if(!dim)ctx.globalAlpha=1;ctx.drawImage(im,x0,y0);ctx.globalAlpha=1; // 寄ったときは、うしろに残像をひく
+      const im=dir>0?S.r:S.l,x0=X-(sz>>1),y0=Y-sz+Math.max(1,Math.round(sz/12))-b;if(duel&&!dim&&!still)for(let k=3;k>0;k--){ctx.globalAlpha=.20-.05*k;ctx.drawImage(im,Math.round(x0-dir*k*sz*.10),y0)}ctx.globalAlpha=al;ctx.drawImage(im,x0,y0);ctx.globalAlpha=1; // 寄ったときは、うしろに残像をひく
       if(st<0&&!still&&r.mood==='入れ込み'&&sz>14){ctx.fillStyle='#ffffff';for(let k=0;k<4;k++){const u=(clk*.9+k*.27+i*.3)%1;ctx.globalAlpha=.42*(1-u);const s=1+Math.round(u*2);ctx.fillRect(Math.round(X-5+k*3+Math.sin(clk*4+k)*2),Math.round(Y-S.h-2-u*9),s,s)}ctx.globalAlpha=1}
       return dim||st<0&&!K.mine.has(i)?null:[X,Y-S.h-b+Math.round(sz/12)-(st<0?Math.round(1.25*up):0),z,...(duel?plate(i,X,Y,sx,sz*.45,S.h):[])];
     },
@@ -18845,7 +18848,7 @@ function rsGoal(R,K){
     clk+=dt;const g=ctx,Q=B;Q.g=g;Q.W=W;Q.H=H;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;gaArenaDraw(Q,B.A,[1,1,1,1,1],clk,{beam:0});g.fillStyle='rgba(6,2,12,.52)';g.fillRect(0,0,W,H);if(!still)gaSearch(Q,B.A,clk,2,T.c,.10);g.drawImage(B.f,0,0);
     const P0=BW-10,L=2*(BW+BH-12);for(let i=0;i<64;i++){let d=i*L/64,x,y;const a=BW-6,b=BH-6;if(d<a){x=BX+3+d;y=BY+3}else if(d<a+b){x=BX+BW-4;y=BY+3+d-a}else if(d<2*a+b){x=BX+BW-4-(d-a-b);y=BY+BH-4}else{x=BX+3;y=BY+BH-4-(d-2*a-b)}const on=still||(i+Math.floor(clk*2))%2===0;g.fillStyle=on?'#ffe9a0':'#6a5a3a';g.fillRect(Math.round(x),Math.round(y),2,2)} // ふちの電球
     // 札：5着から順にめくる。写真判定のときは、争った段だけ「写真」と点滅して、さいごに開く
-    const ph=TL.photo,gap=ph?.26:.36,t0=ph?.12:.18,at=k=>t0+(n-1-k)*gap+(ph&&k<2?.22:0),rows=el.querySelectorAll('.rsr');let opened=0;
+    const ph=TL.photo,gap=ph?.26:.32,t0=ph?.12:.15,at=k=>t0+(n-1-k)*gap+(ph&&k<2?.22:0),rows=el.querySelectorAll('.rsr');let opened=0;
     rows.forEach((e,j)=>{const k=+e.dataset.k,v=still?+(t>=at(k)):clamp((t-at(k))/.20,0,1);if(v>=1)opened++;if(e.v===v)return;e.v=v;e.querySelector('.fl').style.transform=v<=0||v>=1?'':`scaleY(${Math.max(.06,Math.abs(Math.cos(Math.round(v*6)/6*Math.PI))).toFixed(3)})`;e.classList.toggle('on',v>=.5);e.classList.toggle('done',v>=1)});
     if(ph)el.classList.toggle('wait',t<at(1)&&(still||Math.floor(t*4)%2===0));
     if(!still)rows.forEach(e=>{const k=+e.dataset.k,u=(t-at(k)-.20)/.35;if(u<0||u>1)return;const y=H*(.245+k*.139)+14;g.globalCompositeOperation='lighter';gaLight(g,BX+82,y,18+u*46,k?'#fff0c8':'#ffd84a',.8*(1-u));g.fillStyle=`rgba(255,244,210,${(.5*(1-u)).toFixed(2)})`;g.fillRect(BX+10,Math.round(y-15),BW-20,30);g.globalCompositeOperation='source-over'});
