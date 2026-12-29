@@ -1699,7 +1699,9 @@ html.rm #medalStage.gaM .prizeStep{transition:none}
 @media(min-width:1001px){#rsCard{contain:size}.rspc.nx{min-height:0;overflow:hidden}.rspc.ls{display:flex;flex-direction:column;min-height:0}.rspc.ls .rspl{flex:0 1 calc(var(--n)*23px);min-height:0}}
 @media(min-width:1001px) and (max-width:1240px){.cz .rstk .rcom{font-size:15px;line-height:1.32}}
 @media(max-width:1000px){.dbLive>.rstk{order:2}#rsCard{order:3}#rsPad .rspc.nx{display:none}}
-@media(max-width:700px){.rstk{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:4px}.rstk canvas{width:62px;height:44px;margin:4px}.rstk canvas[data-rst="1"]{grid-column:1;grid-row:1}.rstk .rcom.san{grid-column:2;grid-row:1}.rstk[data-w="1"] :is(canvas[data-rst="0"],#rcom),.rstk:not([data-w="1"]) :is(canvas[data-rst="1"],#rsan){display:none}.cz .rstk .rcom{min-height:50px;font-size:15px;line-height:1.35;padding:3px 11px;margin:4px 0}.rstk .rcom.san::before{left:-13px;right:auto;clip-path:polygon(100% 0,0 50%,100% 100%)}.rspt b{font-size:17px}}
+@media(max-width:700px){.rstk{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:4px}.rstk canvas{width:62px;height:44px;margin:4px}.rstk canvas[data-rst="1"]{grid-column:1;grid-row:1}.rstk .rcom.san{grid-column:2;grid-row:1}.rstk[data-w="1"] :is(canvas[data-rst="0"],#rcom),.rstk:not([data-w="1"]) :is(canvas[data-rst="1"],#rsan){display:none}.cz .rstk .rcom{min-height:50px;font-size:15px;line-height:1.35;padding:3px 11px;margin:4px 0}#rsPad .rstk{height:88px}#rsPad .rstk .rcom{font-size:14px;line-height:1.32;overflow:hidden}.rstk .rcom.san::before{left:-13px;right:auto;clip-path:polygon(100% 0,0 50%,100% 100%)}.rspt b{font-size:17px}}
+@media(max-width:370px){#rsPad .rstk{height:108px}}
+@media(min-width:701px) and (max-width:1000px){#rsPad .rstk{height:98px}#rsPad .rstk .rcom{font-size:14px;line-height:1.32;overflow:hidden}}
 /* 払い戻しの滝（98_race_show_pay.js） */
 #rsPayAt{margin:4px 3px 14px}#rsPay{position:relative;height:104px;overflow:hidden;background:#0e070c;border:3px solid #b98a3a;box-shadow:0 0 0 3px #120608;color:#fff3cf;cursor:pointer}#rsPay.l2{height:128px}#rsPay:is(.l3,.l4,.l5){height:264px}#rsPay canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
 .rsv1{position:absolute;left:24px;top:50%;transform:translateY(-50%);font-size:30px;line-height:1.1;color:#ffdc66;text-shadow:0 3px 0 #5a2408,0 0 16px #ff9a2a}.rsv2,.rsf2{display:flex;align-items:center;gap:9px;font-size:18px;color:#ffe9a0;white-space:nowrap}.rsv2 em,.rsf2 em{margin-left:6px;font-style:normal;font-size:1.25em;color:#fff}.rsv2 u,.rsf2 u{text-decoration:none;color:#c8a878}.rsv2 small,.rsf2 small{color:#c8b8a0;font-size:.8em}
@@ -4661,7 +4663,7 @@ const enemyPower=cfg=>cfg.enemies.reduce((a,e)=>a+powerOf(enemyStats(DEFS[e.id],
 
 // ---- 開発者モード：全コンテンツ解放済みの別セーブ（通常セーブとは保存先が別） ----
 const DEV_MENU=false; // 配布版（index.html）は false のまま（true だと tools/build.py が止まる）：設定画面の「コード入力」で開発者コードを入れたときだけ開発者モードが使える
-const GAME_VER='202612291830'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
+const GAME_VER='202612292235'; // バージョン（tools/build.py が作成日時 YYYYMMDDHHMM に置き換える。exe の自動更新はこの数字で新旧を比べる）
 // 開発者コード：コードそのものは書かず、ハッシュだけを持つ（大文字にし、空白とハイフンを除いてから比べる）
 const DEV_CODE_H='c0b0b93b02c0719f',DEV_UNLOCK_KEY='abysscrest_devkey';
 function codeHash(str,seed=0x41b5){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
@@ -6448,11 +6450,13 @@ function renderCur(){
   $('#cur').innerHTML=`${DEV?'<span class="devb">'+(DEV_MAX?'最大育成済み開発者モード':'開発者モード')+'</span>':''}<span title="コイン（召喚・レベル上げ・強化に使う）"><i class="dot g"></i>${fmt(S.coins-czHold())}<span class="mut">コイン</span></span>`;renderMe();
 }
 function render(keep){
-  const top=V.scrollTop;renderCur();
+  const top=V.scrollTop,bet=keep?V.querySelector('.cz .dbGrid'):null,by=bet?.getBoundingClientRect().top;renderCur();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
   $('#nav [data-t=casino]')?.classList.toggle('lk',!casinoOpen()); // カジノは1-6クリアまで鍵
   $('#nav [data-t=codex]')?.classList.toggle('nb',sanDexReady()||ebReady()>0||MILESTONES.some(([n],i)=>ownedCount()>=n&&!S.codex.cl.includes(i))); // 受け取れる図鑑報酬があれば印
-  const rx=keep && V.querySelector('.rou-pixel .rscroll')?.scrollLeft;V.innerHTML=VIEWS[TAB]();if(rx)V.querySelector('.rou-pixel .rscroll')?.scrollTo(rx,0);if(typeof tcMount==='function')tcMount(V);V.scrollTop=keep?top:0;raidTick();
+  const rx=keep && V.querySelector('.rou-pixel .rscroll')?.scrollLeft;V.innerHTML=VIEWS[TAB]();if(rx)V.querySelector('.rou-pixel .rscroll')?.scrollTo(rx,0);rsPut();if(typeof tcMount==='function')tcMount(V);V.scrollTop=keep?top:0; // 置きなおす物（rsPut）は、位置をもどす前にぜんぶ置く：あとから高さが変わると、押すたびに画面が飛ぶ
+  if(bet){const e=V.querySelector('.cz .dbGrid');if(e)V.scrollTop+=e.getBoundingClientRect().top-by} // ダービーでは、馬券の表が見えている場所をそのままにする（上の実況や看板の高さが変わっても、押した所が動かない）
+  raidTick();
 }
 function go(t,sub=null){TAB=t;SUB=sub;render()}
 function toast(t){
@@ -18936,13 +18940,13 @@ const RS_ARE={id:'s',vy:.47,hc:2.4}; // パドックの花道と掲示板で、�
 // 出走表のいちばん上に、発走の60秒前から出る。1頭ずつ奥の門から花道を歩いてきて名乗る「パドック」→ 5秒前からは、門の列を正面から見る「五つの灯」（描くのは 98_race_show.js の rsRun と raceAnim）
 // ・歩く順は番号順。前回の王者は、いちばん最後。G1とGPは入場行進になり、名乗った者が花道の両わきにならんでいく
 // ・調子（r.mood の6種類）は姿で見せる。強さやオッズは、何も変えない。馬券は、発走の瞬間まで買える
-// ・馬券を押すたびに出走表は描きなおされるので、舞台の箱（RSP.el）は作りなおさずに、同じものを置きなおす（rsPadPut）
+// ・馬券を押すたびに出走表は描きなおされるので、舞台の箱（RSP.el）は作りなおさずに、同じものを置きなおす。置くのは render の中で、画面の位置をもどす前（rsPut）。重賞の看板をしまうのも、同じときにする
 const RS_MD={堂々:['胸を張って、堂々と歩く','#7affb0'],活発:['足どりが軽く、よく弾む','#7affb0'],安定:['落ち着いた足どり','#e8dcd0'],散漫:['辺りを、きょろきょろ見回す','#ffd86a'],入れ込み:['激しく足踏みし、湯気が上がる','#ffb84a'],疲労:['頭が下がり、汗が目立つ','#ff9a8a']};
 let RSP=null,walkHidden=false;
 A.walkToggle=()=>{walkHidden=!walkHidden;const q=RSP;if(q){q.el.classList.toggle('fold',walkHidden);q.el.querySelector('[data-a=walkToggle]').textContent=walkHidden?'ひらく':'たたむ';if(!walkHidden)rsPadGo(q)}};
-const rsPadHtml=R=>{if(!R.card.turf)return '';const q=RSP?.no===R.no?RSP:null,h=q?q.h=q.el.offsetHeight||q.h||0:0;queueMicrotask(rsPadPut); // 続けて描きなおされても、あいだの高さが0にならないように、控えておく（画面が動かない）
-  return `<div id="rsPadAt" data-no="${R.no}"${h?` style="height:${h}px"`:''}></div>`};
-function rsPadPut(){const at=$('#rsPadAt');if(!at)return;if(RSP&&RSP.no===+at.dataset.no&&RSP.el.parentNode!==at)at.replaceChildren(RSP.el);at.style.height='';$('#gaHead')?.classList.toggle('rsoff',!!RSP&&!walkHidden)}
+const rsPadHtml=R=>R.card.turf?`<div id="rsPadAt" data-no="${R.no}"></div>`:'';
+function rsPadPut(){const at=$('#rsPadAt');if(!at)return;if(RSP&&RSP.no===+at.dataset.no&&RSP.el.parentNode!==at)at.replaceChildren(RSP.el);$('#gaHead')?.classList.toggle('rsoff',!!RSP&&!walkHidden)}
+function rsPut(){rsPadPut();rsPayPut()} // render から呼ばれる
 
 // 時刻の割りふり（秒。発走までの残りで数える）
 function rsPadPlan(c){
@@ -18960,8 +18964,9 @@ function rsPadTick(){
   const R=RACE,left=R?(R.no*DB_STEP-dbNow())/1000:1e9,ok=!!R&&R.phase==='card'&&!!R.card.turf&&!!dbNow()&&left<=60&&left>-20&&TAB==='casino'&&SUB==='race';
   if(RSP&&(!ok||RSP.no!==R.no))rsPadEnd();if(!ok||!$('#rsPadAt'))return;
   if(!RSP){
-    const y=$('.cz .dbGrid'),y0=y?.getBoundingClientRect().top;rsPadMake(R);rsPadPut();
-    if(y&&y0<V.getBoundingClientRect().top+V.clientHeight*.55){V.scrollTop+=y.getBoundingClientRect().top-y0;requestAnimationFrame(()=>{const d=y.isConnected?y.getBoundingClientRect().top-y0:0;if(Math.abs(d)>1)V.scrollTop+=d})} // 馬券をえらんでいる人の画面は、動かさない
+    // 馬券の表が画面の上のほうにあるか、もう選びはじめている（表が少しでも見えている）人は、馬券をえらんでいる人とみなす
+    const y=$('.cz .dbGrid'),y0=y?.getBoundingClientRect().top,sel=R.bets?.length||R.cols?.some(c=>c.length)||y?.matches(':hover');rsPadMake(R);rsPadPut();
+    if(y&&y0<V.getBoundingClientRect().top+V.clientHeight*(sel?.95:.55)){V.scrollTop+=y.getBoundingClientRect().top-y0;requestAnimationFrame(()=>{const d=y.isConnected?y.getBoundingClientRect().top-y0:0;if(Math.abs(d)>1)V.scrollTop+=d})} // 馬券をえらんでいる人の画面は、動かさない
   }
   if(RSP.card0!==R.card){RSP.card0=R.card;RSP.c=R.card;RSP.R=R;Object.assign(RSP,rsPadPlan(R.card));RSP.cur=-9;RSP.mode='';RSP.P=null;RSP.bg=null;RSP.el.classList.remove('rsgate')}
   rsPadPut();rsPadGo(RSP);if(left<-.05&&!dbBusy&&!dbReady()&&!DEV)dbSync(); // 発走したら、すぐに結果を取りにいく
@@ -18991,11 +18996,19 @@ function rsGateCard(q){
   const O=q.R.odds;q.el.querySelector('#rsCard').innerHTML=`<div class="rspc ls"><h3>枠順</h3><div class="rspl" style="--n:${q.c.n}">${q.c.runners.map(r=>`<div class="${r.hz&&hzMineR(r)?'me':''}">${hn(r)}<b>${r.d.masked?'まだ見ぬ者':esc(r.d.name)}</b><small>${O?`×${fmtO(O.win[r.i])}`:STY[r.sty]}</small></div>`).join('')}</div></div>`;
 }
 // 名乗っている者の札
-function rsPadCard(q,k){
+function rsPadCardHtml(q,k){
   const r=q.L[k],c=q.c,O=q.R.odds,m=RS_MD[r.mood]||RS_MD.安定,cd=COND[r.cond],row=(a,b)=>`<div class="rspr"><small>${a}</small><span>${b}</span></div>`,nx=q.L.slice(k+1,k+3);
-  q.el.querySelector('#rsCard').innerHTML=`<div class="rspc"><div class="rspn">${hn(r)}<b class="${r.hz&&hzMineR(r)?'me':''}">${r.d.masked?'まだ見ぬ者':esc(r.d.name)}</b>${r.hz&&hzMineR(r)?'<small>あなたの馬</small>':''}</div>${r.champ?`<p class="rspk">前回王者　${r.champ+1}連覇に挑む</p>`:''}${r.hz&&!hzMineR(r)?`<p class="rspw">馬主　${esc(r.hz.own)}</p>`:''}
+  return `<div class="rspc"><div class="rspn">${hn(r)}<b class="${r.hz&&hzMineR(r)?'me':''}">${r.d.masked?'まだ見ぬ者':esc(r.d.name)}</b>${r.hz&&hzMineR(r)?'<small>あなたの馬</small>':''}</div>${r.champ?`<p class="rspk">前回王者　${r.champ+1}連覇に挑む</p>`:''}${r.hz&&!hzMineR(r)?`<p class="rspw">馬主　${esc(r.hz.own)}</p>`:''}
   ${row('人気',O?`<em>${O.rank[r.i]}番人気　${fmtO(O.win[r.i])}倍</em>`:'集計中')}${row('脚質',`${STY[r.sty]}　<small>${elChip(r.d.el)}</small>`)}${row('調子',`<i style="color:${cd.c}">${cd.a}${cd.n}</i>　疲労 ${r.fat}%`)}${row('気配',`<i style="color:${m[1]}">${r.mood}</i>`)}${row('力',`速さ<b>${grade(r.s)}</b> 持久<b>${grade(r.t)}</b> 末脚<b>${grade(r.p)}</b>`)}${row('近5走',Array.from({length:5},(_,i)=>r.past[i]||'–').join('・'))}<p class="rspq">「${r.note}」</p></div>
   <div class="rspc nx"><small>${nx.length?'次に出てくる':'これで、全頭がそろいました'}</small><div>${nx.map(x=>`<span>${hn(x)}${x.d.masked?'？？？':esc(x.d.name)}</span>`).join('')}</div></div>`;
+}
+// せまい画面では、札が舞台の下にならぶ。だれの番でも高さが変わらないように、いちばん高い札に合わせておく（下にある馬券の表が動かない）
+function rsPadFit(q){
+  const c=q.el.querySelector('#rsCard'),w=q.el.clientWidth;if(!w||q.fw===w)return;q.fw=w;c.style.minHeight='';if(innerWidth>1000)return;
+  const old=c.innerHTML;let h=0;for(let k=0;k<q.n;k++){c.innerHTML=rsPadCardHtml(q,k);h=Math.max(h,c.offsetHeight)}c.innerHTML=old;c.style.minHeight=h+'px';
+}
+function rsPadCard(q,k){
+  const r=q.L[k],m=RS_MD[r.mood]||RS_MD.安定;rsPadFit(q);q.el.querySelector('#rsCard').innerHTML=rsPadCardHtml(q,k);
   q.el.querySelector('#rsPo').innerHTML=`<div class="rspm">${hn(r)}<div><b class="${r.hz&&hzMineR(r)?'me':''}">${r.d.masked?'まだ見ぬ者':esc(r.d.name)}</b><small style="color:${m[1]}">${r.mood}　${m[0]}</small></div></div>`;const [a,b]=rsPadTalk(q.R,r);rsSay(0,a);rsSay(1,b);
 }
 
@@ -19090,12 +19103,12 @@ function rsPayGet(R){
   if(!R.odds||!R.res?.pay)return null;const H=rsHits(R,R.res.tix);if(!H.length)return null;const key=R.res.pay+'/'+H[0].k;if(RSV&&RSV.no===R.no&&RSV.owner===S&&RSV.key===key)return RSV;
   const od=H[0].od,lv=Math.min(5,(od>=5000?5:od>=1000?4:od>=100?3:od>=10?2:1)+(R.res.pay>1e6?1:0));return RSV={no:R.no,owner:S,key,R,lv,top:H[0],n:H.length,pay:R.res.pay,stake:R.res.stake,T:RS_PT[lv],done:false,run:0,el:null};
 }
-const rsPayHtml=R=>{const v=rsPayGet(R);if(!v)return '';const h=v.el?v.h=v.el.offsetHeight||v.h||0:0;queueMicrotask(rsPayPut);return `<div id="rsPayAt" data-no="${R.no}"${h?` style="height:${h}px"`:''}></div>`};
+const rsPayHtml=R=>rsPayGet(R)?`<div id="rsPayAt" data-no="${R.no}"></div>`:''; // 中身は、render の中で rsPayPut が置く
 const rsPayTx=v=>`<span>${BTY[v.top.t].n}</span>${(v.top.t==='wak'?v.top.k.split('-').map(w=>wkTag(+w)):v.top.k.split(/[->]/).map(i=>hn(v.R.card.runners[+i]))).join(BTY[v.top.t].ord?'<u>→</u>':'<u>-</u>')}<em>${fmtO(v.top.od)}倍</em>${v.n>1?`<small>ほか${v.n-1}点</small>`:''}`;
 function rsPayPut(){
   const at=$('#rsPayAt'),v=RSV;if(!at||!v||v.no!==+at.dataset.no)return;
   if(!v.el){const e=v.el=document.createElement('section');e.id='rsPay';e.className='l'+v.lv;const g=v.pay-v.stake;e.innerHTML=`<canvas class="px"></canvas><div class="rsv1">的中！</div><div class="rsv2">${rsPayTx(v)}</div><div class="rsv3">賭け金 ${coin(v.stake)}　収支 <b class="${g>=0?'up':'dn2'}">${g>=0?'+':''}${fmt(g)}</b></div>`;e.setAttribute('aria-label',`的中 払い戻し ${fmt(v.pay)}コイン`);e.onclick=()=>v.skip?.()}
-  if(v.el.parentNode!==at)at.replaceChildren(v.el);at.style.height='';V.classList.toggle('rspaying',!v.done);if(!v.run){v.run=1;rsPayLoad().then(()=>rsPayGo(v))}
+  if(v.el.parentNode!==at)at.replaceChildren(v.el);V.classList.toggle('rspaying',!v.done);if(!v.run){v.run=1;rsPayLoad().then(()=>rsPayGo(v))}
 }
 // 始められるようになったら始める（ほかの場面が出ているあいだは待つ）
 function rsPayGo(v){
